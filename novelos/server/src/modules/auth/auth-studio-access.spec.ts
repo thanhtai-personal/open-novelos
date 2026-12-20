@@ -29,7 +29,7 @@ describe('AuthService Studio access', () => {
   );
 
   it('denies a reader without creating an author access request', async () => {
-    const { service, insert } = createService();
+    const { service, requestAuthorAccess } = createService();
     jest.spyOn(service, 'requireUser').mockResolvedValue({
       id: 'reader-user',
       email: 'reader@example.com',
@@ -42,11 +42,11 @@ describe('AuthService Studio access', () => {
     await expect(service.requireStudioUser({} as never)).rejects.toBeInstanceOf(
       ForbiddenException,
     );
-    expect(insert).not.toHaveBeenCalled();
+    expect(requestAuthorAccess).not.toHaveBeenCalled();
   });
 
   it('creates one pending author request when a reader explicitly requests access', async () => {
-    const { service, insert } = createService();
+    const { service, requestAuthorAccess } = createService();
     jest.spyOn(service, 'requireUser').mockResolvedValue({
       id: 'reader-user',
       email: 'reader@example.com',
@@ -59,25 +59,19 @@ describe('AuthService Studio access', () => {
     await expect(service.requestAuthorAccess({} as never)).resolves.toEqual({
       status: 'PENDING',
     });
-    expect(insert).toHaveBeenCalledTimes(1);
-    expect(insert).toHaveBeenCalledWith({
-      user_id: 'reader-user',
-      requested_role: 'editor',
-      status: 'PENDING',
-    });
+    expect(requestAuthorAccess).toHaveBeenCalledTimes(1);
+    expect(requestAuthorAccess).toHaveBeenCalledWith('reader-user');
   });
 });
 
 function createService() {
-  const insert = jest.fn().mockResolvedValue({ error: null });
-  const client = {
-    from: jest.fn().mockReturnValue({ insert }),
-  };
+  const requestAuthorAccess = jest.fn().mockResolvedValue(undefined);
   return {
-    insert,
+    requestAuthorAccess,
     service: new AuthService(
       {} as never,
-      { createServiceRoleClient: () => client } as never,
+      { createServiceRoleClient: jest.fn() } as never,
+      { requestAuthorAccess } as never,
     ),
   };
 }

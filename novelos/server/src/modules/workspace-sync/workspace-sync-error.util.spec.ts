@@ -31,7 +31,8 @@ describe('workspaceSyncDatabaseError', () => {
   it('identifies a missing Resource Explorer migration', () => {
     const error = workspaceSyncDatabaseError({
       code: 'PGRST202',
-      message: 'Could not find the function public.novelos_resource_explorer_page in the schema cache',
+      message:
+        'Could not find the function public.novelos_resource_explorer_page in the schema cache',
     });
     expect(error).toBeInstanceOf(ServiceUnavailableException);
     expect((error as ServiceUnavailableException).getResponse()).toMatchObject({

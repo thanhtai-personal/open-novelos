@@ -1,4 +1,8 @@
-import { createService, chapterDto } from './story-proposals-test-helpers';
+import {
+  createService,
+  chapterDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
+import type { ActiveDocuments } from '@server/root/modules/story-workflow/story-world-state-projection.util';
 
 describe('StoryProposalsService AI chapter workflow guards', () => {
   it('rejects a malformed creative waiver before writing RAW', async () => {
@@ -78,7 +82,9 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
   it('rejects a chapter lineage linked to another chapter in the same map', async () => {
     const { service, records } = createService();
     const documents = await records.listActiveDocuments();
-    const map = documents.find((row) => row.document.id === 'chapter-map');
+    const map = documents.find(
+      (row: ActiveDocuments[number]) => row.document.id === 'chapter-map',
+    );
     map.version.content_json.chapters = [
       { chapterNumber: 4 },
       { chapterNumber: 5 },
@@ -117,7 +123,9 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
   it('rejects another chapter node even when the target chapter node is also present', async () => {
     const { service, records } = createService();
     const documents = await records.listActiveDocuments();
-    const map = documents.find((row) => row.document.id === 'chapter-map');
+    const map = documents.find(
+      (row: ActiveDocuments[number]) => row.document.id === 'chapter-map',
+    );
     map.version.content_json.chapters = [
       { chapterNumber: 4 },
       { chapterNumber: 5 },
@@ -163,7 +171,9 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
   it('accepts lineage explicitly bound to the requested chapter in a shared map', async () => {
     const { service, records } = createService();
     const documents = await records.listActiveDocuments();
-    const map = documents.find((row) => row.document.id === 'chapter-map');
+    const map = documents.find(
+      (row: ActiveDocuments[number]) => row.document.id === 'chapter-map',
+    );
     map.version.content_json.chapters = [
       { chapterNumber: 4, outlineUnitStableIds: ['chapter-4-beat'] },
       { chapterNumber: 5, outlineUnitStableIds: ['chapter-5-beat'] },
@@ -193,7 +203,9 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
   it('stops AI prose when two current approved chapter maps both claim the same chapter', async () => {
     const { service, records } = createService();
     const documents = await records.listActiveDocuments();
-    const map = documents.find((row) => row.document.id === 'chapter-map');
+    const map = documents.find(
+      (row: ActiveDocuments[number]) => row.document.id === 'chapter-map',
+    );
     documents.push({
       document: {
         ...map.document,

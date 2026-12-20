@@ -39,7 +39,8 @@ describe('AuthRepository', () => {
       updated_at: '2026-11-08T00:00:00.000Z',
     };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rows: [row], rowCount: 1 })
         .mockResolvedValueOnce({ rowCount: 1 }),
     };
@@ -67,14 +68,20 @@ describe('AuthRepository', () => {
     postgres.query.mockResolvedValue({ rows: [row], rowCount: 1 });
 
     await expect(
-      repository.authenticateAdminGptApiKey('a'.repeat(64), '2026-11-08T00:00:00.000Z'),
+      repository.authenticateAdminGptApiKey(
+        'a'.repeat(64),
+        '2026-11-08T00:00:00.000Z',
+      ),
     ).resolves.toEqual(row);
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining("owner.role = 'admin'"),
       ['a'.repeat(64), '2026-11-08T00:00:00.000Z'],
     );
     await expect(
-      repository.authenticateAdminGptApiKey('invalid', '2026-11-08T00:00:00.000Z'),
+      repository.authenticateAdminGptApiKey(
+        'invalid',
+        '2026-11-08T00:00:00.000Z',
+      ),
     ).rejects.toThrow('Invalid admin GPT API key hash');
   });
 
@@ -82,7 +89,9 @@ describe('AuthRepository', () => {
     const rows = [{ id: 'key-1', user_id: 'admin-1' }];
     postgres.query.mockResolvedValue({ rows, rowCount: 1 });
 
-    await expect(repository.listAdminGptApiKeys('admin-1')).resolves.toEqual(rows);
+    await expect(repository.listAdminGptApiKeys('admin-1')).resolves.toEqual(
+      rows,
+    );
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('where user_id = $1'),
       ['admin-1'],
@@ -102,28 +111,42 @@ describe('AuthRepository', () => {
     };
     postgres.query.mockResolvedValue({ rows: [row], rowCount: 1 });
 
-    await expect(repository.createAdminGptApiKey({
-      userId: 'admin-1',
-      label: 'CI key',
-      tokenHash: 'b'.repeat(64),
-      tokenPrefix: 'novelos_admin_gpt_x…',
-      expiresAt: row.expires_at,
-    })).resolves.toEqual(row);
+    await expect(
+      repository.createAdminGptApiKey({
+        userId: 'admin-1',
+        label: 'CI key',
+        tokenHash: 'b'.repeat(64),
+        tokenPrefix: 'novelos_admin_gpt_x…',
+        expiresAt: row.expires_at,
+      }),
+    ).resolves.toEqual(row);
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('insert into public.admin_gpt_api_keys'),
-      ['admin-1', 'CI key', 'b'.repeat(64), 'novelos_admin_gpt_x…', row.expires_at],
+      [
+        'admin-1',
+        'CI key',
+        'b'.repeat(64),
+        'novelos_admin_gpt_x…',
+        row.expires_at,
+      ],
     );
   });
 
   it('revokes only an unrevoked admin GPT API key owned by the requested user', async () => {
-    const row = { id: 'key-1', user_id: 'admin-1', revoked_at: '2026-11-08T00:00:00.000Z' };
+    const row = {
+      id: 'key-1',
+      user_id: 'admin-1',
+      revoked_at: '2026-11-08T00:00:00.000Z',
+    };
     postgres.query.mockResolvedValue({ rows: [row], rowCount: 1 });
 
     await expect(
       repository.revokeAdminGptApiKey('admin-1', 'key-1', row.revoked_at),
     ).resolves.toEqual(row);
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining('where id = $1 and user_id = $2 and revoked_at is null'),
+      expect.stringContaining(
+        'where id = $1 and user_id = $2 and revoked_at is null',
+      ),
       ['key-1', 'admin-1', row.revoked_at],
     );
   });
@@ -133,7 +156,9 @@ describe('AuthRepository', () => {
     const from = new Date('2026-11-01T00:00:00.000Z');
     const to = new Date('2026-11-08T00:00:00.000Z');
 
-    await expect(repository.countUsersCreatedBetween(from, to)).resolves.toBe(7);
+    await expect(repository.countUsersCreatedBetween(from, to)).resolves.toBe(
+      7,
+    );
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('created_at >= $1 and created_at <= $2'),
       [from.toISOString(), to.toISOString()],
@@ -143,7 +168,10 @@ describe('AuthRepository', () => {
   it('lists admin user profiles with a bounded page and total count', async () => {
     postgres.query
       .mockResolvedValueOnce({ rows: [{ count: 41 }], rowCount: 1 })
-      .mockResolvedValueOnce({ rows: [{ id: 'user-1', created_at: '2026-11-08T00:00:00.000Z' }], rowCount: 1 });
+      .mockResolvedValueOnce({
+        rows: [{ id: 'user-1', created_at: '2026-11-08T00:00:00.000Z' }],
+        rowCount: 1,
+      });
 
     const result = await repository.listAdminUsers(2, 20);
 
@@ -163,13 +191,25 @@ describe('AuthRepository', () => {
 
   it('returns only active author profiles and supports empty profile batches', async () => {
     postgres.query
-      .mockResolvedValueOnce({ rows: [{ id: 'author-1', email: null, display_name: 'Author', role: 'editor' }], rowCount: 1 })
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: 'author-1',
+            email: null,
+            display_name: 'Author',
+            role: 'editor',
+          },
+        ],
+        rowCount: 1,
+      })
       .mockResolvedValueOnce({ rows: [], rowCount: 0 });
 
     await expect(repository.listActiveAuthors()).resolves.toHaveLength(1);
     expect(postgres.query).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining("role in ('editor', 'admin') and status = 'active'"),
+      expect.stringContaining(
+        "role in ('editor', 'admin') and status = 'active'",
+      ),
     );
     await expect(repository.listUserProfileSummaries([])).resolves.toEqual([]);
     expect(postgres.query).toHaveBeenCalledTimes(1);
@@ -196,7 +236,11 @@ describe('AuthRepository', () => {
   it('uses one atomic upsert for login attempt counters', async () => {
     postgres.query.mockResolvedValue({ rows: [{ attempts: 3 }], rowCount: 1 });
 
-    const allowed = await repository.consumeLoginAttempt('a'.repeat(64), 5, 900);
+    const allowed = await repository.consumeLoginAttempt(
+      'a'.repeat(64),
+      5,
+      900,
+    );
 
     expect(allowed).toBe(true);
     expect(postgres.query).toHaveBeenCalledWith(
@@ -253,7 +297,8 @@ describe('AuthRepository', () => {
       vietnamese_author_conversation_enabled: null,
     };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rows: [profile], rowCount: 1 }),
     };
@@ -270,7 +315,9 @@ describe('AuthRepository', () => {
     expect(result).toEqual(profile);
     expect(client.query).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining('insert into public.app_users as current_user_profile'),
+      expect.stringContaining(
+        'insert into public.app_users as current_user_profile',
+      ),
       ['user-1', 'author@example.com', 'novelos'],
     );
   });
@@ -284,7 +331,8 @@ describe('AuthRepository', () => {
       status_updated_at: '2026-11-08T00:00:00.000Z',
     };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rows: [row], rowCount: 1 })
         .mockResolvedValueOnce({ rowCount: 1 }),
     };
@@ -319,18 +367,24 @@ describe('AuthRepository', () => {
       review_note: null,
     };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rowCount: 1 })
-        .mockResolvedValueOnce({ rows: [{
-          id: 'request-1',
-          user_id: 'user-2',
-          requested_role: 'editor',
-          status: 'PENDING',
-          requested_at: requestRow.requested_at,
-          reviewed_by: null,
-          reviewed_at: null,
-          review_note: null,
-        }], rowCount: 1 })
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              id: 'request-1',
+              user_id: 'user-2',
+              requested_role: 'editor',
+              status: 'PENDING',
+              requested_at: requestRow.requested_at,
+              reviewed_by: null,
+              reviewed_at: null,
+              review_note: null,
+            },
+          ],
+          rowCount: 1,
+        })
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rows: [requestRow], rowCount: 1 }),
     };
@@ -372,7 +426,8 @@ describe('AuthRepository', () => {
     };
     const rejected = { ...pending, status: 'REJECTED', reviewed_by: 'admin-1' };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rows: [pending], rowCount: 1 })
         .mockResolvedValueOnce({ rows: [rejected], rowCount: 1 }),
@@ -397,7 +452,10 @@ describe('AuthRepository', () => {
 
   it('writes Story GPT audit metadata and receipt fields to SelfHosted', async () => {
     postgres.query.mockResolvedValue({ rows: [], rowCount: 1 });
-    const payload = { chatSessionHash: 'session-hash', oauthClientId: 'client-id' };
+    const payload = {
+      chatSessionHash: 'session-hash',
+      oauthClientId: 'client-id',
+    };
 
     await repository.recordAuditLog(
       null,
@@ -435,15 +493,21 @@ describe('AuthRepository', () => {
 
   it('loads Story GPT read receipts using the same session and OAuth client scope', async () => {
     postgres.query.mockResolvedValue({
-      rows: [{ action: 'story.gpt.document.read', story_target_type: 'DOCUMENT' }],
+      rows: [
+        { action: 'story.gpt.document.read', story_target_type: 'DOCUMENT' },
+      ],
       rowCount: 1,
     });
 
     await expect(
-      repository.listStoryGptReadReceipts('project-1', 'session-hash', 'client-id'),
+      repository.listStoryGptReadReceipts(
+        'project-1',
+        'session-hash',
+        'client-id',
+      ),
     ).resolves.toHaveLength(1);
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining("payload_json @> jsonb_build_object"),
+      expect.stringContaining('payload_json @> jsonb_build_object'),
       [
         'project-1',
         ['story.gpt.document.read', 'story.gpt.entity.read'],
@@ -475,16 +539,22 @@ describe('AuthRepository', () => {
     await repository.requestAuthorAccess('user-1');
 
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining("on conflict (user_id) where status = 'PENDING' do nothing"),
+      expect.stringContaining(
+        "on conflict (user_id) where status = 'PENDING' do nothing",
+      ),
       ['user-1'],
     );
   });
 
   it('creates a SelfHosted workspace owner transfer request after locked ownership and eligibility checks', async () => {
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rowCount: 1 })
-        .mockResolvedValueOnce({ rows: [{ owner_user_id: 'owner-1' }], rowCount: 1 })
+        .mockResolvedValueOnce({
+          rows: [{ owner_user_id: 'owner-1' }],
+          rowCount: 1,
+        })
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rowCount: 1 }),
     };
@@ -506,28 +576,34 @@ describe('AuthRepository', () => {
       ['project-1'],
     );
     expect(client.query).toHaveBeenLastCalledWith(
-      expect.stringContaining('insert into public.workspace_owner_transfer_requests'),
+      expect.stringContaining(
+        'insert into public.workspace_owner_transfer_requests',
+      ),
       ['project-1', 'owner-1', 'owner-2', 'admin-1'],
     );
   });
 
   it('lists SelfHosted owner transfer requests with project and requested-owner labels', async () => {
-    const rows = [{
-      id: 'transfer-1',
-      project_id: 'project-1',
-      current_owner_user_id: 'owner-1',
-      requested_owner_user_id: 'owner-2',
-      requested_by_user_id: 'admin-1',
-      status: 'PENDING',
-      project_name: 'Story',
-      requested_owner_display_name: 'Author Two',
-    }];
+    const rows = [
+      {
+        id: 'transfer-1',
+        project_id: 'project-1',
+        current_owner_user_id: 'owner-1',
+        requested_owner_user_id: 'owner-2',
+        requested_by_user_id: 'admin-1',
+        status: 'PENDING',
+        project_name: 'Story',
+        requested_owner_display_name: 'Author Two',
+      },
+    ];
     postgres.query.mockResolvedValue({ rows, rowCount: 1 });
 
-    await expect(repository.listWorkspaceOwnerTransferRequests({
-      currentOwnerUserId: 'owner-1',
-      pendingOnly: true,
-    })).resolves.toEqual(rows);
+    await expect(
+      repository.listWorkspaceOwnerTransferRequests({
+        currentOwnerUserId: 'owner-1',
+        pendingOnly: true,
+      }),
+    ).resolves.toEqual(rows);
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('request.current_owner_user_id = $1'),
       ['owner-1'],
@@ -543,9 +619,13 @@ describe('AuthRepository', () => {
       status: 'PENDING',
     };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rows: [transfer], rowCount: 1 })
-        .mockResolvedValueOnce({ rows: [{ owner_user_id: 'owner-1' }], rowCount: 1 })
+        .mockResolvedValueOnce({
+          rows: [{ owner_user_id: 'owner-1' }],
+          rowCount: 1,
+        })
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rowCount: 1 })
@@ -564,7 +644,9 @@ describe('AuthRepository', () => {
     expect(client.query).toHaveBeenCalledTimes(6);
     expect(client.query).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining('from public.workspace_owner_transfer_requests where id = $1 for update'),
+      expect.stringContaining(
+        'from public.workspace_owner_transfer_requests where id = $1 for update',
+      ),
       ['transfer-1'],
     );
     expect(client.query).toHaveBeenNthCalledWith(
@@ -589,34 +671,47 @@ describe('AuthRepository', () => {
 
   it('rejects a workspace transfer when the current owner no longer matches', async () => {
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({
-          rows: [{
-            id: 'transfer-1',
-            project_id: 'project-1',
-            current_owner_user_id: 'owner-1',
-            requested_owner_user_id: 'owner-2',
-            status: 'PENDING',
-          }],
+          rows: [
+            {
+              id: 'transfer-1',
+              project_id: 'project-1',
+              current_owner_user_id: 'owner-1',
+              requested_owner_user_id: 'owner-2',
+              status: 'PENDING',
+            },
+          ],
           rowCount: 1,
         })
-        .mockResolvedValueOnce({ rows: [{ owner_user_id: 'owner-3' }], rowCount: 1 }),
+        .mockResolvedValueOnce({
+          rows: [{ owner_user_id: 'owner-3' }],
+          rowCount: 1,
+        }),
     };
     postgres.transaction.mockImplementation(
       (work: (connection: typeof client) => Promise<unknown>) => work(client),
     );
 
     await expect(
-      repository.decideWorkspaceOwnerTransferRequest('transfer-1', 'owner-1', 'APPROVE'),
+      repository.decideWorkspaceOwnerTransferRequest(
+        'transfer-1',
+        'owner-1',
+        'APPROVE',
+      ),
     ).rejects.toThrow('WORKSPACE_OWNER_TRANSFER_OWNER_CHANGED');
     expect(client.query).toHaveBeenCalledTimes(2);
   });
 
-
   it('issues the next SelfHosted knowledge version under a project row lock', async () => {
     const client = {
-      query: jest.fn()
-        .mockResolvedValueOnce({ rows: [{ active_knowledge_version: 7 }], rowCount: 1 })
+      query: jest
+        .fn()
+        .mockResolvedValueOnce({
+          rows: [{ active_knowledge_version: 7 }],
+          rowCount: 1,
+        })
         .mockResolvedValueOnce({ rowCount: 1 })
         .mockResolvedValueOnce({ rowCount: 1 }),
     };
@@ -625,7 +720,10 @@ describe('AuthRepository', () => {
     );
 
     await expect(
-      repository.issueStoryKnowledgeVersion('project-1', 'author approved outline'),
+      repository.issueStoryKnowledgeVersion(
+        'project-1',
+        'author approved outline',
+      ),
     ).resolves.toBe(8);
     expect(client.query).toHaveBeenNthCalledWith(
       1,
@@ -639,13 +737,17 @@ describe('AuthRepository', () => {
     );
     expect(client.query).toHaveBeenNthCalledWith(
       3,
-      expect.stringContaining('update public.projects set active_knowledge_version = $2'),
+      expect.stringContaining(
+        'update public.projects set active_knowledge_version = $2',
+      ),
       ['project-1', 8],
     );
   });
 
   it('does not issue a knowledge version for a missing project', async () => {
-    const client = { query: jest.fn().mockResolvedValueOnce({ rows: [], rowCount: 0 }) };
+    const client = {
+      query: jest.fn().mockResolvedValueOnce({ rows: [], rowCount: 0 }),
+    };
     postgres.transaction.mockImplementation(
       (work: (connection: typeof client) => Promise<unknown>) => work(client),
     );
@@ -656,12 +758,20 @@ describe('AuthRepository', () => {
     expect(client.query).toHaveBeenCalledTimes(1);
   });
 
-
   it('lists SelfHosted projects with owner summaries and owner scoping', async () => {
-    const rows = [{ id: 'project-1', owner_user_id: 'owner-1', active_knowledge_version: 2, sync_revision: 3 }];
+    const rows = [
+      {
+        id: 'project-1',
+        owner_user_id: 'owner-1',
+        active_knowledge_version: 2,
+        sync_revision: 3,
+      },
+    ];
     postgres.query.mockResolvedValue({ rows, rowCount: 1 });
 
-    await expect(repository.listWorkspaceProjects('owner-1', false)).resolves.toEqual(rows);
+    await expect(
+      repository.listWorkspaceProjects('owner-1', false),
+    ).resolves.toEqual(rows);
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('where project.owner_user_id = $1'),
       ['owner-1'],
@@ -669,14 +779,19 @@ describe('AuthRepository', () => {
   });
 
   it('resolves a SelfHosted project by id or sync id with owner filter', async () => {
-    postgres.query.mockResolvedValue({ rows: [{ id: 'project-1' }], rowCount: 1 });
+    postgres.query.mockResolvedValue({
+      rows: [{ id: 'project-1' }],
+      rowCount: 1,
+    });
 
     await repository.findWorkspaceProjectsByRef({
       projectRef: 'cc8e9c26-98bd-57a8-bb12-36e79b5fc27b',
       ownerUserId: 'owner-1',
     });
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining('(project.id = $1::uuid or project.sync_id = $1::uuid)'),
+      expect.stringContaining(
+        '(project.id = $1::uuid or project.sync_id = $1::uuid)',
+      ),
       ['cc8e9c26-98bd-57a8-bb12-36e79b5fc27b', 'owner-1'],
     );
   });
@@ -685,12 +800,14 @@ describe('AuthRepository', () => {
     const row = { id: 'project-1', slug: 'story', owner_user_id: 'owner-1' };
     postgres.query.mockResolvedValue({ rows: [row], rowCount: 1 });
 
-    await expect(repository.createWorkspaceProject({
-      ownerUserId: 'owner-1',
-      name: 'Story',
-      slug: 'story',
-      syncId: 'bc97ded1-f038-532e-af8c-8c71f6170ceb',
-    })).resolves.toEqual(row);
+    await expect(
+      repository.createWorkspaceProject({
+        ownerUserId: 'owner-1',
+        name: 'Story',
+        slug: 'story',
+        syncId: 'bc97ded1-f038-532e-af8c-8c71f6170ceb',
+      }),
+    ).resolves.toEqual(row);
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('coalesce($4::uuid, gen_random_uuid())'),
       ['owner-1', 'Story', 'story', 'bc97ded1-f038-532e-af8c-8c71f6170ceb'],
@@ -701,7 +818,8 @@ describe('AuthRepository', () => {
     const project = { id: 'project-1', owner_user_id: null, slug: 'legacy' };
     const claimed = { ...project, owner_user_id: 'owner-1' };
     const client = {
-      query: jest.fn()
+      query: jest
+        .fn()
         .mockResolvedValueOnce({ rows: [project], rowCount: 1 })
         .mockResolvedValueOnce({ rows: [claimed], rowCount: 1 }),
     };
@@ -709,10 +827,14 @@ describe('AuthRepository', () => {
       (work: (connection: typeof client) => Promise<unknown>) => work(client),
     );
 
-    await expect(repository.claimLegacyWorkspaceProject('owner-1', 'legacy')).resolves.toEqual(claimed);
+    await expect(
+      repository.claimLegacyWorkspaceProject('owner-1', 'legacy'),
+    ).resolves.toEqual(claimed);
     expect(client.query).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining('where owner_user_id is null and slug = $1 limit 2 for update'),
+      expect.stringContaining(
+        'where owner_user_id is null and slug = $1 limit 2 for update',
+      ),
       ['legacy'],
     );
     expect(client.query).toHaveBeenNthCalledWith(
@@ -725,15 +847,22 @@ describe('AuthRepository', () => {
   it('claims a GPT project idempotency key and returns the existing response on retry', async () => {
     postgres.query
       .mockResolvedValueOnce({ rows: [], rowCount: 0 })
-      .mockResolvedValueOnce({ rows: [{ operation: 'draft', response_json: { ok: true } }], rowCount: 1 });
+      .mockResolvedValueOnce({
+        rows: [{ operation: 'draft', response_json: { ok: true } }],
+        rowCount: 1,
+      });
 
-    await expect(repository.claimProjectIdempotency('project-1', 'key-1', 'draft')).resolves.toEqual({
+    await expect(
+      repository.claimProjectIdempotency('project-1', 'key-1', 'draft'),
+    ).resolves.toEqual({
       claimed: false,
       response: { ok: true },
     });
     expect(postgres.query).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining('on conflict (project_id, idempotency_key) do nothing returning id'),
+      expect.stringContaining(
+        'on conflict (project_id, idempotency_key) do nothing returning id',
+      ),
       ['project-1', 'key-1', 'draft'],
     );
   });
@@ -741,13 +870,15 @@ describe('AuthRepository', () => {
   it('rejects reusing a GPT idempotency key for a different operation', async () => {
     postgres.query
       .mockResolvedValueOnce({ rows: [], rowCount: 0 })
-      .mockResolvedValueOnce({ rows: [{ operation: 'publish', response_json: null }], rowCount: 1 });
+      .mockResolvedValueOnce({
+        rows: [{ operation: 'publish', response_json: null }],
+        rowCount: 1,
+      });
 
     await expect(
       repository.claimProjectIdempotency('project-1', 'key-1', 'draft'),
     ).rejects.toThrow('IDEMPOTENCY_OPERATION_MISMATCH');
   });
-
 
   it('loads SelfHosted project ownership and display summaries', async () => {
     const project = {
@@ -757,14 +888,20 @@ describe('AuthRepository', () => {
       name: 'Story',
     };
     postgres.query.mockResolvedValueOnce({ rows: [project], rowCount: 1 });
-    await expect(repository.getProjectOwner('project-1')).resolves.toEqual(project);
+    await expect(repository.getProjectOwner('project-1')).resolves.toEqual(
+      project,
+    );
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining('select id, owner_user_id, slug, name from public.projects'),
+      expect.stringContaining(
+        'select id, owner_user_id, slug, name from public.projects',
+      ),
       ['project-1'],
     );
 
     postgres.query.mockResolvedValueOnce({ rows: [project], rowCount: 1 });
-    await expect(repository.listProjectSummariesByIds(['project-1'])).resolves.toEqual([project]);
+    await expect(
+      repository.listProjectSummariesByIds(['project-1']),
+    ).resolves.toEqual([project]);
   });
 
   it('reads and updates the AI supporter learning preference on the project row', async () => {
@@ -776,26 +913,37 @@ describe('AuthRepository', () => {
       .mockResolvedValueOnce({ rows: [preference], rowCount: 1 })
       .mockResolvedValueOnce({ rows: [preference], rowCount: 1 });
 
-    await expect(repository.getProjectLearningPreference('project-1')).resolves.toEqual(preference);
     await expect(
-      repository.setProjectLearningPreference('project-1', false, preference.ai_supporter_learning_updated_at),
+      repository.getProjectLearningPreference('project-1'),
+    ).resolves.toEqual(preference);
+    await expect(
+      repository.setProjectLearningPreference(
+        'project-1',
+        false,
+        preference.ai_supporter_learning_updated_at,
+      ),
     ).resolves.toEqual(preference);
     expect(postgres.query).toHaveBeenNthCalledWith(
       2,
-      expect.stringContaining('update public.projects set ai_supporter_learning_enabled = $2'),
+      expect.stringContaining(
+        'update public.projects set ai_supporter_learning_enabled = $2',
+      ),
       ['project-1', false, preference.ai_supporter_learning_updated_at],
     );
   });
 
-
   it('lists configured AI provider credentials for a SelfHosted project', async () => {
-    postgres.query.mockResolvedValue({ rows: [{ provider: 'openai' }, { provider: 'anthropic' }], rowCount: 2 });
-    await expect(repository.listAiProjectCredentialProviders('project-1')).resolves.toEqual([
-      'openai',
-      'anthropic',
-    ]);
+    postgres.query.mockResolvedValue({
+      rows: [{ provider: 'openai' }, { provider: 'anthropic' }],
+      rowCount: 2,
+    });
+    await expect(
+      repository.listAiProjectCredentialProviders('project-1'),
+    ).resolves.toEqual(['openai', 'anthropic']);
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining('from public.ai_project_credentials where project_id = $1'),
+      expect.stringContaining(
+        'from public.ai_project_credentials where project_id = $1',
+      ),
       ['project-1'],
     );
   });
@@ -832,23 +980,28 @@ describe('AuthRepository', () => {
     postgres.query
       .mockResolvedValueOnce({ rows: [], rowCount: 1 })
       .mockResolvedValueOnce({
-        rows: [{
-          project_id: 'project-1',
-          provider: 'anthropic',
-          ciphertext: 'ciphertext',
-          nonce: 'nonce',
-          auth_tag: 'tag',
-          key_version: 1,
-        }],
+        rows: [
+          {
+            project_id: 'project-1',
+            provider: 'anthropic',
+            ciphertext: 'ciphertext',
+            nonce: 'nonce',
+            auth_tag: 'tag',
+            key_version: 1,
+          },
+        ],
         rowCount: 1,
       });
-    await expect(repository.deleteAiProjectCredential('project-1', 'anthropic')).resolves.toBe(true);
-    await expect(repository.getAiProjectCredential('project-1', 'anthropic')).resolves.toMatchObject({
+    await expect(
+      repository.deleteAiProjectCredential('project-1', 'anthropic'),
+    ).resolves.toBe(true);
+    await expect(
+      repository.getAiProjectCredential('project-1', 'anthropic'),
+    ).resolves.toMatchObject({
       provider: 'anthropic',
       ciphertext: 'ciphertext',
     });
   });
-
 
   it('authenticates an active project-scoped Publisher credential and updates usage atomically', async () => {
     const row = {
@@ -860,10 +1013,15 @@ describe('AuthRepository', () => {
     postgres.query.mockResolvedValue({ rows: [row], rowCount: 1 });
 
     await expect(
-      repository.authenticatePublisherCredential('a'.repeat(64), '2026-11-09T00:00:00.000Z'),
+      repository.authenticatePublisherCredential(
+        'a'.repeat(64),
+        '2026-11-09T00:00:00.000Z',
+      ),
     ).resolves.toEqual(row);
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining('update public.gpt_access_credentials as credential'),
+      expect.stringContaining(
+        'update public.gpt_access_credentials as credential',
+      ),
       ['a'.repeat(64), '2026-11-09T00:00:00.000Z'],
     );
     const sql = postgres.query.mock.calls.at(-1)?.[0] as string;
@@ -873,15 +1031,22 @@ describe('AuthRepository', () => {
   });
 
   it('rejects malformed Publisher credential hashes before querying', async () => {
-    await expect(repository.authenticatePublisherCredential('not-a-hash', '2026-11-09T00:00:00.000Z'))
-      .rejects.toThrow('Invalid publisher credential hash');
+    await expect(
+      repository.authenticatePublisherCredential(
+        'not-a-hash',
+        '2026-11-09T00:00:00.000Z',
+      ),
+    ).rejects.toThrow('Invalid publisher credential hash');
     expect(postgres.query).not.toHaveBeenCalled();
   });
 
   it('revokes active Publisher credentials for a downgraded user', async () => {
     postgres.query.mockResolvedValue({ rows: [], rowCount: 3 });
     await expect(
-      repository.revokePublisherCredentialsForUser('owner-1', '2026-11-09T00:00:00.000Z'),
+      repository.revokePublisherCredentialsForUser(
+        'owner-1',
+        '2026-11-09T00:00:00.000Z',
+      ),
     ).resolves.toBe(3);
     expect(postgres.query).toHaveBeenCalledWith(
       expect.stringContaining('where user_id = $1 and revoked_at is null'),
@@ -897,11 +1062,14 @@ describe('AuthRepository', () => {
       token_prefix: 'novelos_gpt_',
     };
     postgres.query.mockResolvedValue({ rows: [summary], rowCount: 1 });
-    await expect(repository.getPublisherCredentialSummary('credential-1')).resolves.toEqual(summary);
+    await expect(
+      repository.getPublisherCredentialSummary('credential-1'),
+    ).resolves.toEqual(summary);
     expect(postgres.query).toHaveBeenCalledWith(
-      expect.stringContaining('select id, label, open_id, token_prefix from public.gpt_access_credentials'),
+      expect.stringContaining(
+        'select id, label, open_id, token_prefix from public.gpt_access_credentials',
+      ),
       ['credential-1'],
     );
   });
-
 });

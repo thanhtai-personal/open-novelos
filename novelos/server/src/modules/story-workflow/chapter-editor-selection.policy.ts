@@ -6,26 +6,42 @@ export type ChapterEditorPointers = {
   current_approved_version_id?: string | null;
   current_active_version_id?: string | null;
 };
-export function chapterEditorCandidates<T extends Partial<Record<keyof ChapterEditorPointers, unknown>>>(owner: T) {
+export function chapterEditorCandidates<
+  T extends Partial<Record<keyof ChapterEditorPointers, unknown>>,
+>(owner: T) {
   // Return one authoritative pointer only. If it is stale or invalid, the
   // caller must fail closed rather than silently falling through to another
   // branch and presenting a different manuscript as the selected source.
   const selected = owner.current_author_view_version_id
-    ? [owner.current_author_view_version_id, ['RAW', 'EDIT', 'PUBLIC'], ['RAW', 'DRAFT', 'PUBLISHED', 'SUPERSEDED']]
+    ? [
+        owner.current_author_view_version_id,
+        ['RAW', 'EDIT', 'PUBLIC'],
+        ['RAW', 'DRAFT', 'PUBLISHED', 'SUPERSEDED'],
+      ]
     : owner.current_public_version_id
       ? [owner.current_public_version_id, ['PUBLIC'], ['PUBLISHED']]
       : owner.current_raw_version_id
         ? [owner.current_raw_version_id, ['RAW'], ['RAW']]
         : null;
   return selected
-    ? [{ id: selected[0] as string, kinds: selected[1] as string[], statuses: selected[2] as string[] }]
+    ? [
+        {
+          id: selected[0] as string,
+          kinds: selected[1] as string[],
+          statuses: selected[2] as string[],
+        },
+      ]
     : [];
 }
 
-export function chooseChapterEditorVersion<T extends { id: string; version_kind: string; status: string; version_number?: number }>(
-  owner: ChapterEditorPointers,
-  versions: readonly T[],
-): T | null {
+export function chooseChapterEditorVersion<
+  T extends {
+    id: string;
+    version_kind: string;
+    status: string;
+    version_number?: number;
+  },
+>(owner: ChapterEditorPointers, versions: readonly T[]): T | null {
   const owned = versions;
 
   // The author's explicit editor selection is authoritative, even when it is
@@ -50,7 +66,8 @@ export function chooseChapterEditorVersion<T extends { id: string; version_kind:
       published &&
       published.version_kind === 'PUBLIC' &&
       published.status === 'PUBLISHED'
-    ) return published;
+    )
+      return published;
     // A stale/invalid Public pointer must not cause a different branch to be
     // selected silently.
     return null;

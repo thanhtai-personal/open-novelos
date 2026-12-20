@@ -225,6 +225,7 @@ describe('MCP chapter routing with missing GLOBAL craft sources', () => {
       ]),
       usageForSkillIds: jest.fn().mockResolvedValue([]),
       feedbackForSkillIds: jest.fn().mockResolvedValue([]),
+      loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
       recordEvents: jest.fn().mockResolvedValue(undefined),
       listSkillCatalog: jest.fn(() => {
         throw new Error('Full scan not allowed');

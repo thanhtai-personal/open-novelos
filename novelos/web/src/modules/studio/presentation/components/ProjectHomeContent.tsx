@@ -128,8 +128,8 @@ export function ProjectHomeContent({
             ) : null}
             <section className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-border py-2.5 text-sm" aria-label={t("Số dự án", "Project counts")}>
               <span><b className="text-foreground">{projects.length}</b> <span className="text-muted-foreground">{t("tổng thế giới", "story worlds")}</span></span>
-              <span><b className="text-jade">{localCount}</b> <span className="text-muted-foreground">Local</span></span>
-              <span><b className="text-indigo-300">{cloudCount}</b> <span className="text-muted-foreground">Cloud</span></span>
+              <span><b className="text-jade">{localCount}</b> <span className="text-muted-foreground">{t("Cục bộ", "Local")}</span></span>
+              <span><b className="text-indigo-300">{cloudCount}</b> <span className="text-muted-foreground">{t("Đám mây", "Cloud")}</span></span>
               <span className="ml-auto">
                 <SecondaryInfoButton label={t("⋯ Ranh giới Local ↔ Cloud", "⋯ Local ↔ Cloud boundary")} onClick={() => setStorageOpen(true)} />
               </span>

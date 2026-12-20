@@ -11,7 +11,7 @@ import {
   SOUND_STORAGE_KEY,
   createSoundManager,
   soundForEvent,
-} from "./sound-effects.ts";
+} from "../presentation/audio/sound-effects.ts";
 
 test("soundForEvent maps every workflow event to its gamified sound", () => {
   const expected = {

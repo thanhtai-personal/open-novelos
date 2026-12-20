@@ -186,7 +186,10 @@ export class GithubPluginHandoffService {
         input.files,
       );
     } else {
-      const snapshot = await this.workspace.snapshotForUser(user.id, context.project.id);
+      const snapshot = await this.workspace.snapshotForUser(
+        user.id,
+        context.project.id,
+      );
       result = await this.applyPull(
         { ...context, project: snapshot.project, records: snapshot.records },
         pluginFiles(input.files),

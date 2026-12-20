@@ -15,11 +15,6 @@ const actionsById = new Map(
 
 // The Figma reference supplies presentation only. Copy and follow-up action IDs,
 // prompts, author permissions and project selection remain the existing contracts.
-const GROUP_ORNAMENTS: Record<string, { dao: string; hint: string }> = {
-  writing: { dao: '', hint: 'PHÁP BẢO VĂN CHƯƠNG' },
-  continuity: { dao: '', hint: 'THẦN THỨC ĐỐI CHIẾU' },
-  permissions: { dao: '', hint: 'THIÊN ĐẠO SẮC LỆNH' },
-};
 // An entry marks a permission action (checkbox row). An empty label shows no badge.
 const ACTION_BADGES: Record<string, { label: string; theme: string }> = {
   'grant-approve': { label: '', theme: 'gold' },
@@ -28,7 +23,6 @@ const ACTION_BADGES: Record<string, { label: string; theme: string }> = {
 };
 
 const actionGroups = AUTHOR_HUB_ACTION_GROUPS.map((group) => {
-  const ornament = GROUP_ORNAMENTS[group.id];
   const buttons = group.actionIds
     .map((id) => {
       const action = actionsById.get(id);
@@ -41,7 +35,8 @@ const actionGroups = AUTHOR_HUB_ACTION_GROUPS.map((group) => {
       const grantedHtml = badge
         ? `<span class="home-granted" data-author-granted="${escapeWorkspaceHtml(action.id)}" role="status" hidden>Đã cấp quyền <button class="home-revoke" type="button" data-author-revoke="${escapeWorkspaceHtml(action.id)}" aria-label="Thu hồi: ${escapeWorkspaceHtml(action.label.replace('Cấp quyền', 'Quyền'))}">Thu hồi</button></span>`
         : '';
-      if (badge) return `
+      if (badge)
+        return `
         <div class="home-action-row home-permission-row">
           <label class="home-permission-label" for="home-permission-${escapeWorkspaceHtml(action.id)}">
             <input id="home-permission-${escapeWorkspaceHtml(action.id)}" type="checkbox" data-author-permission="${escapeWorkspaceHtml(action.id)}">

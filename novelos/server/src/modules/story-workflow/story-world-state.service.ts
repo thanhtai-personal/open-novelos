@@ -18,13 +18,11 @@ import {
 import type { AuthorAutomationPrincipal } from '@server/root/modules/story-workflow/author-automation-principal';
 import { chapterNumber } from '@server/root/modules/story-workflow/story-context-content.util';
 import {
-  isCurrentApprovedChapterManuscript,
   isCurrentSettledChapterManuscript,
   storyChapterNumber,
 } from '@server/root/modules/story-workflow/story-content-visibility.util';
 import { storyError } from '@server/root/modules/story-workflow/story-error.util';
 import {
-  approvedChapterProgress,
   findSettledChapter,
   isJsonObject,
   mergeChapterTimeline,
@@ -67,7 +65,10 @@ export class StoryWorldStateService {
     authorId: string;
     chapter: number;
     versionId: string;
-  }): Promise<{ status: 'current' | 'partial' | 'unresolved' | 'missing' | 'unchanged'; unresolvedCharacters?: string[] }> {
+  }): Promise<{
+    status: 'current' | 'partial' | 'unresolved' | 'missing' | 'unchanged';
+    unresolvedCharacters?: string[];
+  }> {
     const [documents, entities] = await Promise.all([
       this.records.listActiveDocuments(input.projectId, {
         documentTypes: ['CHARACTER_REFERENCE'],
@@ -86,8 +87,7 @@ export class StoryWorldStateService {
       input.projectId,
       owners[0].id,
     );
-    if (source?.version.id !== input.versionId)
-      return { status: 'missing' };
+    if (source?.version.id !== input.versionId) return { status: 'missing' };
     if (!source || !['RAW', 'EDIT'].includes(source.version.version_kind))
       return { status: 'missing' };
 
@@ -110,15 +110,26 @@ export class StoryWorldStateService {
       const points = Array.isArray(checkpoint?.chapters)
         ? checkpoint.chapters.filter(isJsonObject)
         : [];
-      const previous = points.find((row) => Number(row.chapter) === input.chapter);
-      const hasLegacyEventData = Object.prototype.hasOwnProperty.call(checkpoint ?? {}, 'timelineEvents') ||
-        points.some((row) => Object.prototype.hasOwnProperty.call(row, 'timelineEvents'));
-      const alreadyMissing = previous?.chapterVersionId === input.versionId &&
+      const previous = points.find(
+        (row) => Number(row.chapter) === input.chapter,
+      );
+      const hasLegacyEventData =
+        Object.prototype.hasOwnProperty.call(
+          checkpoint ?? {},
+          'timelineEvents',
+        ) ||
+        points.some((row) =>
+          Object.prototype.hasOwnProperty.call(row, 'timelineEvents'),
+        );
+      const alreadyMissing =
+        previous?.chapterVersionId === input.versionId &&
         previous?.sourceHash === sourceHash &&
         previous?.projectionStatus === 'missing';
       if (alreadyMissing && !hasLegacyEventData) return { status: 'unchanged' };
       const chapters = [
-        ...points.filter((row) => Number(row.chapter) < input.chapter).map(withoutLegacyTimelineEvents),
+        ...points
+          .filter((row) => Number(row.chapter) < input.chapter)
+          .map(withoutLegacyTimelineEvents),
         {
           chapter: input.chapter,
           chapterId: source.document.id,
@@ -132,30 +143,37 @@ export class StoryWorldStateService {
           unresolvedCharacters: [],
           provisional: true,
         },
-        ...points.filter((row) => Number(row.chapter) > input.chapter).map((row) => ({
-          ...withoutLegacyTimelineEvents(row),
-          projectionStatus: 'stale',
-          projections: Array.isArray(row.projections)
-            ? row.projections.filter(isJsonObject).map((projection) => ({
-                ...projection,
-                stale: true,
-              }))
-            : [],
-        })),
+        ...points
+          .filter((row) => Number(row.chapter) > input.chapter)
+          .map((row) => ({
+            ...withoutLegacyTimelineEvents(row),
+            projectionStatus: 'stale',
+            projections: Array.isArray(row.projections)
+              ? row.projections.filter(isJsonObject).map((projection) => ({
+                  ...projection,
+                  stale: true,
+                }))
+              : [],
+          })),
       ];
       await this.state.upsert({
         projectId: input.projectId,
         authorId: input.authorId,
         subtype: 'PROVISIONAL_CHAPTER_STATE_TIMELINE',
         title: 'NovelOS Provisional Chapter State Timeline',
-        sourceRef: '.novelos/state/timeline/provisional-chapter-state-timeline.json',
+        sourceRef:
+          '.novelos/state/timeline/provisional-chapter-state-timeline.json',
         contentMd: `Provisional projection missing for Chapter ${input.chapter}.`,
         contentJson: {
           ...checkpointWithoutLegacyEvents,
           schemaVersion: '2.0',
           generatedAt: new Date().toISOString(),
           chapters,
-          latestChapter: Math.max(...chapters.map((row) => Number('chapter' in row ? row.chapter : 0))),
+          latestChapter: Math.max(
+            ...chapters.map((row) =>
+              Number('chapter' in row ? row.chapter : 0),
+            ),
+          ),
           settledThroughChapter: null,
           sourceBranch: 'PROVISIONAL',
         },
@@ -163,20 +181,22 @@ export class StoryWorldStateService {
       return { status: 'missing' };
     }
     const point = Array.isArray(checkpoint?.chapters)
-      ? checkpoint.chapters.find((row) =>
-          isJsonObject(row) && Number(row.chapter) === input.chapter,
+      ? checkpoint.chapters.find(
+          (row) => isJsonObject(row) && Number(row.chapter) === input.chapter,
         )
       : null;
     const preceding = Array.isArray(checkpoint?.chapters)
       ? checkpoint.chapters
-          .filter((row): row is Record<string, unknown> =>
-            isJsonObject(row) && Number(row.chapter) < input.chapter,
+          .filter(
+            (row): row is Record<string, unknown> =>
+              isJsonObject(row) && Number(row.chapter) < input.chapter,
           )
           .sort((a, b) => Number(b.chapter) - Number(a.chapter))[0]
       : null;
-    const previousCharacters = preceding && Array.isArray(preceding.characters)
-      ? preceding.characters.filter(isJsonObject)
-      : [];
+    const previousCharacters =
+      preceding && Array.isArray(preceding.characters)
+        ? preceding.characters.filter(isJsonObject)
+        : [];
     const characters = mergeCharacterSnapshot(
       previousCharacters,
       input.chapter,
@@ -198,64 +218,88 @@ export class StoryWorldStateService {
       input.projectId,
       entities,
     );
-    const chapters = (updated.chapters as Record<string, unknown>[]).map((row) => {
-      const cleanRow = withoutLegacyTimelineEvents(row);
-      if (Number(cleanRow.chapter) !== input.chapter) return Number(cleanRow.chapter) > input.chapter
-        ? {
-            ...cleanRow,
-          }
-        : cleanRow;
-      const unresolvedCharacters = row.unresolvedCharacters as string[];
-      const projections = row.projections as Record<string, unknown>[];
-      return {
-        ...cleanRow,
-        projectionStatus: unresolvedCharacters.length
-          ? projections.length ? 'partial' : 'unresolved'
-          : 'current',
-        sourceHash,
-        sourceBranch: source.version.version_kind,
-        derivedFrom: 'provisional-chapter-delta',
-        provisional: true,
-        settledAt: null,
-        projections: projections.map((projection) => ({
-          ...projection,
+    const chapters = (updated.chapters as Record<string, unknown>[]).map(
+      (row) => {
+        const cleanRow = withoutLegacyTimelineEvents(row);
+        if (Number(cleanRow.chapter) !== input.chapter)
+          return Number(cleanRow.chapter) > input.chapter
+            ? {
+                ...cleanRow,
+              }
+            : cleanRow;
+        const unresolvedCharacters = row.unresolvedCharacters as string[];
+        const projections = row.projections as Record<string, unknown>[];
+        return {
+          ...cleanRow,
+          projectionStatus: unresolvedCharacters.length
+            ? projections.length
+              ? 'partial'
+              : 'unresolved'
+            : 'current',
           sourceHash,
-          derivedFrom: 'ai',
-          reviewStatus: 'PROVISIONAL',
-          evidence: (projection.evidence as Record<string, unknown>[]).map((evidence) => ({
-            ...evidence,
+          sourceBranch: source.version.version_kind,
+          derivedFrom: 'provisional-chapter-delta',
+          provisional: true,
+          settledAt: null,
+          projections: projections.map((projection) => ({
+            ...projection,
             sourceHash,
+            derivedFrom: 'ai',
+            reviewStatus: 'PROVISIONAL',
+            evidence: (projection.evidence as Record<string, unknown>[]).map(
+              (evidence) => ({
+                ...evidence,
+                sourceHash,
+              }),
+            ),
           })),
-        })),
-      };
-    });
-    const current = chapters.find((row) => Number(row.chapter) === input.chapter);
-    const comparable = (row: Record<string, unknown> | null | undefined) => row ? ({
-      chapterId: row.chapterId,
-      chapterVersionId: row.chapterVersionId,
-      sourceHash: row.sourceHash,
-      sourceBranch: row.sourceBranch,
-      projectionStatus: row.projectionStatus,
-      summary: row.summary,
-      threads: row.threads,
-      worldChanges: row.worldChanges,
-      projections: row.projections,
-      unresolvedCharacters: row.unresolvedCharacters,
-    }) : null;
-    const hasLegacyEventData = Object.prototype.hasOwnProperty.call(checkpoint ?? {}, 'timelineEvents') ||
-      (Array.isArray(checkpoint?.chapters) && checkpoint.chapters.some((row) =>
-        isJsonObject(row) && Object.prototype.hasOwnProperty.call(row, 'timelineEvents'),
-      ));
+        };
+      },
+    );
+    const current = chapters.find(
+      (row) => Number(row.chapter) === input.chapter,
+    );
+    const comparable = (row: Record<string, unknown> | null | undefined) =>
+      row
+        ? {
+            chapterId: row.chapterId,
+            chapterVersionId: row.chapterVersionId,
+            sourceHash: row.sourceHash,
+            sourceBranch: row.sourceBranch,
+            projectionStatus: row.projectionStatus,
+            summary: row.summary,
+            threads: row.threads,
+            worldChanges: row.worldChanges,
+            projections: row.projections,
+            unresolvedCharacters: row.unresolvedCharacters,
+          }
+        : null;
+    const hasLegacyEventData =
+      Object.prototype.hasOwnProperty.call(
+        checkpoint ?? {},
+        'timelineEvents',
+      ) ||
+      (Array.isArray(checkpoint?.chapters) &&
+        checkpoint.chapters.some(
+          (row) =>
+            isJsonObject(row) &&
+            Object.prototype.hasOwnProperty.call(row, 'timelineEvents'),
+        ));
     if (
-      isDeepStrictEqual(comparable(isJsonObject(point) ? point : null), comparable(current)) &&
+      isDeepStrictEqual(
+        comparable(isJsonObject(point) ? point : null),
+        comparable(current),
+      ) &&
       !hasLegacyEventData
-    ) return { status: 'unchanged' };
+    )
+      return { status: 'unchanged' };
     await this.state.upsert({
       projectId: input.projectId,
       authorId: input.authorId,
       subtype: 'PROVISIONAL_CHAPTER_STATE_TIMELINE',
       title: 'NovelOS Provisional Chapter State Timeline',
-      sourceRef: '.novelos/state/timeline/provisional-chapter-state-timeline.json',
+      sourceRef:
+        '.novelos/state/timeline/provisional-chapter-state-timeline.json',
       contentMd: `Provisional projections through Chapter ${input.chapter}.`,
       contentJson: {
         ...updated,
@@ -266,8 +310,10 @@ export class StoryWorldStateService {
     });
     const status = current?.projectionStatus;
     return {
-      status: status === 'current' || status === 'partial' || status === 'unresolved'
-        ? status : 'unresolved',
+      status:
+        status === 'current' || status === 'partial' || status === 'unresolved'
+          ? status
+          : 'unresolved',
       ...(status === 'partial' || status === 'unresolved'
         ? { unresolvedCharacters: current?.unresolvedCharacters as string[] }
         : {}),
@@ -310,12 +356,15 @@ export class StoryWorldStateService {
     const selectedPredecessorVersionDiffers =
       selectedPredecessorVersionId !== undefined &&
       previousChapterWorldState.status === 'current' &&
-      previousChapterWorldState.chapterVersionId !== selectedPredecessorVersionId;
+      previousChapterWorldState.chapterVersionId !==
+        selectedPredecessorVersionId;
     // A version mismatch is provenance information, not invalidation. The last
     // confirmed checkpoint remains the writing context until an explicit refresh.
     const selectedKnownCharacterStates = knownCharacterStates;
     const provisionalChapterWorldState =
-      previousChapterWorldState.status === 'unavailable'
+      previousChapterWorldState.status === 'unavailable' ||
+      knownCharacterStates.status === 'unavailable' ||
+      selectedPredecessorVersionDiffers
         ? await this.provisionalBeforeChapter(
             projectId,
             targetChapter,
@@ -672,7 +721,7 @@ export class StoryWorldStateService {
         documents,
       );
       const convergence = deriveAiWorldStateConvergence(
-        approvedChapterProgress(documents),
+        settledChapterProgress(documents),
         currentCheckpoint,
       );
       const firstUnsettledChapter = convergence.firstUnsettledChapter;
@@ -692,7 +741,7 @@ export class StoryWorldStateService {
       const chapter =
         documents.find(
           ({ document, version }) =>
-            isCurrentApprovedChapterManuscript(document, version) &&
+            isCurrentSettledChapterManuscript(document, version) &&
             chapterNumber(document.metadata_json) === firstUnsettledChapter,
         ) ?? null;
       if (!chapter) {
@@ -795,6 +844,13 @@ export class StoryWorldStateService {
       existingPoint.sourceHash === sourceHash &&
       existingPoint.projectionStatus === 'current',
     );
+    const pendingPoint = existingPoint;
+    const hasUnresolvedCorrections =
+      Array.isArray(pendingPoint?.unresolvedCorrections) &&
+      pendingPoint.unresolvedCorrections.length > 0;
+    const existingPointIsCurrent =
+      exactSourceAlreadyRefreshed &&
+      !convergence.unsettledApprovedChapters.includes(targetChapter);
     if (input.refreshExistingTimeline) {
       if (input.source !== 'GPT_BACKFILL' || !existingPoint) {
         throw storyError(
@@ -810,10 +866,18 @@ export class StoryWorldStateService {
         throw storyError(
           'AI_WORLD_STATE_NOT_SETTLED',
           'Earlier chapters need confirmed Timeline checkpoints before this chapter can be refreshed',
-          { chapter: targetChapter, earlierMissing, authorActionBlocked: false },
+          {
+            chapter: targetChapter,
+            earlierMissing,
+            authorActionBlocked: false,
+          },
         );
       }
-    } else if (existingPoint) {
+    } else if (
+      existingPoint &&
+      existingPointIsCurrent &&
+      !hasUnresolvedCorrections
+    ) {
       return {
         settled: true,
         alreadySettled: true,
@@ -823,7 +887,11 @@ export class StoryWorldStateService {
         timelineSourceHash: existingPoint.sourceHash ?? null,
       };
     }
-    if (input.refreshExistingTimeline && exactSourceAlreadyRefreshed) {
+    if (
+      input.refreshExistingTimeline &&
+      existingPointIsCurrent &&
+      !hasUnresolvedCorrections
+    ) {
       return {
         settled: true,
         alreadySettled: true,
@@ -831,7 +899,10 @@ export class StoryWorldStateService {
         settledThroughChapter: convergence.settledThroughChapter,
       };
     }
-    if (!existingPoint && convergence.firstUnsettledChapter !== targetChapter) {
+    if (
+      !input.refreshExistingTimeline &&
+      convergence.firstUnsettledChapter !== targetChapter
+    ) {
       throw storyError(
         'AI_WORLD_STATE_NOT_SETTLED',
         'World-state settlement must advance approved chapters in order',
@@ -844,18 +915,7 @@ export class StoryWorldStateService {
       );
     }
 
-    const pendingPoint = Array.isArray(currentCheckpoint?.chapters)
-      ? currentCheckpoint.chapters.find(
-          (row): row is Record<string, unknown> =>
-            Boolean(row) &&
-            typeof row === 'object' &&
-            Number(row.chapter) === targetChapter,
-        )
-      : null;
-    if (
-      Array.isArray(pendingPoint?.unresolvedCorrections) &&
-      pendingPoint.unresolvedCorrections.length
-    ) {
+    if (hasUnresolvedCorrections) {
       throw storyError(
         'AI_WORLD_STATE_NOT_SETTLED',
         'Author projection corrections need review before this chapter can be settled',
@@ -893,7 +953,9 @@ export class StoryWorldStateService {
       documents,
       input.projectId,
       characterEntities,
-      input.refreshExistingTimeline === true,
+      // Re-settling a changed chapter (not only an explicit refresh)
+      // invalidates downstream checkpoints built on the old prose.
+      true,
     );
     const previewPoint = (preview.chapters as Record<string, unknown>[]).find(
       (row) => Number(row.chapter) === targetChapter,
@@ -975,9 +1037,10 @@ export class StoryWorldStateService {
     const latestCheckpointPoint = [...checkpointChapters]
       .sort((left, right) => Number(left.chapter) - Number(right.chapter))
       .at(-1);
-    const latestCharacters = latestCheckpointPoint && Array.isArray(latestCheckpointPoint.characters)
-      ? latestCheckpointPoint.characters.filter(isJsonObject)
-      : correctedCharacters;
+    const latestCharacters =
+      latestCheckpointPoint && Array.isArray(latestCheckpointPoint.characters)
+        ? latestCheckpointPoint.characters.filter(isJsonObject)
+        : correctedCharacters;
     const latestCheckpointChapter = Math.max(
       targetChapter,
       ...checkpointChapters.map((point) => Number(point.chapter ?? 0)),

@@ -25,6 +25,7 @@ function createService(
     auth as never,
     config as never,
     supabase as never,
+    {} as never,
   );
   const providerGateway = new AiProviderGatewayService(config as never);
   const execution = new AiExecutionService(

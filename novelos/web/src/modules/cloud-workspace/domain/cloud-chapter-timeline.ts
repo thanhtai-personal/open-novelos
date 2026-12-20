@@ -181,7 +181,7 @@ export function cloudChapterTimeline(records: readonly TimelineRecord[]): { late
       title: record.title, sourceStatus: record.status.toLowerCase(), isCurrent: chapter === latestChapter,
       projectionStatus,
       projections: applied.projections.map((projection) => ({ ...projection, stale: projectionStatus !== "current" || projection.stale === true }) as CloudChapterProjection),
-      unresolvedCharacters: Array.isArray(stored?.unresolvedCharacters) ? stored.unresolvedCharacters.filter((name): name is string => typeof name === "string") : [],
+      unresolvedCharacters: stored?.invalidatedByAuthorRefresh !== true && Array.isArray(stored?.unresolvedCharacters) ? stored.unresolvedCharacters.filter((name): name is string => typeof name === "string") : [],
       unresolvedCorrections: applied.unresolvedCorrections,
     };
   });

@@ -49,7 +49,11 @@ export type OutlineLineSpanIssue = {
 };
 
 const normalizeDevelopment = (value: string) =>
-  value.normalize('NFKC').trim().toLocaleLowerCase('vi-VN').replace(/\s+/gu, ' ');
+  value
+    .normalize('NFKC')
+    .trim()
+    .toLocaleLowerCase('vi-VN')
+    .replace(/\s+/gu, ' ');
 
 /**
  * An intentional short milestone (for example a one-chapter cold open) is
@@ -90,11 +94,11 @@ export function validateOutlineLineSpan(
       : contentJson?.resolutionLevel;
   const requireEvidence =
     typeof declaredLevel === 'number' && declaredLevel >= 2;
-  const rawEvidence = contentJson?.lineSpanEvidence ?? contentJson?.chapterSpanEvidence;
+  const rawEvidence =
+    contentJson?.lineSpanEvidence ?? contentJson?.chapterSpanEvidence;
   const rows: ScopeEvidence[] = Array.isArray(rawEvidence)
-    ? rawEvidence.filter(
-        (item): item is ScopeEvidence =>
-          Boolean(item && typeof item === 'object' && !Array.isArray(item)),
+    ? rawEvidence.filter((item): item is ScopeEvidence =>
+        Boolean(item && typeof item === 'object' && !Array.isArray(item)),
       )
     : [];
 
@@ -139,7 +143,8 @@ export function validateOutlineLineSpan(
         },
       };
     }
-    const repeated = developments.length >= 2 && distinctCount < developments.length / 2;
+    const repeated =
+      developments.length >= 2 && distinctCount < developments.length / 2;
     const thin =
       row?.scopeAssessment === 'THIN' ||
       row?.scopeRisk === 'THIN' ||
@@ -150,18 +155,23 @@ export function validateOutlineLineSpan(
     );
     const emptyCausality =
       declared.length >= 2 &&
-      declared.every((key) =>
-        typeof unit[key] !== 'string' || !String(unit[key]).trim(),
+      declared.every(
+        (key) => typeof unit[key] !== 'string' || !String(unit[key]).trim(),
       );
     if (!repeated && !thin && !emptyCausality) continue;
     const evidence = [
-      ...(repeated ? ['repeated developments without new causal movement'] : []),
+      ...(repeated
+        ? ['repeated developments without new causal movement']
+        : []),
       ...(thin ? ['source explicitly assessed scope as THIN'] : []),
-      ...(emptyCausality ? ['declared causal/state-change fields are empty'] : []),
+      ...(emptyCausality
+        ? ['declared causal/state-change fields are empty']
+        : []),
     ];
     return {
       code: 'OUTLINE_SCOPE_THIN',
-      message: 'This milestone may lack distinct causal movement; chapter count is not a validity criterion.',
+      message:
+        'This milestone may lack distinct causal movement; chapter count is not a validity criterion.',
       details: {
         stableId,
         evidence,

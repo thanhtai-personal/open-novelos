@@ -24,10 +24,22 @@ describe('StoryGraphSyncService', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('reconciles the ACTIVE graph through the authenticated project path', async () => {
-    graph.reconcileActiveFromCloud.mockResolvedValue({ reconciled: true, snapshotId: 'new-snapshot' });
-    const service = new StoryGraphSyncService(auth as never, projects as never, graph as never);
-    await expect(service.reconcileActive({} as never, 'project-1')).resolves.toMatchObject({ reconciled: true });
-    expect(graph.reconcileActiveFromCloud).toHaveBeenCalledWith('project-1', 'editor-user');
+    graph.reconcileActiveFromCloud.mockResolvedValue({
+      reconciled: true,
+      snapshotId: 'new-snapshot',
+    });
+    const service = new StoryGraphSyncService(
+      auth as never,
+      projects as never,
+      graph as never,
+    );
+    await expect(
+      service.reconcileActive({} as never, 'project-1'),
+    ).resolves.toMatchObject({ reconciled: true });
+    expect(graph.reconcileActiveFromCloud).toHaveBeenCalledWith(
+      'project-1',
+      'editor-user',
+    );
   });
 
   it('stores visual links through node data without expecting edge rows', async () => {
@@ -254,5 +266,4 @@ describe('StoryGraphSyncService', () => {
       },
     });
   });
-
 });

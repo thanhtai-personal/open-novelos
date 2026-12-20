@@ -67,7 +67,9 @@ describe('AI creative workflow database guards', () => {
       ),
       'utf8',
     );
-    expect(stateOnlyGuard).toMatch(/guard_delegated_ai_chapter_final_prose_shape/iu);
+    expect(stateOnlyGuard).toMatch(
+      /guard_delegated_ai_chapter_final_prose_shape/iu,
+    );
     for (const field of ['characters', 'worldChanges', 'threads']) {
       expect(stateOnlyGuard).toContain(
         `jsonb_typeof(v_delta->'${field}') is distinct from 'array'`,

@@ -59,7 +59,8 @@ export class StoryChapterImportService {
     input: { targetId: string; chapterNumber: number; dryRun?: boolean },
   ) {
     const client = this.supabase.createServiceRoleClient();
-    const columns = 'id,sync_id,slug,title,metadata_json,timeline_chapter_number';
+    const columns =
+      'id,sync_id,slug,title,metadata_json,timeline_chapter_number';
     type OwnerRow = {
       id: string;
       sync_id: string;
@@ -130,7 +131,10 @@ export class StoryChapterImportService {
       .maybeSingle<{ timeline_chapter_number: number | null }>();
     if (updated.error) throw mapStoryDatabaseError(updated.error);
     if (!updated.data) {
-      throw storyError('VERSION_CONFLICT', 'Chapter owner changed while assigning its number');
+      throw storyError(
+        'VERSION_CONFLICT',
+        'Chapter owner changed while assigning its number',
+      );
     }
 
     const graph = await client.rpc('rebuild_story_graph_from_cloud', {

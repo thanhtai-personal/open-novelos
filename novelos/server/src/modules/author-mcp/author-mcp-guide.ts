@@ -87,7 +87,9 @@ export function prepareChecklist(
   const skipped = new Set(direction?.skippedSteps ?? []);
   const outlineTask =
     operation === 'prepareOutlineContext' ||
-    /outline|chapter_map|chapter_list/iu.test(String(payload.taskType ?? ''));
+    /outline|chapter_map|chapter_list/iu.test(
+      typeof payload.taskType === 'string' ? payload.taskType : '',
+    );
   return {
     requiredSkills: skipped.has('SKILLS') ? [] : requiredSkills,
     saveWith: outlineTask

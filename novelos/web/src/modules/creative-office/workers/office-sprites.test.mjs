@@ -3,7 +3,7 @@
  *
  * The staff, desks, chairs and monitors are real sprite assets packed into
  * the office atlas. The PNG itself ships as base64 text
- * (workers/office-atlas.b64 — the deploy pipeline only pushes text files,
+ * (presentation/workers/office-atlas.b64 — the deploy pipeline only pushes text files,
  * so a binary PNG cannot be pushed to the repo); the JSON sidecar is a
  * plain public file. If the atlas is missing or a frame name drifts from
  * the code that references it, the office silently falls back to the
@@ -18,10 +18,10 @@ const atlasJsonPath = new URL(
   "../../../../public/assets/office/office-atlas.json",
   import.meta.url,
 );
-const atlasB64Path = new URL("./office-atlas.b64", import.meta.url);
-const pixelArtPath = new URL("./pixel-art.ts", import.meta.url);
-const scenePath = new URL("../scenes/OfficeScene.ts", import.meta.url);
-const roomManagerPath = new URL("../world/rooms/RoomManager.ts", import.meta.url);
+const atlasB64Path = new URL("../presentation/workers/office-atlas.b64", import.meta.url);
+const pixelArtPath = new URL("../presentation/workers/pixel-art.ts", import.meta.url);
+const scenePath = new URL("../presentation/scenes/OfficeScene.ts", import.meta.url);
+const roomManagerPath = new URL("../presentation/world/rooms/RoomManager.ts", import.meta.url);
 const requesterJumpPath = new URL("../presentation/RequesterJump.ts", import.meta.url);
 
 const atlas = JSON.parse(readFileSync(atlasJsonPath, "utf8"));
@@ -33,7 +33,7 @@ const requesterJumpSource = readFileSync(requesterJumpPath, "utf8");
 test("the office atlas exists and carries every frame the code references", () => {
   // The PNG ships as base64 text (see the header comment); it must decode
   // to a real PNG whose size matches the JSON sidecar's meta.
-  assert.ok(existsSync(atlasB64Path), "office-atlas.b64 is missing from workers/");
+  assert.ok(existsSync(atlasB64Path), "office-atlas.b64 is missing from presentation/workers/");
   const png = Buffer.from(readFileSync(atlasB64Path, "utf8").trim(), "base64");
   assert.deepEqual(
     [...png.subarray(0, 8)],

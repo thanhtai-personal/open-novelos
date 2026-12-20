@@ -15,11 +15,17 @@ const project = {
   updated_at: '2026-10-19T00:00:00.000Z',
 };
 
-function serviceFixture(cache: {
-  read: jest.Mock;
-  storeIfCurrent: jest.Mock;
-} | undefined) {
-  const auth = { requireAuthor: jest.fn().mockResolvedValue({ id: 'qa-editor' }) };
+function serviceFixture(
+  cache:
+    | {
+        read: jest.Mock;
+        storeIfCurrent: jest.Mock;
+      }
+    | undefined,
+) {
+  const auth = {
+    requireAuthor: jest.fn().mockResolvedValue({ id: 'qa-editor' }),
+  };
   const projects = { resolveAccessible: jest.fn().mockResolvedValue(project) };
   const records = {
     listDocuments: jest.fn().mockResolvedValue([]),
@@ -31,8 +37,13 @@ function serviceFixture(cache: {
   };
   const skills = { list: jest.fn().mockResolvedValue([]) };
   const service = new WorkspaceSyncService(
-    auth as never, projects as never, records as never,
-    resources as never, skills as never, {} as never, cache as never,
+    auth as never,
+    projects as never,
+    records as never,
+    resources as never,
+    skills as never,
+    {} as never,
+    cache as never,
   );
   return { service, auth, projects, records, resources, skills };
 }
@@ -101,20 +112,33 @@ describe('PERF-03B authorized canonical Manifest cache', () => {
   });
 
   it('on a cache hit avoids all story and version body reads', async () => {
-    const cached = [{
-      syncId: 'qa-sync', cloudId: 'qa-owner', recordType: 'DOCUMENT',
-      subtype: 'CHAPTER', title: 'QA', sourceRef: 'manuscript/qa.md',
-      status: 'APPROVED', contentHash: 'canonical-sha256',
-      contentMd: '', contentJson: null, deleted: false, revision: 3,
-    }];
+    const cached = [
+      {
+        syncId: 'qa-sync',
+        cloudId: 'qa-owner',
+        recordType: 'DOCUMENT',
+        subtype: 'CHAPTER',
+        title: 'QA',
+        sourceRef: 'manuscript/qa.md',
+        status: 'APPROVED',
+        contentHash: 'canonical-sha256',
+        contentMd: '',
+        contentJson: null,
+        deleted: false,
+        revision: 3,
+      },
+    ];
     const cache = {
       read: jest.fn().mockResolvedValue({ generation: 7, records: cached }),
       storeIfCurrent: jest.fn(),
     };
-    const { service, records, resources, skills, projects } = serviceFixture(cache);
+    const { service, records, resources, skills, projects } =
+      serviceFixture(cache);
     const result = await service.manifest({} as never, 'qa-project');
     expect(projects.resolveAccessible).toHaveBeenCalledWith(
-      'qa-editor', 'qa-project', expect.any(Boolean),
+      'qa-editor',
+      'qa-project',
+      expect.any(Boolean),
     );
     expect(result.records).toEqual(cached);
     expect(records.listDocuments).not.toHaveBeenCalled();
@@ -142,8 +166,9 @@ describe('PERF-03B authorized canonical Manifest cache', () => {
       storeIfCurrent: jest.fn().mockResolvedValue(false),
     };
     const { service } = serviceFixture(cache);
-    await expect(service.manifest({} as never, 'qa-project'))
-      .rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      service.manifest({} as never, 'qa-project'),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('without deployed migration preserves the legacy authoritative hash read', async () => {
@@ -157,13 +182,16 @@ describe('PERF-03B authorized canonical Manifest cache', () => {
 describe('PERF-03B cache database rollout', () => {
   it('uses cached RPC rows and enforces numeric generation', async () => {
     const rpc = jest.fn().mockResolvedValue({
-      data: { generation: 9, records: [] }, error: null,
+      data: { generation: 9, records: [] },
+      error: null,
     });
     const access = new WorkspaceSyncManifestDataAccess({
       createServiceRoleClient: () => ({ rpc }),
     } as never);
-    await expect(access.read('project-qa-id'))
-      .resolves.toEqual({ generation: 9, records: [] });
+    await expect(access.read('project-qa-id')).resolves.toEqual({
+      generation: 9,
+      records: [],
+    });
     expect(rpc).toHaveBeenCalledWith('workspace_sync_manifest_read', {
       p_project_id: 'project-qa-id',
     });
@@ -173,7 +201,8 @@ describe('PERF-03B cache database rollout', () => {
     const access = new WorkspaceSyncManifestDataAccess({
       createServiceRoleClient: () => ({
         rpc: jest.fn().mockResolvedValue({
-          data: null, error: { code: 'PGRST202', message: 'RPC unavailable' },
+          data: null,
+          error: { code: 'PGRST202', message: 'RPC unavailable' },
         }),
       }),
     } as never);
@@ -184,11 +213,13 @@ describe('PERF-03B cache database rollout', () => {
     const access = new WorkspaceSyncManifestDataAccess({
       createServiceRoleClient: () => ({
         rpc: jest.fn().mockResolvedValue({
-          data: { generation: 'unsafe', records: [] }, error: null,
+          data: { generation: 'unsafe', records: [] },
+          error: null,
         }),
       }),
     } as never);
-    await expect(access.read('project-qa-id'))
-      .rejects.toThrow('WORKSPACE_SYNC_MANIFEST_CACHE_INVALID');
+    await expect(access.read('project-qa-id')).rejects.toThrow(
+      'WORKSPACE_SYNC_MANIFEST_CACHE_INVALID',
+    );
   });
 });

@@ -53,7 +53,8 @@ export function deriveAiWorldStateConvergence(
     .filter((row) => {
       const point = checkpointPoints.get(row.chapter);
       if (!point) return true;
-      const checkpointVersion = text(point.chapterVersionId) || text(point.proseVersionId);
+      const checkpointVersion =
+        text(point.chapterVersionId) || text(point.proseVersionId);
       const projectionStatus = text(point.projectionStatus).toLowerCase();
       const projections = objectArray(point.projections);
       const invalidProjection = projections.some((projection) => {
@@ -66,7 +67,8 @@ export function deriveAiWorldStateConvergence(
             return (
               text(item.chapterVersionId) === row.versionId &&
               excerpt.length > 0 &&
-              (typeof row.contentMd !== 'string' || row.contentMd.includes(excerpt))
+              (typeof row.contentMd !== 'string' ||
+                row.contentMd.includes(excerpt))
             );
           })
         );

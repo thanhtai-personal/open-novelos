@@ -48,9 +48,55 @@ This snapshot is **not yet a turnkey self-hosted release**:
   account is provisioned through Supabase identity.
 - Docker Compose files live in `novelos/infra/selfhosted/` (`api/`,
   `postgres/`). The API compose file reads `novelos/server/.env` by default;
-  override with `NOVELOS_SERVER_ENV_FILE`. Both compose files expect an
-  external Docker network named `novelos-internal`.
+  override with `NOVELOS_SERVER_ENV_FILE` (use a separate env file without
+  the DBA bootstrap credentials for the API container if you prefer). The
+  API compose file forces `NODE_ENV=production`, overriding the development
+  value in the server `.env` example. Both compose files expect an external
+  Docker network named `novelos-internal`, and both publish ports on
+  loopback only (`127.0.0.1:3056` API, `127.0.0.1:5432` PostgreSQL).
 - Never commit real `.env` files or credentials.
+
+### Self-hosted database + API bring-up order
+
+```bash
+# 1. Shared external network (once; both compose files require it)
+docker network create novelos-internal
+
+# 2. PostgreSQL credentials: create novelos/infra/selfhosted/postgres/.env
+#    with POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (compose fails fast
+#    if any is unset). They only apply when the novelos_pgdata volume is
+#    first initialized.
+docker compose -f novelos/infra/selfhosted/postgres/compose.yaml up -d
+#    Wait until the container reports healthy (pg_isready healthcheck).
+
+# 3. In novelos/server/.env set SELFHOSTED_ADMIN_DATABASE_URL (credentials
+#    matching POSTGRES_* above), NOVELOS_APP_DATABASE_PASSWORD (>= 24
+#    chars) and SELFHOSTED_DATABASE_URL (role novelos_app). The db:* scripts
+#    run on the host, where PostgreSQL is at 127.0.0.1:5432, so override
+#    the host part in your shell (shell variables win over server/.env):
+export SELFHOSTED_ADMIN_DATABASE_URL=postgresql://<POSTGRES_USER>:<POSTGRES_PASSWORD>@127.0.0.1:5432/<POSTGRES_DB>
+
+# 4. Runtime role first: migrations only grant to novelos_app if it exists.
+npm --prefix novelos/server run db:selfhosted:role:plan
+npm --prefix novelos/server run db:selfhosted:role:apply
+
+# 5. Migrations: legacy stream, then native stream, then legacy grants.
+npm --prefix novelos/server run db:selfhosted:legacy:migrate
+npm --prefix novelos/server run db:selfhosted:migrate
+npm --prefix novelos/server run db:selfhosted:legacy:grants
+npm --prefix novelos/server run db:selfhosted:verify
+
+# 6. API (its SELFHOSTED_DATABASE_URL in server/.env uses host "postgres",
+#    resolved on the novelos-internal network).
+docker compose -f novelos/infra/selfhosted/api/compose.yaml up -d --build
+```
+
+Optional server variables (AI platform keys, GitHub/Notion OAuth, payment
+webhook, analytics/tuning knobs) and optional web variables (ChatGPT app
+URL, GA measurement ID) can stay blank/default until those integrations are
+used; the required variables are marked in `novelos/server/.env.example`
+and `novelos/web/.env.example`. For local web dev, `VITE_AUTH_REDIRECT_ORIGIN`
+is `http://localhost:5656`.
 
 ## Documentation
 

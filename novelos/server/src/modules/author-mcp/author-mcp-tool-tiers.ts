@@ -137,7 +137,7 @@ function registerGatewayTools(
           },
         ],
       };
-    return guard(async () => tool.callback(parsed.data, extra));
+    return guard(async () => await tool.callback(parsed.data, extra));
   };
 
   register(

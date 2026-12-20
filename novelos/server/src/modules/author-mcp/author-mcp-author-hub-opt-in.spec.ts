@@ -18,12 +18,24 @@ describe('Only Author Hub is exposed as a visual surface', () => {
     expect(AUTHOR_MCP_SURFACES).toHaveLength(1);
 
     const instructions = buildAuthorSurfaceSelectionInstruction();
-    expect(instructions).toContain('call show_author_hub once on the first NovelOS task');
-    expect(instructions).toContain('If the Author Hub has already been rendered in this conversation, reuse it');
-    expect(instructions).not.toContain('Do not call show_author_hub automatically');
-    expect(instructions).not.toContain('Call show_author_hub only when the author explicitly asks');
-    expect(instructions).toContain('then continue the requested task using direct NovelOS tools');
-    expect(instructions).toContain('There are no separate chapter, outline, or review panels');
+    expect(instructions).toContain(
+      'call show_author_hub once on the first NovelOS task',
+    );
+    expect(instructions).toContain(
+      'If the Author Hub has already been rendered in this conversation, reuse it',
+    );
+    expect(instructions).not.toContain(
+      'Do not call show_author_hub automatically',
+    );
+    expect(instructions).not.toContain(
+      'Call show_author_hub only when the author explicitly asks',
+    );
+    expect(instructions).toContain(
+      'then continue the requested task using direct NovelOS tools',
+    );
+    expect(instructions).toContain(
+      'There are no separate chapter, outline, or review panels',
+    );
   });
 
   it.each([

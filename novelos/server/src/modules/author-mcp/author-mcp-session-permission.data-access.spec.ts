@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { AuthorMcpSessionPermissionDataAccess } from '@server/root/modules/author-mcp/author-mcp-session-permission.data-access';
 
 describe('AuthorMcpSessionPermissionDataAccess', () => {
-  it('reads only live review and soft-delete grants for the current conversation scope', async () => {
+  it('reads only live session grants for the current conversation scope', async () => {
     const chain: Record<string, jest.Mock> = {};
     for (const method of ['select', 'eq', 'is', 'gt']) {
       chain[method] = jest.fn().mockReturnValue(chain);
@@ -58,6 +58,7 @@ describe('AuthorMcpSessionPermissionDataAccess', () => {
       'review.approve',
       'review.reject',
       'story.soft_delete',
+      'story.graph.reconcile',
       'workflow.rule_waiver',
     ]);
   });

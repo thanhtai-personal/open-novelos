@@ -3,8 +3,8 @@ import { lazy } from "react";
 import {
   isCloudProjectId,
   normalizeCloudStudioTab,
+  type ResourceExplorerSearch,
 } from "@/modules/cloud-workspace/presentation/route-policy";
-import type { ResourceExplorerSearch } from "@/modules/cloud-workspace/domain/resource-explorer-config";
 
 const CloudWorkspacePage = lazy(() =>
   import("@/modules/cloud-workspace/presentation/pages/CloudWorkspacePage").then(

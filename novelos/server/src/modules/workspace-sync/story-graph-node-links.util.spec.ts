@@ -1,6 +1,15 @@
 import { deriveGraphRelations } from '@server/root/modules/workspace-sync/story-graph-node-links.util';
 import { StoryGraphReadPlannerService } from '@server/root/modules/story-workflow/story-graph-read-planner.service';
 
+type GraphNodeFixture = {
+  node_id: string;
+  kind: string;
+  provenance_json?: Record<string, unknown>;
+  data_json: Record<string, unknown> & {
+    references?: Array<{ type: string; graphNodeId: string }>;
+  };
+};
+
 describe('node-owned story graph relations', () => {
   it('keeps a canon reference to a character collection typed as canon', () => {
     const result = deriveGraphRelations(
@@ -49,7 +58,7 @@ describe('node-owned story graph relations', () => {
       ],
       id: `owner:${(['entity', 'motif', 'idea', 'skill'] as const)[Math.floor(index / 5)]}:resource-${index}`,
     }));
-    const nodes = [
+    const nodes: GraphNodeFixture[] = [
       {
         node_id: 'outline:l1:l1-a',
         kind: 'outline',

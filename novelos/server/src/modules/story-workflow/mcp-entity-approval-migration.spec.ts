@@ -3,12 +3,17 @@ import { resolve } from 'node:path';
 
 describe('MCP entity review approval migration', () => {
   const sql = readFileSync(
-    resolve(process.cwd(), 'database/migrations/166_author_mcp_entity_approval.sql'),
+    resolve(
+      process.cwd(),
+      'database/migrations/166_author_mcp_entity_approval.sql',
+    ),
     'utf8',
   );
 
   it('keeps owner, session grant, pending status, and existing version guards', () => {
-    expect(sql).toContain('approve_story_review_with_mcp_session_before_ai_guards');
+    expect(sql).toContain(
+      'approve_story_review_with_mcp_session_before_ai_guards',
+    );
     expect(sql).toContain("v_review.target_type not in ('DOCUMENT', 'ENTITY')");
     expect(sql).toContain("v_review.status <> 'PENDING_REVIEW'");
     expect(sql).toContain('v_review.target_version_id is null');

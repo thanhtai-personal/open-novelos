@@ -148,7 +148,11 @@ export class StoryIdeasService {
     };
   }
 
-  async get(projectRef: string, ideaId: string, options: ResourceContentPageOptions = {}) {
+  async get(
+    projectRef: string,
+    ideaId: string,
+    options: ResourceContentPageOptions = {},
+  ) {
     const project = await this.projects.resolve(projectRef);
     const isUuid =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
@@ -173,7 +177,12 @@ export class StoryIdeasService {
       this.resources.feedbackForIdeaIds(project.id, group.resourceIds),
     ]);
     const usage = mergedUsage(usageIndex(usages, feedback), group.resourceIds);
-    const content = pageResourceMarkdown(row.content_md, options, 16_000, row.updated_at);
+    const content = pageResourceMarkdown(
+      row.content_md,
+      options,
+      16_000,
+      row.updated_at,
+    );
     const result = {
       ...this.summary(group, usage),
       canonRule:

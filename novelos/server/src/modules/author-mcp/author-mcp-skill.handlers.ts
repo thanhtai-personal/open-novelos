@@ -7,11 +7,22 @@ import { StoryResourcesService } from '@server/root/modules/story-workflow/story
 import { ProjectSkillsService } from '@server/root/modules/story-workflow/project-skills.service';
 import { StorySkillRoutingService } from '@server/root/modules/story-workflow/story-skill-routing.service';
 import { hashChatSessionId } from '@server/root/modules/author-mcp/author-mcp-session-permission.data-access';
-import { path, queryString, uuidPath } from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
-import type { AuthorMcpHandlerContext, AuthorMcpHandler } from '@server/root/modules/author-mcp/author-mcp-operation.types';
+import {
+  path,
+  queryString,
+  uuidPath,
+} from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
+import type {
+  AuthorMcpHandlerContext,
+  AuthorMcpHandler,
+} from '@server/root/modules/author-mcp/author-mcp-operation.types';
 import type { AuthorMcpOperation } from '@server/root/modules/author-mcp/author-mcp-operation.policy';
 
-export function createSkillHandlers(deps: { resources: StoryResourcesService; projectSkills: ProjectSkillsService; skillRouting: StorySkillRoutingService }) {
+export function createSkillHandlers(deps: {
+  resources: StoryResourcesService;
+  projectSkills: ProjectSkillsService;
+  skillRouting: StorySkillRoutingService;
+}) {
   return {
     searchStorySkills: async ({
       projectId,

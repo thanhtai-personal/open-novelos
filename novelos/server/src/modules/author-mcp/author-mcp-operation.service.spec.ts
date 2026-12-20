@@ -276,10 +276,13 @@ const author = {
 } as const;
 
 describe('AuthorMcpOperationService', () => {
-
   it('requires a scoped story.graph.reconcile grant before rebuilding the ACTIVE graph', async () => {
-    const { service, storyGraphProjection, sessionPermissions } = createService();
-    const session = { oauthClientId: 'gpt-client', chatSessionId: 'graph-reconcile-chat' };
+    const { service, storyGraphProjection, sessionPermissions } =
+      createService();
+    const session = {
+      oauthClientId: 'gpt-client',
+      chatSessionId: 'graph-reconcile-chat',
+    };
     const input = {
       operation: 'reconcileStoryGraph' as const,
       projectId: 'project-ref',
@@ -291,14 +294,21 @@ describe('AuthorMcpOperationService', () => {
     await expect(service.run(author, input)).rejects.toMatchObject({
       response: expect.objectContaining({
         code: 'STORY_GRAPH_RECONCILE_PERMISSION_REQUIRED',
-        details: expect.objectContaining({ permission: 'story.graph.reconcile' }),
+        details: expect.objectContaining({
+          permission: 'story.graph.reconcile',
+        }),
       }),
     });
-    expect(storyGraphProjection.reconcileActiveFromCloud).not.toHaveBeenCalled();
+    expect(
+      storyGraphProjection.reconcileActiveFromCloud,
+    ).not.toHaveBeenCalled();
 
     sessionPermissions.status.mockResolvedValue({
       permissions: [
-        { permission: 'story.graph.reconcile', expiresAt: '2099-01-01T00:00:00.000Z' },
+        {
+          permission: 'story.graph.reconcile',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+        },
       ],
     });
     storyGraphProjection.reconcileActiveFromCloud.mockResolvedValue({
@@ -327,68 +337,115 @@ describe('AuthorMcpOperationService', () => {
       relation: 'outline_links_canon',
     };
     storyGraphProjection.completeExistingLinks.mockResolvedValue({
-      projectId: 'project-id', snapshotId: 'current',
-      dryRun: false, added: 1, alreadyPresent: 2,
+      projectId: 'project-id',
+      snapshotId: 'current',
+      dryRun: false,
+      added: 1,
+      alreadyPresent: 2,
       byRelation: { outline_links_canon: 1 },
-      sample: [linked], sampleTruncated: false,
+      sample: [linked],
+      sampleTruncated: false,
     });
     storyGraphProjection.readActive.mockResolvedValue({
       snapshot: { id: 'current', source_knowledge_version: '8' },
       nodes: [{ node_id: linked.from }],
-      edges: [{
-        edge_id: 'node-link-1', kind: linked.relation,
-        from_node_id: linked.from, to_node_id: linked.to,
-        scope: 'outline', role: 'canon', data_json: {},
-      }],
+      edges: [
+        {
+          edge_id: 'node-link-1',
+          kind: linked.relation,
+          from_node_id: linked.from,
+          to_node_id: linked.to,
+          scope: 'outline',
+          role: 'canon',
+          data_json: {},
+        },
+      ],
     });
-    const result = await service.run(author, {
-      operation: 'completeStoryGraphLinks', projectId: 'project-id',
-    }) as Record<string, unknown>;
-    expect(projects.resolveForUser).toHaveBeenCalledWith(author.id, 'project-id', false);
-    expect(storyGraphProjection.completeExistingLinks)
-      .toHaveBeenCalledWith('project-id', author.id, false);
+    const result = (await service.run(author, {
+      operation: 'completeStoryGraphLinks',
+      projectId: 'project-id',
+    })) as Record<string, unknown>;
+    expect(projects.resolveForUser).toHaveBeenCalledWith(
+      author.id,
+      'project-id',
+      false,
+    );
+    expect(storyGraphProjection.completeExistingLinks).toHaveBeenCalledWith(
+      'project-id',
+      author.id,
+      false,
+    );
     expect(result).toMatchObject({
-      snapshotId: 'current', added: 1, alreadyPresent: 2,
-      verifiedSampleCount: 1, graphNodeCount: 1, graphLinkCount: 1,
+      snapshotId: 'current',
+      added: 1,
+      alreadyPresent: 2,
+      verifiedSampleCount: 1,
+      graphNodeCount: 1,
+      graphLinkCount: 1,
     });
   });
 
   it('supports dry-run link completion without inventing a write result', async () => {
     const { service, storyGraphProjection } = createService();
     storyGraphProjection.completeExistingLinks.mockResolvedValue({
-      projectId: 'project-id', snapshotId: 'current',
-      dryRun: true, added: 1, alreadyPresent: 0,
+      projectId: 'project-id',
+      snapshotId: 'current',
+      dryRun: true,
+      added: 1,
+      alreadyPresent: 0,
       byRelation: { outline_links_canon: 1 },
-      sample: [{ from: 'outline-1', to: 'canon-1', relation: 'outline_links_canon' }],
+      sample: [
+        { from: 'outline-1', to: 'canon-1', relation: 'outline_links_canon' },
+      ],
       sampleTruncated: false,
     });
     storyGraphProjection.readActive.mockResolvedValue({
-      snapshot: { id: 'current' }, nodes: [], edges: [],
+      snapshot: { id: 'current' },
+      nodes: [],
+      edges: [],
     });
-    const result = await service.run(author, {
+    const result = (await service.run(author, {
       operation: 'completeStoryGraphLinks',
-      projectId: 'project-id', payload: { dryRun: true },
-    }) as Record<string, unknown>;
-    expect(storyGraphProjection.completeExistingLinks)
-      .toHaveBeenCalledWith('project-id', author.id, true);
-    expect(result).toMatchObject({ added: 1, dryRun: true, verifiedSampleCount: 0 });
+      projectId: 'project-id',
+      payload: { dryRun: true },
+    })) as Record<string, unknown>;
+    expect(storyGraphProjection.completeExistingLinks).toHaveBeenCalledWith(
+      'project-id',
+      author.id,
+      true,
+    );
+    expect(result).toMatchObject({
+      added: 1,
+      dryRun: true,
+      verifiedSampleCount: 0,
+    });
   });
 
   it('rejects a completion whose links cannot be verified in the active graph', async () => {
     const { service, storyGraphProjection } = createService();
     storyGraphProjection.completeExistingLinks.mockResolvedValue({
-      projectId: 'project-id', snapshotId: 'current',
-      dryRun: false, added: 1, alreadyPresent: 0,
+      projectId: 'project-id',
+      snapshotId: 'current',
+      dryRun: false,
+      added: 1,
+      alreadyPresent: 0,
       byRelation: { outline_links_canon: 1 },
-      sample: [{ from: 'outline-1', to: 'canon-1', relation: 'outline_links_canon' }],
+      sample: [
+        { from: 'outline-1', to: 'canon-1', relation: 'outline_links_canon' },
+      ],
       sampleTruncated: false,
     });
     storyGraphProjection.readActive.mockResolvedValue({
-      snapshot: { id: 'current' }, nodes: [], edges: [],
+      snapshot: { id: 'current' },
+      nodes: [],
+      edges: [],
     });
-    await expect(service.run(author, {
-      operation: 'completeStoryGraphLinks', projectId: 'project-id',
-    })).rejects.toThrow('STORY_GRAPH_LINK_COMPLETION_NOT_VERIFIED');
+    await expect(
+      service.run(author, {
+        operation: 'completeStoryGraphLinks',
+        projectId: 'project-id',
+      }),
+    ).rejects.toThrow('STORY_GRAPH_LINK_COMPLETION_NOT_VERIFIED');
   });
 
   it('does not use graph reconstruction as a side effect of soft deletion', async () => {
@@ -397,18 +454,20 @@ describe('AuthorMcpOperationService', () => {
       id: 'd0ad992f-0699-5ca5-8576-82b777d32583',
       deletedAt: '2026-10-30T00:00:00Z',
     });
-    const result = await service.run(author, {
+    const result = (await service.run(author, {
       operation: 'softDeleteStoryRecord',
       projectId: 'project-id',
       session: { oauthClientId: 'mcp-app', chatSessionId: 'session-1' },
       payload: {
         targetType: 'DOCUMENT',
-        targetId: 'd0ad992f-0699-5ca5-8576-82b777d32583',
+        targetId: 'd0ad992f-0699-4ca5-8576-82b777d32583',
         reason: 'Author requested the deletion',
       },
-    }) as Record<string, unknown>;
+    })) as Record<string, unknown>;
     expect(storyGraphProjection.completeExistingLinks).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ id: 'd0ad992f-0699-5ca5-8576-82b777d32583' });
+    expect(result).toMatchObject({
+      id: 'd0ad992f-0699-5ca5-8576-82b777d32583',
+    });
   });
 
   it('rejects an operation outside the registered handler keys', async () => {
@@ -657,7 +716,10 @@ describe('AuthorMcpOperationService', () => {
         code: 'AUTHOR_CONFIRMATION_REQUIRED',
         details: expect.objectContaining({
           issues: [
-            expect.objectContaining({ ruleId: 'A16', code: 'SKILL_NOT_LOADED' }),
+            expect.objectContaining({
+              ruleId: 'A16',
+              code: 'SKILL_NOT_LOADED',
+            }),
           ],
           ruleWaiver: expect.objectContaining({
             available: true,
@@ -696,17 +758,18 @@ describe('AuthorMcpOperationService', () => {
         oauthClientId: 'gpt-client',
       }),
     );
-    const routed = (await skillCatalog.listSkillCatalog()).filter((row) =>
-      [
-        'novelos-scene-beat-planning',
-        'novelos-novel-writing',
-        'novelos-fiction-critic',
-        'novelos-prose-editing-rewrite',
-        'novelos-writing-evaluation-memory',
-      ].includes(row.name),
+    const routed = (await skillCatalog.listSkillCatalog()).filter(
+      (row: { id: string; name: string; version: number }) =>
+        [
+          'novelos-scene-beat-planning',
+          'novelos-novel-writing',
+          'novelos-fiction-critic',
+          'novelos-prose-editing-rewrite',
+          'novelos-writing-evaluation-memory',
+        ].includes(row.name),
     );
     skillCatalog.listRecentSkillReads.mockResolvedValue(
-      routed.map((row) => ({
+      routed.map((row: { id: string; version: number }) => ({
         skill_id: row.id,
         skill_version: row.version,
       })),
@@ -1115,6 +1178,7 @@ describe('AuthorMcpOperationService', () => {
       'project-id',
       OUTLINE_CRAFT_SKILL_ID,
       undefined,
+      undefined,
     );
   });
 
@@ -1471,7 +1535,7 @@ describe('AuthorMcpOperationService', () => {
         projectId: 'project-ref',
         payload: {
           action: 'complete',
-          handoffId: '4a032d53-89a4-5368-bd6d-612be2340290',
+          handoffId: '4a032d53-89a4-4368-bd6d-612be2340290',
           commitSha: 'a'.repeat(40),
           files: { 'canon/world.md': '# World\n' },
         },
@@ -1487,7 +1551,7 @@ describe('AuthorMcpOperationService', () => {
       author,
       'project-id',
       {
-        handoffId: '4a032d53-89a4-5368-bd6d-612be2340290',
+        handoffId: '4a032d53-89a4-4368-bd6d-612be2340290',
         commitSha: 'a'.repeat(40),
         files: { 'canon/world.md': '# World\n' },
       },
@@ -1526,7 +1590,10 @@ describe('AuthorMcpOperationService', () => {
           permission: 'story.graph.reconcile',
         },
       }),
-    ).resolves.toMatchObject({ granted: true, skillRouting: expect.any(Array) });
+    ).resolves.toMatchObject({
+      granted: true,
+      skillRouting: expect.any(Array),
+    });
 
     expect(sessionPermissions.grantAction).toHaveBeenCalledWith({
       projectId: 'project-id',
@@ -1546,7 +1613,10 @@ describe('AuthorMcpOperationService', () => {
           permission: 'story.graph.reconcile',
         },
       }),
-    ).resolves.toMatchObject({ revoked: true, skillRouting: expect.any(Array) });
+    ).resolves.toMatchObject({
+      revoked: true,
+      skillRouting: expect.any(Array),
+    });
 
     expect(sessionPermissions.revokeAction).toHaveBeenCalledWith({
       projectId: 'project-id',
@@ -2029,9 +2099,16 @@ describe('AuthorMcpOperationService', () => {
 
   it('saves an outline with lineage gaps only under a session rule waiver and records the waived rules', async () => {
     const { service, proposals, sessionPermissions } = createService();
-    const session = { oauthClientId: 'gpt-client', chatSessionId: 'outline-chat' };
+    const session = {
+      oauthClientId: 'gpt-client',
+      chatSessionId: 'outline-chat',
+    };
     const warnings = [
-      { code: 'REFINEMENT_LINEAGE_MISSING', message: 'No parent', requiredNextAction: 'Add refinesFrom' },
+      {
+        code: 'REFINEMENT_LINEAGE_MISSING',
+        message: 'No parent',
+        requiredNextAction: 'Add refinesFrom',
+      },
       { code: 'GRAPH_COVERAGE_STALE', message: 'Graph unavailable' },
     ];
     proposals.createOutline.mockImplementation(
@@ -2041,7 +2118,10 @@ describe('AuthorMcpOperationService', () => {
         _dto: unknown,
         _readSession: unknown,
         beforeSave?: (warnings: unknown[]) => Promise<unknown>,
-      ) => ({ id: 'outline-id', waiver: beforeSave ? await beforeSave(warnings) : null }),
+      ) => ({
+        id: 'outline-id',
+        waiver: beforeSave ? await beforeSave(warnings) : null,
+      }),
     );
     const input = {
       operation: 'createOutlineProposal' as const,
@@ -2070,7 +2150,10 @@ describe('AuthorMcpOperationService', () => {
 
     sessionPermissions.status.mockResolvedValue({
       permissions: [
-        { permission: 'workflow.rule_waiver', expiresAt: '2099-01-01T00:00:00.000Z' },
+        {
+          permission: 'workflow.rule_waiver',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+        },
       ],
     });
     await expect(service.run(author, input)).resolves.toMatchObject({
@@ -2082,13 +2165,22 @@ describe('AuthorMcpOperationService', () => {
   });
 
   it('retries a chapter as an author-directed RAW for each missing step under a session waiver', async () => {
-    const { service, proposals, sessionPermissions, skillCatalog } = createService();
+    const { service, proposals, sessionPermissions, skillCatalog } =
+      createService();
     skillCatalog.listSkillCatalog.mockResolvedValue([]);
-    const session = { oauthClientId: 'gpt-client', chatSessionId: 'waiver-chat' };
+    const session = {
+      oauthClientId: 'gpt-client',
+      chatSessionId: 'waiver-chat',
+    };
     proposals.createChapter
-      .mockRejectedValueOnce(storyError('AI_WORLD_DELTA_REQUIRED', 'World delta is required'))
       .mockRejectedValueOnce(
-        storyError('VALIDATION_ERROR', 'AI prose requires Critic diagnosis evidence, not a fixed number of rewrites'),
+        storyError('AI_WORLD_DELTA_REQUIRED', 'World delta is required'),
+      )
+      .mockRejectedValueOnce(
+        storyError(
+          'VALIDATION_ERROR',
+          'AI prose requires Critic diagnosis evidence, not a fixed number of rewrites',
+        ),
       )
       .mockResolvedValue({ reviewId: 'review-id', status: 'RAW_SAVED' });
     const input = {
@@ -2107,20 +2199,30 @@ describe('AuthorMcpOperationService', () => {
 
     sessionPermissions.status.mockResolvedValue({ permissions: [] });
     await expect(service.run(author, input)).rejects.toMatchObject({
-      response: expect.objectContaining({ code: 'AUTHOR_CONFIRMATION_REQUIRED' }),
+      response: expect.objectContaining({
+        code: 'AUTHOR_CONFIRMATION_REQUIRED',
+      }),
     });
     expect(proposals.createChapter).toHaveBeenCalledTimes(1);
 
     proposals.createChapter.mockReset();
     proposals.createChapter
-      .mockRejectedValueOnce(storyError('AI_WORLD_DELTA_REQUIRED', 'World delta is required'))
       .mockRejectedValueOnce(
-        storyError('VALIDATION_ERROR', 'AI prose requires Critic diagnosis evidence, not a fixed number of rewrites'),
+        storyError('AI_WORLD_DELTA_REQUIRED', 'World delta is required'),
+      )
+      .mockRejectedValueOnce(
+        storyError(
+          'VALIDATION_ERROR',
+          'AI prose requires Critic diagnosis evidence, not a fixed number of rewrites',
+        ),
       )
       .mockResolvedValue({ reviewId: 'review-id', status: 'RAW_SAVED' });
     sessionPermissions.status.mockResolvedValue({
       permissions: [
-        { permission: 'workflow.rule_waiver', expiresAt: '2099-01-01T00:00:00.000Z' },
+        {
+          permission: 'workflow.rule_waiver',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+        },
       ],
     });
     await expect(service.run(author, input)).resolves.toMatchObject({
@@ -2128,13 +2230,19 @@ describe('AuthorMcpOperationService', () => {
     });
     expect(proposals.createChapter).toHaveBeenCalledTimes(3);
     const lastDto = proposals.createChapter.mock.calls[2][2] as {
-      authorDirection: { mode: string; skippedSteps: string[]; authorInstruction: string };
+      authorDirection: {
+        mode: string;
+        skippedSteps: string[];
+        authorInstruction: string;
+      };
     };
     expect(lastDto.authorDirection).toMatchObject({
       mode: 'AUTHOR_DIRECTED',
       skippedSteps: ['WORLD_DELTA', 'CRITIC_REVISER'],
     });
-    expect(lastDto.authorDirection.authorInstruction).toContain('workflow.rule_waiver');
+    expect(lastDto.authorDirection.authorInstruction).toContain(
+      'workflow.rule_waiver',
+    );
   });
 
   it('settleChapterWorldState returns derived projection nodes for the settled chapter', async () => {
@@ -2254,4 +2362,3 @@ describe('AuthorMcpOperationService', () => {
     expect(workspaces.chapterTimelineDetailForUser).not.toHaveBeenCalled();
   });
 });
-

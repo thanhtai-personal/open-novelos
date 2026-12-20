@@ -73,7 +73,10 @@ export class WorkspaceProjectDataAccess {
     canAccessAll: boolean,
   ): Promise<ProjectRow[]> {
     try {
-      return await this.authRepository.listWorkspaceProjects(ownerUserId, canAccessAll);
+      return await this.authRepository.listWorkspaceProjects(
+        ownerUserId,
+        canAccessAll,
+      );
     } catch (error) {
       throw workspaceSyncDatabaseError(error);
     }
@@ -113,12 +116,17 @@ export class WorkspaceProjectDataAccess {
       if (rows.length > 1) {
         throw new ConflictException({
           code: 'AMBIGUOUS_WORKSPACE_REF',
-          message: 'Workspace slug is not unique across owners; use project id or sync id',
+          message:
+            'Workspace slug is not unique across owners; use project id or sync id',
         });
       }
       return rows[0];
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof ConflictException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      )
+        throw error;
       throw workspaceSyncDatabaseError(error);
     }
   }
@@ -128,7 +136,10 @@ export class WorkspaceProjectDataAccess {
     projectRef: string,
   ): Promise<ProjectRow> {
     try {
-      const row = await this.authRepository.claimLegacyWorkspaceProject(ownerUserId, projectRef);
+      const row = await this.authRepository.claimLegacyWorkspaceProject(
+        ownerUserId,
+        projectRef,
+      );
       if (!row) {
         throw new NotFoundException({
           code: 'LEGACY_WORKSPACE_NOT_FOUND',
@@ -160,7 +171,9 @@ export class WorkspaceProjectDataAccess {
     scope: { currentOwnerUserId?: string; pendingOnly?: boolean } = {},
   ): Promise<OwnerTransferRequestRow[]> {
     try {
-      return await this.authRepository.listWorkspaceOwnerTransferRequests(scope);
+      return await this.authRepository.listWorkspaceOwnerTransferRequests(
+        scope,
+      );
     } catch (error) {
       throw workspaceSyncDatabaseError(error);
     }
@@ -188,10 +201,12 @@ export class WorkspaceProjectDataAccess {
     reason: string,
   ): Promise<number> {
     try {
-      return await this.authRepository.issueStoryKnowledgeVersion(projectId, reason);
+      return await this.authRepository.issueStoryKnowledgeVersion(
+        projectId,
+        reason,
+      );
     } catch (error) {
       throw workspaceSyncDatabaseError(error);
     }
   }
 }
-

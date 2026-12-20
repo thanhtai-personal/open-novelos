@@ -8,14 +8,14 @@ import {
 } from '@server/root/modules/github-sync/github-sync-files.util';
 
 const project = {
-  id: 'd0ad992f-0699-5ca5-8576-82b777d32583',
-  syncId: 'fcd857e9-5097-5b89-802e-e23bac131e63',
+  id: 'd0ad992f-0699-4ca5-8576-82b777d32583',
+  syncId: 'fcd857e9-5097-4b89-802e-e23bac131e63',
   knowledgeVersion: 8,
 };
 
 const records = [
   {
-    syncId: '5f27eb67-8962-52ea-91cf-b424f556ed7e',
+    syncId: '5f27eb67-8962-42ea-91cf-b424f556ed7e',
     recordType: 'DOCUMENT' as const,
     subtype: 'CANON',
     title: 'Luật giới',
@@ -28,7 +28,7 @@ const records = [
     revision: 3,
   },
   {
-    syncId: '4a032d53-89a4-5368-bd6d-612be2340290',
+    syncId: '4a032d53-89a4-4368-bd6d-612be2340290',
     recordType: 'SKILL' as const,
     subtype: 'STYLE',
     title: 'novel-style',
@@ -130,7 +130,7 @@ describe('GitHub file-compatible project snapshot', () => {
     const desired = buildGithubFileSet({ project, records }, 'story');
     const removed = {
       ...records[0],
-      syncId: 'e7c71278-af15-56f5-be62-a5756e84bd0d',
+      syncId: 'e7c71278-af15-46f5-be62-a5756e84bd0d',
       sourceRef: 'canon/removed.md',
       title: 'Removed',
       contentMd: '# removed\n',
@@ -213,7 +213,7 @@ describe('GitHub file-compatible project snapshot', () => {
         ...manifest.records,
         {
           ...manifest.records[0],
-          syncId: 'e7c71278-af15-56f5-be62-a5756e84bd0d',
+          syncId: 'e7c71278-af15-46f5-be62-a5756e84bd0d',
         },
       ],
     };
@@ -233,7 +233,7 @@ describe('GitHub file-compatible project snapshot', () => {
             ...records,
             {
               ...records[0],
-              syncId: 'e7c71278-af15-56f5-be62-a5756e84bd0d',
+              syncId: 'e7c71278-af15-46f5-be62-a5756e84bd0d',
             },
           ],
         },
@@ -267,7 +267,7 @@ describe('GitHub file-compatible project snapshot', () => {
             title: records[0].title,
           },
           {
-            syncId: 'e7c71278-af15-56f5-be62-a5756e84bd0d',
+            syncId: 'e7c71278-af15-46f5-be62-a5756e84bd0d',
             recordType: 'DOCUMENT',
             title: records[0].title,
           },

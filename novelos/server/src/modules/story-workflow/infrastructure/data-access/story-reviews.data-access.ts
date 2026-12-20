@@ -180,7 +180,6 @@ export class StoryReviewsDataAccess {
     );
   }
 
-
   async approve(params: {
     projectId: string;
     reviewId: string;

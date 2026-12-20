@@ -157,8 +157,12 @@ export class StoryGraphSyncService {
   }
 
   async readActivePage(
-    request: Request, projectRef: string, kind: string,
-    cursor?: string, limitText?: string, expectedSnapshotId?: string,
+    request: Request,
+    projectRef: string,
+    kind: string,
+    cursor?: string,
+    limitText?: string,
+    expectedSnapshotId?: string,
   ) {
     if (!['outline', 'chapter', 'foreshadow'].includes(kind)) {
       throw new BadRequestException('STORY_GRAPH_PAGE_KIND_INVALID');
@@ -167,10 +171,16 @@ export class StoryGraphSyncService {
     if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
       throw new BadRequestException('STORY_GRAPH_PAGE_LIMIT_INVALID');
     }
+    // eslint-disable-next-line no-control-regex -- intentional: cursors must not contain control characters
     if (cursor && (cursor.length > 400 || /[\x00-\x1f]/u.test(cursor))) {
       throw new BadRequestException('STORY_GRAPH_PAGE_CURSOR_INVALID');
     }
-    if (expectedSnapshotId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(expectedSnapshotId)) {
+    if (
+      expectedSnapshotId &&
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(
+        expectedSnapshotId,
+      )
+    ) {
       throw new BadRequestException('STORY_GRAPH_PAGE_SNAPSHOT_INVALID');
     }
     if (cursor && !expectedSnapshotId) {
@@ -178,8 +188,11 @@ export class StoryGraphSyncService {
     }
     const { projectId } = await this.resolve(request, projectRef);
     return this.graph.readActivePage(
-      projectId, kind as 'outline' | 'chapter' | 'foreshadow',
-      limit, cursor ?? null, expectedSnapshotId ?? null,
+      projectId,
+      kind as 'outline' | 'chapter' | 'foreshadow',
+      limit,
+      cursor ?? null,
+      expectedSnapshotId ?? null,
     );
   }
 

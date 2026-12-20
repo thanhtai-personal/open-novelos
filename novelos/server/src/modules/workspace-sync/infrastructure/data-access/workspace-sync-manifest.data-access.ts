@@ -24,9 +24,9 @@ export class WorkspaceSyncManifestDataAccess {
   constructor(private readonly supabase: SupabaseService) {}
 
   async read(projectId: string): Promise<ManifestCacheState | null> {
-    const result = await this.supabase.createServiceRoleClient().rpc(
-      'workspace_sync_manifest_read', { p_project_id: projectId },
-    );
+    const result = await this.supabase
+      .createServiceRoleClient()
+      .rpc('workspace_sync_manifest_read', { p_project_id: projectId });
     if (result.error) {
       if (schemaNotDeployed(result.error)) return null;
       throw workspaceSyncDatabaseError(result.error);
@@ -35,8 +35,12 @@ export class WorkspaceSyncManifestDataAccess {
       generation?: unknown;
       records?: unknown;
     } | null;
-    if (!value || !Number.isSafeInteger(value.generation) || Number(value.generation) < 0
-      || !(value.records === null || Array.isArray(value.records))) {
+    if (
+      !value ||
+      !Number.isSafeInteger(value.generation) ||
+      Number(value.generation) < 0 ||
+      !(value.records === null || Array.isArray(value.records))
+    ) {
       throw new Error('WORKSPACE_SYNC_MANIFEST_CACHE_INVALID');
     }
     return {
@@ -50,14 +54,13 @@ export class WorkspaceSyncManifestDataAccess {
     generation: number,
     records: CloudRecord[],
   ): Promise<boolean> {
-    const result = await this.supabase.createServiceRoleClient().rpc(
-      'workspace_sync_manifest_store',
-      {
+    const result = await this.supabase
+      .createServiceRoleClient()
+      .rpc('workspace_sync_manifest_store', {
         p_project_id: projectId,
         p_expected_generation: generation,
         p_records: records,
-      },
-    );
+      });
     if (result.error) throw workspaceSyncDatabaseError(result.error);
     return result.data === true;
   }

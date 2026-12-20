@@ -7,11 +7,8 @@ const token = `header.${Buffer.from(JSON.stringify({ session_id: 'session-1' }))
 const request = { headers: { authorization: `Bearer ${token}` } } as Request;
 
 function createService() {
-  const maybeSingle = jest.fn().mockResolvedValue({ data: null, error: null });
-  const eq = jest.fn().mockReturnValue({ maybeSingle });
-  const select = jest.fn().mockReturnValue({ eq });
-  const upsert = jest.fn().mockResolvedValue({ error: null });
-  const from = jest.fn().mockReturnValue({ select, upsert });
+  const revokeSession = jest.fn().mockResolvedValue(undefined);
+  const isSessionRevoked = jest.fn().mockResolvedValue(false);
   const signOut = jest.fn().mockResolvedValue({ error: null });
   const getUser = jest.fn().mockResolvedValue({
     data: { user: { id: 'user-1', email: 'a@example.com' } },
@@ -22,42 +19,40 @@ function createService() {
     {
       createServiceRoleClient: () => ({
         auth: { admin: { signOut }, getUser },
-        from,
       }),
     } as never,
+    { revokeSession, isSessionRevoked } as never,
   );
-  return { service, signOut, getUser, from, upsert, maybeSingle };
+  return { service, signOut, getUser, revokeSession, isSessionRevoked };
 }
 
 describe('AuthService logout revocation', () => {
-  it('revokes Supabase refresh credentials and records the access session', async () => {
-    const { service, signOut, upsert } = createService();
+  it('records the access-session revocation and revokes Supabase refresh credentials', async () => {
+    const { service, signOut, revokeSession } = createService();
     await expect(service.signOut(request)).resolves.toEqual({ ok: true });
+    expect(revokeSession).toHaveBeenCalledWith(sessionFingerprint(token));
     expect(signOut).toHaveBeenCalledWith(token, 'local');
-    expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        session_fingerprint: sessionFingerprint(token),
-      }),
-      { onConflict: 'session_fingerprint' },
+    expect(revokeSession.mock.invocationCallOrder[0]).toBeLessThan(
+      signOut.mock.invocationCallOrder[0],
     );
   });
 
   it('denies a revoked access session even when Supabase still accepts its JWT', async () => {
-    const { service, maybeSingle, getUser } = createService();
-    maybeSingle.mockResolvedValue({
-      data: { session_fingerprint: sessionFingerprint(token) },
-      error: null,
-    });
+    const { service, isSessionRevoked, getUser } = createService();
+    isSessionRevoked.mockResolvedValue(true);
     await expect(service.requireUser(request)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
     expect(getUser).toHaveBeenCalledWith(token);
+    expect(isSessionRevoked).toHaveBeenCalledWith(sessionFingerprint(token));
   });
 
-  it('does not report logout success when refresh-token revocation fails', async () => {
-    const { service, signOut, upsert } = createService();
+  it('does not report logout success when refresh-token revocation fails, but keeps the API session revoked', async () => {
+    const { service, signOut, revokeSession } = createService();
     signOut.mockResolvedValue({ error: new Error('Auth unavailable') });
     await expect(service.signOut(request)).rejects.toThrow();
-    expect(upsert).not.toHaveBeenCalled();
+    // The API session is denied first, so it stays revoked even though
+    // Supabase refresh-token cleanup failed.
+    expect(revokeSession).toHaveBeenCalledWith(sessionFingerprint(token));
   });
 });

@@ -173,7 +173,6 @@ export function createService() {
   return { service, projects, records, resources, worldState, graphPlanner };
 }
 
-
 export const baseDto = {
   outlineId: 'active-outline',
   outlineType: 'ARC_OUTLINE',
@@ -220,7 +219,6 @@ export const baseDto = {
     },
   ],
 };
-
 
 export const chapterDto = {
   chapterId: 'chapter-4',

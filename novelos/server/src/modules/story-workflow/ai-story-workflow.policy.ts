@@ -168,8 +168,9 @@ export function planAiStoryWorkflow(
   const incrementalOutlineBatch = outlineTask && currentOutlineDepth >= 1;
   const maxOutlineDepthReached = currentOutlineDepth >= 7;
   const missingOutlineResolution = outlineSufficiency?.missingResolution ?? [];
-  const outlineIntegrityBlocked =
-    missingOutlineResolution.some(isOutlineIntegrityBlocker);
+  const outlineIntegrityBlocked = missingOutlineResolution.some(
+    isOutlineIntegrityBlocker,
+  );
   const aiAssessmentRequired = missingOutlineResolution.includes(
     'ai_sufficiency_assessment_required',
   );

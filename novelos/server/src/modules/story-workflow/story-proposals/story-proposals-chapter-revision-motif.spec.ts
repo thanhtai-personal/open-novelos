@@ -1,4 +1,9 @@
-import { createService, baseDto, chapterDto, proseReviewForText } from './story-proposals-test-helpers';
+import {
+  createService,
+  baseDto,
+  chapterDto,
+  proseReviewForText,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService AI chapter workflow guards', () => {
   it('keeps machine-facing outline graph fields intact on an outline prose revision', async () => {

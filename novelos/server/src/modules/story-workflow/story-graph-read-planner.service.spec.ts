@@ -968,7 +968,10 @@ describe('StoryGraphReadPlannerService', () => {
     };
     const planner = new StoryGraphReadPlannerService(graph as never);
     const units = [
-      { stableId: 'arc-a', references: [{ type: 'CANON', ownerId: 'canon-1' }] },
+      {
+        stableId: 'arc-a',
+        references: [{ type: 'CANON', ownerId: 'canon-1' }],
+      },
     ];
     const stale = await planner.auditOutlineReferences(
       'project-1',

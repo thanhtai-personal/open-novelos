@@ -126,9 +126,16 @@ export class WorkspaceSyncController {
   }
 
   @Get(':projectRef/manifest')
-  manifest(@ApiRequest() request: Request, @Param('projectRef') projectRef: string,
-    @Query('includeDeleted') includeDeleted?: string) {
-    return this.workspaceSync.manifest(request, projectRef, includeDeleted === 'true');
+  manifest(
+    @ApiRequest() request: Request,
+    @Param('projectRef') projectRef: string,
+    @Query('includeDeleted') includeDeleted?: string,
+  ) {
+    return this.workspaceSync.manifest(
+      request,
+      projectRef,
+      includeDeleted === 'true',
+    );
   }
 
   @Get(':projectRef/snapshot')
@@ -137,12 +144,19 @@ export class WorkspaceSyncController {
     @Param('projectRef') projectRef: string,
     @Query('includeDeleted') includeDeleted?: string,
   ) {
-    return this.workspaceSync.snapshot(request, projectRef, includeDeleted === 'true');
+    return this.workspaceSync.snapshot(
+      request,
+      projectRef,
+      includeDeleted === 'true',
+    );
   }
 
   @Post(':projectRef/story-graph/reconcile')
   @ApiRoles('admin')
-  reconcileStoryGraph(@ApiRequest() request: Request, @Param('projectRef') projectRef: string) {
+  reconcileStoryGraph(
+    @ApiRequest() request: Request,
+    @Param('projectRef') projectRef: string,
+  ) {
     return this.storyGraph.reconcileActive(request, projectRef);
   }
 
@@ -163,7 +177,14 @@ export class WorkspaceSyncController {
     @Query('limit') limit?: string,
     @Query('snapshotId') snapshotId?: string,
   ) {
-    return this.storyGraph.readActivePage(request, projectRef, kind, cursor, limit, snapshotId);
+    return this.storyGraph.readActivePage(
+      request,
+      projectRef,
+      kind,
+      cursor,
+      limit,
+      snapshotId,
+    );
   }
 
   @Get(':projectRef/story-graph')
@@ -214,7 +235,10 @@ export class WorkspaceSyncController {
   }
 
   @Get(':projectRef/record-index')
-  recordIndex(@ApiRequest() request: Request, @Param('projectRef') projectRef: string) {
+  recordIndex(
+    @ApiRequest() request: Request,
+    @Param('projectRef') projectRef: string,
+  ) {
     return this.recordBrowse.activeRecordIndex(request, projectRef);
   }
 
@@ -237,13 +261,27 @@ export class WorkspaceSyncController {
     @Query('selectedSyncId') selectedSyncId?: string,
   ) {
     return this.recordBrowse.resourceExplorerPage(request, projectRef, {
-      view, page, pageSize, q, recordType, category, status, tag, format, scope, group, sort,
+      view,
+      page,
+      pageSize,
+      q,
+      recordType,
+      category,
+      status,
+      tag,
+      format,
+      scope,
+      group,
+      sort,
       selectedSyncId,
     });
   }
 
   @Get(':projectRef/record-stats')
-  recordStats(@ApiRequest() request: Request, @Param('projectRef') projectRef: string) {
+  recordStats(
+    @ApiRequest() request: Request,
+    @Param('projectRef') projectRef: string,
+  ) {
     return this.recordBrowse.stats(request, projectRef);
   }
 
@@ -263,7 +301,16 @@ export class WorkspaceSyncController {
     @Query('branch') branch?: string,
   ) {
     return this.recordBrowse.list(request, projectRef, {
-      recordType, subtype, status, tag, sceneType, q, limit, cursor, sort, branch,
+      recordType,
+      subtype,
+      status,
+      tag,
+      sceneType,
+      q,
+      limit,
+      cursor,
+      sort,
+      branch,
     });
   }
 
@@ -273,7 +320,11 @@ export class WorkspaceSyncController {
     @Param('projectRef') projectRef: string,
     @Query('sourceRef') sourceRef: string,
   ) {
-    return this.recordBrowse.findDocumentBySource(request, projectRef, sourceRef);
+    return this.recordBrowse.findDocumentBySource(
+      request,
+      projectRef,
+      sourceRef,
+    );
   }
 
   @Get(':projectRef/records/:recordType/:syncId')
@@ -286,7 +337,12 @@ export class WorkspaceSyncController {
     @Query('versionId') versionId?: string,
   ) {
     return this.recordBrowse.read(
-      request, projectRef, recordType, syncId, branch, versionId,
+      request,
+      projectRef,
+      recordType,
+      syncId,
+      branch,
+      versionId,
     );
   }
 

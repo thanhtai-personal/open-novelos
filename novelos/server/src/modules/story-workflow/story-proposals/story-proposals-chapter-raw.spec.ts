@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto';
-import { createService, chapterDto } from './story-proposals-test-helpers';
+import type { ActiveDocuments } from '@server/root/modules/story-workflow/story-world-state-projection.util';
+import {
+  createService,
+  chapterDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService AI chapter workflow guards', () => {
   it('rejects prose for a chapter absent from the current approved chapter map', async () => {
@@ -48,7 +52,9 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
   it('does not use a chapter map with inferred rather than exact CURRENT arc provenance for AI prose', async () => {
     const { service, records } = createService();
     const documents = await records.listActiveDocuments();
-    const map = documents.find((row) => row.document.id === 'chapter-map');
+    const map = documents.find(
+      (row: ActiveDocuments[number]) => row.document.id === 'chapter-map',
+    );
     delete map.version.content_json.sourceOutlineVersionId;
     records.listActiveDocuments.mockResolvedValue(documents);
 
@@ -101,7 +107,12 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
       proseReview: {
         cycles: [],
         proseVersions: [chapterDto.contentMd],
-        finalCritic: { mode: 'DIAGNOSE', pass: true, severity: 'none', issues: [] },
+        finalCritic: {
+          mode: 'DIAGNOSE',
+          pass: true,
+          severity: 'none',
+          issues: [],
+        },
         criticalIssuesRemaining: [],
         publicationReady: true,
       },
@@ -109,7 +120,10 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
     expect(records.createChapterRaw).toHaveBeenCalledWith(
       expect.objectContaining({
         contentJson: expect.objectContaining({
-          aiProseReview: expect.objectContaining({ minimumCycles: 0, cycles: [] }),
+          aiProseReview: expect.objectContaining({
+            minimumCycles: 0,
+            cycles: [],
+          }),
         }),
       }),
     );

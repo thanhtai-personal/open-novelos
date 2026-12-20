@@ -382,9 +382,7 @@ export class StoryResourcesDataAccess {
   async loadEventCountsForSkillIds(
     projectId: string,
     ids: string[],
-  ): Promise<
-    Map<string, { loadCount: number; lastLoadedAt: string | null }>
-  > {
+  ): Promise<Map<string, { loadCount: number; lastLoadedAt: string | null }>> {
     const counts = new Map<
       string,
       { loadCount: number; lastLoadedAt: string | null }
@@ -892,7 +890,8 @@ export class StoryResourcesDataAccess {
       {
         sourceKey: 'builtin-style-profile:epic-mythic',
         name: 'Hào hùng – kỳ vĩ',
-        summary: 'Văn phong giàu tầm vóc, khát vọng và những bước ngoặt lớn; quy mô luôn có căn cứ và được tích lũy bằng nhân quả.',
+        summary:
+          'Văn phong giàu tầm vóc, khát vọng và những bước ngoặt lớn; quy mô luôn có căn cứ và được tích lũy bằng nhân quả.',
         tags: ['STYLE_PROFILE', 'EPIC', 'MYTHIC', 'DEFAULT'],
         instructionMd: [
           '# Hào hùng – kỳ vĩ',
@@ -915,13 +914,14 @@ export class StoryResourcesDataAccess {
           '- Hài hước ít đến vừa, đặt đúng lúc để con người hiện lên giữa quy mô lớn.',
           '- Cao trào phải có độ nén và dư âm; cảnh nhỏ vẫn được phép gần gũi, đời thường.',
           '',
-          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.'
+          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.',
         ].join('\n'),
       },
       {
         sourceKey: 'builtin-style-profile:satisfying-progression',
         name: 'Sảng khoái – tiến cảnh',
-        summary: 'Nhịp tích lũy – dồn nén – bùng nổ – payoff rõ ràng; chiến thắng xứng đáng, có chuẩn bị và có cái giá.',
+        summary:
+          'Nhịp tích lũy – dồn nén – bùng nổ – payoff rõ ràng; chiến thắng xứng đáng, có chuẩn bị và có cái giá.',
         tags: ['STYLE_PROFILE', 'PROGRESSION', 'PAYOFF', 'DEFAULT'],
         instructionMd: [
           '# Sảng khoái – tiến cảnh',
@@ -944,13 +944,14 @@ export class StoryResourcesDataAccess {
           '- Đối thoại sắc, có thể dùng tương phản địa vị; hài hước vừa phải và không biến mọi đối thủ thành trò hề.',
           '- Giữ đối thủ đủ năng lực để chiến thắng trở nên đáng giá.',
           '',
-          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.'
+          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.',
         ].join('\n'),
       },
       {
         sourceKey: 'builtin-style-profile:strategic-intrigue',
         name: 'Mưu lược – quyền biến',
-        summary: 'Thế cờ nhiều phía, động cơ và thông tin không đồng đều; nước đi có chuẩn bị, rủi ro và đường phản chế.',
+        summary:
+          'Thế cờ nhiều phía, động cơ và thông tin không đồng đều; nước đi có chuẩn bị, rủi ro và đường phản chế.',
         tags: ['STYLE_PROFILE', 'STRATEGY', 'INTRIGUE', 'DEFAULT'],
         instructionMd: [
           '# Mưu lược – quyền biến',
@@ -974,13 +975,14 @@ export class StoryResourcesDataAccess {
           '- Ưu tiên châm biếm khô, đối đáp và tính cách hơn trò đùa chen ngang.',
           '- Khi thế cờ thay đổi, cho thấy hậu quả thực tế đối với quyền lực và quan hệ.',
           '',
-          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.'
+          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.',
         ].join('\n'),
       },
       {
         sourceKey: 'builtin-style-profile:warm-ensemble',
         name: 'Nhân tình – đồng hành',
-        summary: 'Thế giới ấm và có đời sống; tình nghĩa, sư đồ, đồng môn, sinh hoạt, tiếng cười và lựa chọn bảo vệ nhau.',
+        summary:
+          'Thế giới ấm và có đời sống; tình nghĩa, sư đồ, đồng môn, sinh hoạt, tiếng cười và lựa chọn bảo vệ nhau.',
         tags: ['STYLE_PROFILE', 'WARM', 'ENSEMBLE', 'DEFAULT'],
         instructionMd: [
           '# Nhân tình – đồng hành',
@@ -1003,13 +1005,14 @@ export class StoryResourcesDataAccess {
           '- Hài hước vừa đến nhiều tùy cảnh; ưu tiên đối thoại có nhịp và cá tính riêng.',
           '- Niềm vui nhỏ có thể là payoff lớn khi đã được vun đắp; khoảng lặng không phải phần thừa.',
           '',
-          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.'
+          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.',
         ].join('\n'),
       },
       {
         sourceKey: 'builtin-style-profile:dark-survival',
         name: 'U huyền – sinh tồn',
-        summary: 'Bí ẩn và hiểm nguy có quy luật; tài nguyên hữu hạn, lựa chọn đạo đức để lại dư chấn.',
+        summary:
+          'Bí ẩn và hiểm nguy có quy luật; tài nguyên hữu hạn, lựa chọn đạo đức để lại dư chấn.',
         tags: ['STYLE_PROFILE', 'DARK', 'SURVIVAL', 'DEFAULT'],
         instructionMd: [
           '# U huyền – sinh tồn',
@@ -1033,7 +1036,7 @@ export class StoryResourcesDataAccess {
           '- Hài hước ít; nếu có, dùng như cơ chế tự vệ hoặc khoảnh khắc nhân tính.',
           '- Giữ các khoảng thở để hiểm nguy và mất mát có trọng lượng.',
           '',
-          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.'
+          'Profile này điều chỉnh cách biểu đạt, không cho phép thay đổi canon, sự kiện hay kết quả cảnh.',
         ].join('\n'),
       },
     ] as const;
@@ -1046,7 +1049,9 @@ export class StoryResourcesDataAccess {
       .in('source_key', sourceKeys);
     if (lookupError) throw mapStoryDatabaseError(lookupError);
     const existingKeys = new Set((existing ?? []).map((row) => row.source_key));
-    const missingPresets = presets.filter((preset) => !existingKeys.has(preset.sourceKey));
+    const missingPresets = presets.filter(
+      (preset) => !existingKeys.has(preset.sourceKey),
+    );
     if (!missingPresets.length) return;
 
     const { error } = await client.from('story_styles').upsert(
@@ -1059,20 +1064,38 @@ export class StoryResourcesDataAccess {
         resource_kind: 'STYLE_PROFILE',
         status: 'ACTIVE',
         tags: preset.tags,
-        applicable_contexts: ['OUTLINE', 'SCENE', 'PROSE', 'DIALOGUE', 'CRITIQUE', 'REVISION'],
+        applicable_contexts: [
+          'OUTLINE',
+          'SCENE',
+          'PROSE',
+          'DIALOGUE',
+          'CRITIQUE',
+          'REVISION',
+        ],
         avoid_contexts: ['AUTOMATIC_APPLICATION'],
         priority: 0,
-        metadata_json: { referenceOnly: true, activeForProject: false, builtInPreset: true },
+        metadata_json: {
+          referenceOnly: true,
+          activeForProject: false,
+          builtInPreset: true,
+        },
       })),
       { onConflict: 'project_id,source_key', ignoreDuplicates: true },
     );
     if (error) throw mapStoryDatabaseError(error);
   }
 
-  async createProjectStyle(projectId: string, input: {
-    name: string; summary: string; instructionMd: string; tags: string[];
-  }) {
-    const sourceKey = 'author-style:' + input.name.trim().toLocaleLowerCase('vi');
+  async createProjectStyle(
+    projectId: string,
+    input: {
+      name: string;
+      summary: string;
+      instructionMd: string;
+      tags: string[];
+    },
+  ) {
+    const sourceKey =
+      'author-style:' + input.name.trim().toLocaleLowerCase('vi');
     const client = this.supabase.createServiceRoleClient();
     // Same name = same row. Never let a create silently overwrite (and
     // deselect) the active voice; edits to it go through review.
@@ -1081,7 +1104,10 @@ export class StoryResourcesDataAccess {
       .select('id,metadata_json')
       .eq('project_id', projectId)
       .eq('source_key', sourceKey)
-      .maybeSingle<{ id: string; metadata_json: Record<string, unknown> | null }>();
+      .maybeSingle<{
+        id: string;
+        metadata_json: Record<string, unknown> | null;
+      }>();
     if (lookupError) throw mapStoryDatabaseError(lookupError);
     if (existing?.metadata_json?.activeForProject === true) {
       throw new ConflictException({
@@ -1091,21 +1117,28 @@ export class StoryResourcesDataAccess {
         details: { styleId: existing.id },
       });
     }
-    const { data, error } = await client.from('story_styles').upsert({
-      // PROJECT scope is derived by the database from project_id alone.
-      // owner_user_id must be null and resource_scope is a generated column.
-      project_id: projectId,
-      source_key: sourceKey,
-      name: input.name.trim(),
-      summary: input.summary.trim(),
-      instruction_md: input.instructionMd,
-      resource_kind: 'STYLE_PROFILE',
-      status: 'ACTIVE',
-      tags: input.tags,
-      applicable_contexts: [],
-      avoid_contexts: ['AUTOMATIC_APPLICATION'],
-      metadata_json: { referenceOnly: true, activeForProject: false },
-    }, { onConflict: 'project_id,source_key' }).select(STYLE_FIELDS).single<StyleRow>();
+    const { data, error } = await client
+      .from('story_styles')
+      .upsert(
+        {
+          // PROJECT scope is derived by the database from project_id alone.
+          // owner_user_id must be null and resource_scope is a generated column.
+          project_id: projectId,
+          source_key: sourceKey,
+          name: input.name.trim(),
+          summary: input.summary.trim(),
+          instruction_md: input.instructionMd,
+          resource_kind: 'STYLE_PROFILE',
+          status: 'ACTIVE',
+          tags: input.tags,
+          applicable_contexts: [],
+          avoid_contexts: ['AUTOMATIC_APPLICATION'],
+          metadata_json: { referenceOnly: true, activeForProject: false },
+        },
+        { onConflict: 'project_id,source_key' },
+      )
+      .select(STYLE_FIELDS)
+      .single<StyleRow>();
     if (error) throw mapStoryDatabaseError(error);
     const reloaded = await this.getStyle(projectId, data.id);
     if (!reloaded) throw new Error('Saved project style could not be reloaded');
@@ -1118,42 +1151,53 @@ export class StoryResourcesDataAccess {
    * retrievable, so they do not carry AUTOMATIC_APPLICATION in avoid_contexts.
    * Taxonomy is derived by the classify_story_resource_taxonomy trigger.
    */
-  async createProjectSceneSample(projectId: string, input: {
-    name: string;
-    summary: string;
-    bodyMd: string;
-    sceneType: string;
-    searchTerms: string[];
-    facets: string[];
-    useWhen: string[];
-    tags: string[];
-  }) {
+  async createProjectSceneSample(
+    projectId: string,
+    input: {
+      name: string;
+      summary: string;
+      bodyMd: string;
+      sceneType: string;
+      searchTerms: string[];
+      facets: string[];
+      useWhen: string[];
+      tags: string[];
+    },
+  ) {
     const name = input.name.trim();
     const sceneType = input.sceneType.trim();
     const sourceKey = 'author-sample:' + name.toLocaleLowerCase('vi');
-    const unique = (values: string[]) =>
-      [...new Set(values.map((value) => value.trim()).filter(Boolean))];
+    const unique = (values: string[]) => [
+      ...new Set(values.map((value) => value.trim()).filter(Boolean)),
+    ];
     const client = this.supabase.createServiceRoleClient();
-    const { data, error } = await client.from('story_styles').upsert({
-      project_id: projectId,
-      source_key: sourceKey,
-      name,
-      summary: input.summary.trim(),
-      instruction_md: input.bodyMd,
-      resource_kind: 'SCENE_DESCRIPTION',
-      status: 'ACTIVE',
-      tags: unique([...input.tags, sceneType, ...input.facets]),
-      applicable_contexts: unique(input.useWhen),
-      avoid_contexts: [],
-      index_terms: unique([...input.searchTerms, sceneType]),
-      facet_keys: unique(input.facets),
-      metadata_json: {
-        referenceOnly: true,
-        activeForProject: false,
-        authorSample: true,
-        sceneType,
-      },
-    }, { onConflict: 'project_id,source_key' }).select(STYLE_FIELDS).single<StyleRow>();
+    const { data, error } = await client
+      .from('story_styles')
+      .upsert(
+        {
+          project_id: projectId,
+          source_key: sourceKey,
+          name,
+          summary: input.summary.trim(),
+          instruction_md: input.bodyMd,
+          resource_kind: 'SCENE_DESCRIPTION',
+          status: 'ACTIVE',
+          tags: unique([...input.tags, sceneType, ...input.facets]),
+          applicable_contexts: unique(input.useWhen),
+          avoid_contexts: [],
+          index_terms: unique([...input.searchTerms, sceneType]),
+          facet_keys: unique(input.facets),
+          metadata_json: {
+            referenceOnly: true,
+            activeForProject: false,
+            authorSample: true,
+            sceneType,
+          },
+        },
+        { onConflict: 'project_id,source_key' },
+      )
+      .select(STYLE_FIELDS)
+      .single<StyleRow>();
     if (error) throw mapStoryDatabaseError(error);
     const reloaded = await this.getStyle(projectId, data.id);
     if (!reloaded) throw new Error('Saved scene sample could not be reloaded');
@@ -1164,7 +1208,12 @@ export class StoryResourcesDataAccess {
     projectId: string;
     styleId: string;
     authorId: string;
-    proposal: { name: string; summary: string; instructionMd: string; tags: string[] };
+    proposal: {
+      name: string;
+      summary: string;
+      instructionMd: string;
+      tags: string[];
+    };
   }) {
     const { data, error } = await this.supabase
       .createServiceRoleClient()

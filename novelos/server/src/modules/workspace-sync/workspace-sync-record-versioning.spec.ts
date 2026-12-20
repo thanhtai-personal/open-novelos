@@ -251,9 +251,13 @@ describe('WorkspaceSyncService document editing', () => {
       expect.objectContaining({ contentJson }),
     );
     expect(response.records[0].contentJson).toEqual(contentJson);
-    expect(response.records[0].contentJson?.outlineUnits[0].references).toEqual(
-      [reference],
-    );
+    expect(
+      (
+        response.records[0].contentJson?.outlineUnits as Array<{
+          references: unknown;
+        }>
+      )[0].references,
+    ).toEqual([reference]);
   });
 
   it('forwards an explicit version upgrade for document records', async () => {

@@ -8,7 +8,13 @@ function createService(ownerUserId: string | null = 'author-current') {
       .fn()
       .mockResolvedValue({ id: 'author-current', role: 'editor' }),
   };
-  const projects = {
+  const projects: {
+    resolveAccessible: jest.Mock;
+    findActiveAuthor: jest.Mock;
+    createOwnerTransferRequest: jest.Mock;
+    decideOwnerTransferRequest: jest.Mock;
+    claimLegacy?: jest.Mock;
+  } = {
     resolveAccessible: jest.fn().mockResolvedValue({
       id: 'project-1',
       owner_user_id: ownerUserId,

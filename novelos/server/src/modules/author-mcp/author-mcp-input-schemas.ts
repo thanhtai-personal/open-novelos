@@ -555,7 +555,7 @@ export const PAYLOAD_FIELDS = {
         .max(500)
         .optional()
         .describe(
-          'Required for semantic outline proposals. ARC_OUTLINE L2-L7 references exact parents at the immediately previous resolution level (Lk→L(k−1)). Max-depth CHAPTER_OUTLINE packaging is the only same-level exception: when the selected CURRENT/APPROVED ARC source is L7, create the chapter map at L7 and reference exact L7 source units with that sourceOutlineVersionId; never invent L8. A link names the parent NODE (outlineId + stableId); the server always resolves it to the parent\'s current approved version. Do not pin a version in the link: a sourceVersionId, when supplied, is accepted for backward compatibility but ignored for resolution — the resolved version is recorded by the server for audit. Never infer lineage from title, parentId, sibling order, or graph depth.',
+          "Required for semantic outline proposals. ARC_OUTLINE L2-L7 references exact parents at the immediately previous resolution level (Lk→L(k−1)). Max-depth CHAPTER_OUTLINE packaging is the only same-level exception: when the selected CURRENT/APPROVED ARC source is L7, create the chapter map at L7 and reference exact L7 source units with that sourceOutlineVersionId; never invent L8. A link names the parent NODE (outlineId + stableId); the server always resolves it to the parent's current approved version. Do not pin a version in the link: a sourceVersionId, when supplied, is accepted for backward compatibility but ignored for resolution — the resolved version is recorded by the server for audit. Never infer lineage from title, parentId, sibling order, or graph depth.",
         ),
     })
     .catchall(z.unknown())
@@ -657,9 +657,12 @@ export const PAYLOAD_FIELDS = {
     .optional()
     .describe('For assignChapterNumber: the chapter number to give the owner.'),
   chapterVersionId: z.string().uuid().optional(),
-  refreshExistingTimeline: z.boolean().optional().describe(
-    'Set true only when the author explicitly asks to update the existing World Timeline for this exact chapter. Omit for normal build/backfill; existing checkpoints are never overwritten by default.',
-  ),
+  refreshExistingTimeline: z
+    .boolean()
+    .optional()
+    .describe(
+      'Set true only when the author explicitly asks to update the existing World Timeline for this exact chapter. Omit for normal build/backfill; existing checkpoints are never overwritten by default.',
+    ),
   priority: z.string().max(40).optional(),
   origin: z.string().max(200).optional(),
   name: z.string().min(1).max(200).optional(),
@@ -708,9 +711,6 @@ type FocusedToolInput = {
   pathParams?: Record<string, z.ZodType>;
   idempotencyKey?: boolean;
 };
-
-const DOCUMENT_PROPOSAL_NOTE =
-  'Read the active owner first and pass both baseVersionId and baseOwnerRevision; the WORKING UUID stays stable across ordinary edits.';
 
 const ENTITY_PROPOSAL_NOTE =
   'For an existing owner, read getStoryEntity first and pass targetEntityId plus its baseVersionId/baseOwnerRevision. For a character profile without an original source file, pass sourcePath under characters/*.md; the approved entity owner stores this source identity alongside its Markdown content. To create a new owner, omit targetEntityId; NovelOS derives its stable slug from canonicalName. Both paths create a pending review and do not activate or publish the owner.';
@@ -935,7 +935,10 @@ export const FOCUSED_TOOL_INPUTS: Record<string, FocusedToolInput> = {
     idempotencyKey: true,
   },
   searchStorySkills: { payload: ['query', 'categories', 'limit'] },
-  listProjectStyles: { payload: RESOURCE_LIST_FIELDS, query: LEGACY_PAGE_QUERY },
+  listProjectStyles: {
+    payload: RESOURCE_LIST_FIELDS,
+    query: LEGACY_PAGE_QUERY,
+  },
   getProjectStyle: { pathParams: { styleId: z.string().uuid() } },
   selectProjectStyle: { pathParams: { styleId: z.string().uuid() } },
   proposeProjectStyleUpdate: {

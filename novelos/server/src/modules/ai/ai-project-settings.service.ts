@@ -120,8 +120,14 @@ export class AiProjectSettingsService {
       }
       return { user };
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof ForbiddenException) throw error;
-      throw new BadRequestException(error instanceof Error ? error.message : 'PROJECT_ACCESS_CHECK_FAILED');
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ForbiddenException
+      )
+        throw error;
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'PROJECT_ACCESS_CHECK_FAILED',
+      );
     }
   }
 
@@ -131,7 +137,10 @@ export class AiProjectSettingsService {
   ): Promise<string | undefined> {
     let data: AiProjectCredentialRow | null;
     try {
-      data = await this.authRepository.getAiProjectCredential(projectId, provider);
+      data = await this.authRepository.getAiProjectCredential(
+        projectId,
+        provider,
+      );
     } catch {
       throw new BadRequestException('AI_CREDENTIAL_READ_FAILED');
     }

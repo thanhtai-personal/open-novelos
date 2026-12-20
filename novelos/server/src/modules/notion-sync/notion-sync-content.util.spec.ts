@@ -25,7 +25,10 @@ describe('Notion sync content mapping', () => {
     const nested = toggle.toggle as { children: Record<string, unknown>[] };
     const metadata = {
       ...toggle,
-      toggle: { ...toggle.toggle, children: nested.children },
+      toggle: {
+        ...(toggle.toggle as Record<string, unknown>),
+        children: nested.children,
+      },
     } as Record<string, unknown>;
 
     expect(parseNotionSyncMarker([metadata])).toMatchObject({

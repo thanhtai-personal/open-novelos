@@ -1,4 +1,7 @@
-import { createService, baseDto } from './story-proposals/story-proposals-test-helpers';
+import {
+  createService,
+  baseDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('outline node skill provenance persistence', () => {
   it('plans per-unit declarations before saving and persists only against the returned proposal version', async () => {
@@ -62,7 +65,9 @@ describe('AI ARC outline causal-scope advisory', () => {
         ...baseDto,
         contentJson: {
           ...baseDto.contentJson,
-          chapterSpanEvidence: [{ stableId: 'one-scene', scopeAssessment: 'THIN' }],
+          chapterSpanEvidence: [
+            { stableId: 'one-scene', scopeAssessment: 'THIN' },
+          ],
         },
         outlineUnits: [
           {

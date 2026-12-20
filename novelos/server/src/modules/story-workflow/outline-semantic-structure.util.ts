@@ -127,9 +127,7 @@ export function canonicalOutlineResolution(level: unknown) {
   return {
     resolutionLevel,
     resolutionName:
-      resolutionLevel === 1
-        ? 'macro_story_direction'
-        : 'semantic_refinement',
+      resolutionLevel === 1 ? 'macro_story_direction' : 'semantic_refinement',
   };
 }
 
@@ -348,10 +346,7 @@ export function normalizeOutlineRefinements(
     // live version-row id is an internal detail no client should have to
     // know. The resolved version is recorded by the resolver for audit.
     const suppliedSourceVersionId = optionalText(candidate.sourceVersionId);
-    if (
-      candidate.sourceVersionId !== undefined &&
-      !suppliedSourceVersionId
-    ) {
+    if (candidate.sourceVersionId !== undefined && !suppliedSourceVersionId) {
       return {
         references: [],
         error: `refinesFrom[${index}].sourceVersionId must be text when supplied`,

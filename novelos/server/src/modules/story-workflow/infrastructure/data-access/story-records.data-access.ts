@@ -2,12 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { SupabaseService } from '@server/root/common/supabase/supabase.service';
 import { selectChapterContentSource } from '@server/root/modules/story-workflow/chapter-content-source.policy';
 import { chapterEditorCandidates } from '@server/root/modules/story-workflow/chapter-editor-selection.policy';
-import { mapStoryDatabaseError, storyError } from '@server/root/modules/story-workflow/story-error.util';
+import {
+  mapStoryDatabaseError,
+  storyError,
+} from '@server/root/modules/story-workflow/story-error.util';
 import { storyChapterNumber } from '@server/root/modules/story-workflow/story-content-visibility.util';
 
 export const OUTLINE_REFINEMENT_CHILD_LIMIT = 200;
 
-type DocumentRow = {
+export type DocumentRow = {
   id: string;
   sync_revision: number;
   approved_revision: number;
@@ -35,7 +38,7 @@ export function documentProposalOwnerRevision(
     : document.sync_revision;
 }
 
-type DocumentVersionRow = {
+export type DocumentVersionRow = {
   id: string;
   document_id: string;
   version_number: number;
@@ -117,8 +120,8 @@ export type OutlineRefinementEdge = {
   outlineSlug: string | null;
 };
 
-const UUID_V4_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 // Mirrors the title fallback of public.novelos_timeline_chapter_number.
 function titleChapterNumber(title: string | null): number | null {
@@ -280,15 +283,17 @@ export class StoryRecordsDataAccess {
     // A chapter may have RAW versions even when its denormalized RAW pointer
     // is absent. Resolve that fallback from the owner's version group, not
     // from list metadata or the numeric recency of EDIT/APPROVED branches.
-    const rawFallbackOwnerIds = options.chapterSource === 'PUBLIC_FIRST'
-      ? []
-      : rows
-          .filter((row) =>
-            row.document_type === 'CHAPTER' &&
-            !row.current_author_view_version_id &&
-            !row.current_public_version_id,
-          )
-          .map((row) => row.id);
+    const rawFallbackOwnerIds =
+      options.chapterSource === 'PUBLIC_FIRST'
+        ? []
+        : rows
+            .filter(
+              (row) =>
+                row.document_type === 'CHAPTER' &&
+                !row.current_author_view_version_id &&
+                !row.current_public_version_id,
+            )
+            .map((row) => row.id);
     const latestRawByOwner = new Map<string, string>();
     for (let offset = 0; offset < rawFallbackOwnerIds.length; offset += 100) {
       const rawRows = await client
@@ -300,7 +305,9 @@ export class StoryRecordsDataAccess {
         .order('version_number', { ascending: false });
       if (rawRows.error) throw mapStoryDatabaseError(rawRows.error);
       for (const version of (rawRows.data ?? []) as Array<{
-        id: string; document_id: string; version_number: number;
+        id: string;
+        document_id: string;
+        version_number: number;
       }>) {
         if (!latestRawByOwner.has(version.document_id))
           latestRawByOwner.set(version.document_id, version.id);
@@ -309,11 +316,13 @@ export class StoryRecordsDataAccess {
 
     const chapterVersionId = (row: DocumentRow) =>
       options.chapterSource === 'PUBLIC_FIRST'
-        // Reader/public projection deliberately ignores private author selection.
-        ? row.current_public_version_id ?? row.current_approved_version_id ?? row.current_active_version_id
+        ? // Reader/public projection deliberately ignores private author selection.
+          (row.current_public_version_id ??
+          row.current_approved_version_id ??
+          row.current_active_version_id)
         : row.current_author_view_version_id || row.current_public_version_id
-          ? chapterEditorCandidates(row)[0]?.id ?? null
-          : latestRawByOwner.get(row.id) ?? null;
+          ? (chapterEditorCandidates(row)[0]?.id ?? null)
+          : (latestRawByOwner.get(row.id) ?? null);
     const versionIds = rows
       .map((row) =>
         row.document_type === 'CHAPTER'
@@ -528,7 +537,7 @@ export class StoryRecordsDataAccess {
     if (bySlug.error) throw mapStoryDatabaseError(bySlug.error);
     let entity = bySlug.data;
 
-    if (!entity && UUID_V4_PATTERN.test(entityRef)) {
+    if (!entity && UUID_PATTERN.test(entityRef)) {
       const byId = await findOwner('id');
       if (byId.error) throw mapStoryDatabaseError(byId.error);
       entity = byId.data;
@@ -589,15 +598,18 @@ export class StoryRecordsDataAccess {
       .eq('slug', documentRef)
       .is('sync_deleted_at', null)
       .not('document_type', 'like', 'NOVEL_OS_DATA:%');
-    if (needsChapterOwner) bySlugQuery = bySlugQuery.neq('document_type', 'CHAPTER');
+    if (needsChapterOwner)
+      bySlugQuery = bySlugQuery.neq('document_type', 'CHAPTER');
     if (chapterBranch !== 'ORIGINAL') {
-      bySlugQuery = bySlugQuery.or('current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null');
+      bySlugQuery = bySlugQuery.or(
+        'current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null',
+      );
     }
     const bySlug = await bySlugQuery.maybeSingle<DocumentRow>();
     if (bySlug.error) throw mapStoryDatabaseError(bySlug.error);
 
     let document = bySlug.data;
-    if (!document && UUID_V4_PATTERN.test(documentRef)) {
+    if (!document && UUID_PATTERN.test(documentRef)) {
       let byIdQuery = client
         .from('story_documents')
         .select(select)
@@ -605,16 +617,19 @@ export class StoryRecordsDataAccess {
         .eq('id', documentRef)
         .is('sync_deleted_at', null)
         .not('document_type', 'like', 'NOVEL_OS_DATA:%');
-      if (needsChapterOwner) byIdQuery = byIdQuery.neq('document_type', 'CHAPTER');
+      if (needsChapterOwner)
+        byIdQuery = byIdQuery.neq('document_type', 'CHAPTER');
       if (chapterBranch !== 'ORIGINAL') {
-        byIdQuery = byIdQuery.or('current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null');
+        byIdQuery = byIdQuery.or(
+          'current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null',
+        );
       }
       const byId = await byIdQuery.maybeSingle<DocumentRow>();
       if (byId.error) throw mapStoryDatabaseError(byId.error);
       document = byId.data;
     }
 
-    if (!document && UUID_V4_PATTERN.test(documentRef)) {
+    if (!document && UUID_PATTERN.test(documentRef)) {
       // The admin editor shows sync_id as the record ID; accept it as well.
       let bySyncIdQuery = client
         .from('story_documents')
@@ -623,9 +638,12 @@ export class StoryRecordsDataAccess {
         .eq('sync_id', documentRef)
         .is('sync_deleted_at', null)
         .not('document_type', 'like', 'NOVEL_OS_DATA:%');
-      if (needsChapterOwner) bySyncIdQuery = bySyncIdQuery.neq('document_type', 'CHAPTER');
+      if (needsChapterOwner)
+        bySyncIdQuery = bySyncIdQuery.neq('document_type', 'CHAPTER');
       if (chapterBranch !== 'ORIGINAL') {
-        bySyncIdQuery = bySyncIdQuery.or('current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null');
+        bySyncIdQuery = bySyncIdQuery.or(
+          'current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null',
+        );
       }
       const bySyncId = await bySyncIdQuery.maybeSingle<DocumentRow>();
       if (bySyncId.error) throw mapStoryDatabaseError(bySyncId.error);
@@ -640,9 +658,12 @@ export class StoryRecordsDataAccess {
         .eq('metadata_json->>sourcePath', documentRef)
         .is('sync_deleted_at', null)
         .not('document_type', 'like', 'NOVEL_OS_DATA:%');
-      if (needsChapterOwner) bySourcePathQuery = bySourcePathQuery.neq('document_type', 'CHAPTER');
+      if (needsChapterOwner)
+        bySourcePathQuery = bySourcePathQuery.neq('document_type', 'CHAPTER');
       if (chapterBranch !== 'ORIGINAL') {
-        bySourcePathQuery = bySourcePathQuery.or('current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null');
+        bySourcePathQuery = bySourcePathQuery.or(
+          'current_active_version_id.not.is.null,current_approved_version_id.not.is.null,current_raw_version_id.not.is.null,current_public_version_id.not.is.null,current_author_view_version_id.not.is.null',
+        );
       }
       const bySourcePath = await bySourcePathQuery.maybeSingle<DocumentRow>();
       if (bySourcePath.error) throw mapStoryDatabaseError(bySourcePath.error);
@@ -654,12 +675,15 @@ export class StoryRecordsDataAccess {
     const importedOriginalId = document.metadata_json?.importOriginalVersionId;
     const versionId = isChapter
       ? chapterBranch === 'APPROVED'
-        ? document.current_approved_version_id ?? document.current_active_version_id
+        ? (document.current_approved_version_id ??
+          document.current_active_version_id)
         : chapterBranch === 'ORIGINAL'
-          ? typeof importedOriginalId === 'string' ? importedOriginalId : null
-          : document.current_active_version_id ??
+          ? typeof importedOriginalId === 'string'
+            ? importedOriginalId
+            : null
+          : (document.current_active_version_id ??
             document.current_approved_version_id ??
-            document.current_raw_version_id
+            document.current_raw_version_id)
       : document.current_active_version_id;
     if (!versionId) return null;
 
@@ -678,7 +702,8 @@ export class StoryRecordsDataAccess {
         ['APPROVED', 'WORKING'].includes(version.data.version_kind) &&
         version.data.status === 'APPROVED'
       )
-    ) return null;
+    )
+      return null;
 
     return {
       document,
@@ -754,7 +779,7 @@ export class StoryRecordsDataAccess {
       .maybeSingle<DocumentRow>();
     if (bySlug.error) throw mapStoryDatabaseError(bySlug.error);
     let document = bySlug.data;
-    if (!document && UUID_V4_PATTERN.test(documentRef)) {
+    if (!document && UUID_PATTERN.test(documentRef)) {
       const byId = await client
         .from('story_documents')
         .select(ownerColumns)
@@ -766,7 +791,7 @@ export class StoryRecordsDataAccess {
       if (byId.error) throw mapStoryDatabaseError(byId.error);
       document = byId.data;
     }
-    if (!document && UUID_V4_PATTERN.test(documentRef)) {
+    if (!document && UUID_PATTERN.test(documentRef)) {
       // The admin editor shows sync_id as the record ID; accept it as well.
       const bySyncId = await client
         .from('story_documents')
@@ -846,7 +871,8 @@ export class StoryRecordsDataAccess {
     // Query the highest-numbered RAW directly so an unrelated newer EDIT
     // cannot hide the RAW fallback when Active and Public pointers are absent.
     const latestRawVersion =
-      !document.current_author_view_version_id && !document.current_public_version_id
+      !document.current_author_view_version_id &&
+      !document.current_public_version_id
         ? await client
             .from('story_document_versions')
             .select(summaryColumns)
@@ -856,7 +882,8 @@ export class StoryRecordsDataAccess {
             .order('version_number', { ascending: false })
             .limit(1)
         : { data: [], error: null };
-    if (latestRawVersion.error) throw mapStoryDatabaseError(latestRawVersion.error);
+    if (latestRawVersion.error)
+      throw mapStoryDatabaseError(latestRawVersion.error);
 
     const source = selectChapterContentSource(document, [
       ...((pinned.data ?? []) as ChapterVersionSummaryRow[]),
@@ -901,7 +928,7 @@ export class StoryRecordsDataAccess {
     versionId: string,
     includeContent = true,
   ) {
-    if (!UUID_V4_PATTERN.test(versionId)) return null;
+    if (!UUID_PATTERN.test(versionId)) return null;
     const client = this.supabase.createServiceRoleClient();
     const version = await client
       .from('story_document_versions')
@@ -969,19 +996,30 @@ export class StoryRecordsDataAccess {
 
   async findDocumentBySourcePath(projectId: string, sourcePath: string) {
     const client = this.supabase.createServiceRoleClient();
-    const { data, error } = await client.from('story_documents')
-      .select('id,document_type,slug,title,metadata_json').eq('project_id', projectId)
-      .eq('metadata_json->>sourcePath', sourcePath).is('sync_deleted_at', null)
-      .limit(1).maybeSingle<DocumentRow>();
+    const { data, error } = await client
+      .from('story_documents')
+      .select('id,document_type,slug,title,metadata_json')
+      .eq('project_id', projectId)
+      .eq('metadata_json->>sourcePath', sourcePath)
+      .is('sync_deleted_at', null)
+      .limit(1)
+      .maybeSingle<DocumentRow>();
     if (error) throw mapStoryDatabaseError(error);
     return data;
   }
 
-  async findEntityBySourcePath(projectId: string, sourcePath: string, excludeEntityId?: string) {
+  async findEntityBySourcePath(
+    projectId: string,
+    sourcePath: string,
+    excludeEntityId?: string,
+  ) {
     const client = this.supabase.createServiceRoleClient();
-    let query = client.from('story_entities')
-      .select('id,entity_type,canonical_name,slug,metadata_json').eq('project_id', projectId)
-      .eq('metadata_json->>sourcePath', sourcePath).is('sync_deleted_at', null);
+    let query = client
+      .from('story_entities')
+      .select('id,entity_type,canonical_name,slug,metadata_json')
+      .eq('project_id', projectId)
+      .eq('metadata_json->>sourcePath', sourcePath)
+      .is('sync_deleted_at', null);
     if (excludeEntityId) query = query.neq('id', excludeEntityId);
     const { data, error } = await query.limit(1).maybeSingle<EntityRow>();
     if (error) throw mapStoryDatabaseError(error);
@@ -1045,7 +1083,7 @@ export class StoryRecordsDataAccess {
     if (bySlug.error) throw mapStoryDatabaseError(bySlug.error);
 
     let owner = bySlug.data;
-    if (!owner && UUID_V4_PATTERN.test(documentRef)) {
+    if (!owner && UUID_PATTERN.test(documentRef)) {
       const byId = await client
         .from('story_documents')
         .select(ownerSelect)
@@ -1339,22 +1377,51 @@ export class StoryRecordsDataAccess {
     metadata?: Record<string, unknown>;
   }) {
     const client = this.supabase.createServiceRoleClient();
-    const sourcePath = typeof params.data.sourcePath === 'string' ? params.data.sourcePath : null;
+    const sourcePath =
+      typeof params.data.sourcePath === 'string'
+        ? params.data.sourcePath
+        : null;
     if (sourcePath) {
-      if (!['CHARACTER', 'CHARACTER_REFERENCE'].includes(params.entityType.toUpperCase()) ||
-          !/^characters\/(?:[\p{L}\p{N}_-][\p{L}\p{N}._-]*\/)*[\p{L}\p{N}_-][\p{L}\p{N}._-]*\.md$/u.test(sourcePath)) {
-        throw storyError('VALIDATION_ERROR', 'Invalid character profile sourcePath', { sourcePath });
+      if (
+        !['CHARACTER', 'CHARACTER_REFERENCE'].includes(
+          params.entityType.toUpperCase(),
+        ) ||
+        !/^characters\/(?:[\p{L}\p{N}_-][\p{L}\p{N}._-]*\/)*[\p{L}\p{N}_-][\p{L}\p{N}._-]*\.md$/u.test(
+          sourcePath,
+        )
+      ) {
+        throw storyError(
+          'VALIDATION_ERROR',
+          'Invalid character profile sourcePath',
+          { sourcePath },
+        );
       }
       const [documentOwner, entityOwner] = await Promise.all([
-        client.from('story_documents').select('id').eq('project_id', params.projectId)
-          .eq('metadata_json->>sourcePath', sourcePath).is('sync_deleted_at', null).limit(1).maybeSingle(),
-        client.from('story_entities').select('id').eq('project_id', params.projectId)
-          .eq('metadata_json->>sourcePath', sourcePath).is('sync_deleted_at', null).limit(1).maybeSingle(),
+        client
+          .from('story_documents')
+          .select('id')
+          .eq('project_id', params.projectId)
+          .eq('metadata_json->>sourcePath', sourcePath)
+          .is('sync_deleted_at', null)
+          .limit(1)
+          .maybeSingle(),
+        client
+          .from('story_entities')
+          .select('id')
+          .eq('project_id', params.projectId)
+          .eq('metadata_json->>sourcePath', sourcePath)
+          .is('sync_deleted_at', null)
+          .limit(1)
+          .maybeSingle(),
       ]);
       if (documentOwner.error) throw mapStoryDatabaseError(documentOwner.error);
       if (entityOwner.error) throw mapStoryDatabaseError(entityOwner.error);
       if (documentOwner.data || entityOwner.data) {
-        throw storyError('VALIDATION_ERROR', 'Character sourcePath already belongs to another story owner', { sourcePath });
+        throw storyError(
+          'VALIDATION_ERROR',
+          'Character sourcePath already belongs to another story owner',
+          { sourcePath },
+        );
       }
     }
     const { data, error } = await client.rpc('create_story_entity_proposal', {
@@ -1362,7 +1429,9 @@ export class StoryRecordsDataAccess {
       p_entity_type: params.entityType,
       p_slug: params.slug,
       p_canonical_name: params.canonicalName,
-      p_data_json: Object.fromEntries(Object.entries(params.data).filter(([key]) => key !== 'sourcePath')),
+      p_data_json: Object.fromEntries(
+        Object.entries(params.data).filter(([key]) => key !== 'sourcePath'),
+      ),
       p_content_md: params.contentMd ?? '',
       p_base_version_id: params.baseVersionId ?? null,
       p_base_owner_revision: params.baseOwnerRevision ?? null,
@@ -1372,7 +1441,8 @@ export class StoryRecordsDataAccess {
       p_summary: params.summary,
       p_metadata_json: {
         ...(params.metadata ?? {}),
-        ...(typeof params.data.sourcePath === 'string' && params.data.sourcePath.startsWith('characters/')
+        ...(typeof params.data.sourcePath === 'string' &&
+        params.data.sourcePath.startsWith('characters/')
           ? { sourcePath: params.data.sourcePath, sourceLifecycle: 'APPROVED' }
           : {}),
       },

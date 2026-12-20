@@ -54,7 +54,7 @@ describe('NovelOS protected internals policy', () => {
       disclosure: 'DENY',
       authorResponsePolicy: {
         mode: 'OUTCOME_ONLY',
-        requiredBeforeReply: true,
+        requiredFor: 'FINAL_TASK_REPLY',
         validatorTool: 'finalize_author_response',
       },
     });

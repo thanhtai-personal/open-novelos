@@ -55,8 +55,13 @@ describe('StoryResourcesDataAccess skill hydration boundary', () => {
       resource_scope: 'PROJECT',
       name: 'Phong cách viết Phàm Nhân Tu Tiên',
       resource_kind: 'STYLE_PROFILE',
-      metadata_json: { referenceOnly: true },
+      metadata_json: { referenceOnly: true, activeForProject: false },
       avoid_contexts: ['AUTOMATIC_APPLICATION'],
+    };
+    const lookup = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
     };
     const write = {
       upsert: jest.fn().mockReturnThis(),
@@ -70,7 +75,11 @@ describe('StoryResourcesDataAccess skill hydration boundary', () => {
       or: jest.fn().mockReturnThis(),
       maybeSingle: jest.fn().mockResolvedValue({ data: stored, error: null }),
     };
-    const from = jest.fn().mockReturnValueOnce(write).mockReturnValueOnce(read);
+    const from = jest
+      .fn()
+      .mockReturnValueOnce(lookup)
+      .mockReturnValueOnce(write)
+      .mockReturnValueOnce(read);
     const dataAccess = new StoryResourcesDataAccess({
       createServiceRoleClient: () => ({ from }),
     } as never);
@@ -86,7 +95,7 @@ describe('StoryResourcesDataAccess skill hydration boundary', () => {
       expect.objectContaining({
         project_id: projectId,
         resource_kind: 'STYLE_PROFILE',
-        metadata_json: { referenceOnly: true },
+        metadata_json: { referenceOnly: true, activeForProject: false },
         avoid_contexts: ['AUTOMATIC_APPLICATION'],
       }),
       { onConflict: 'project_id,source_key' },
@@ -94,8 +103,12 @@ describe('StoryResourcesDataAccess skill hydration boundary', () => {
     const inserted = write.upsert.mock.calls[0][0];
     expect(inserted).not.toHaveProperty('owner_user_id');
     expect(inserted).not.toHaveProperty('resource_scope');
+    expect(lookup.eq).toHaveBeenCalledWith('project_id', projectId);
+    expect(lookup.eq).toHaveBeenCalledWith(
+      'source_key',
+      expect.stringContaining('author-style:'),
+    );
     expect(read.eq).toHaveBeenCalledWith('id', stored.id);
     expect(result).toMatchObject(stored);
   });
-
 });

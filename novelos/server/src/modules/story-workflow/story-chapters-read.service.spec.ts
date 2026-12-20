@@ -222,9 +222,13 @@ describe('StoryChaptersReadService', () => {
       'chapter-2',
       'chapter-3',
     ]);
-    expect(result.items.every((item) => !('version' in item) && !('status' in item))).toBe(true);
+    expect(
+      result.items.every((item) => !('version' in item) && !('status' in item)),
+    ).toBe(true);
     expect(chapters.pageCurrent).toHaveBeenCalledWith('project-1', [1, 2, 3], {
-      page: 1, pageSize: 20, sortOrder: undefined,
+      page: 1,
+      pageSize: 20,
+      sortOrder: undefined,
     });
   });
   it('returns LV0 instead of projecting historical manuscript as the CURRENT chapter list', async () => {

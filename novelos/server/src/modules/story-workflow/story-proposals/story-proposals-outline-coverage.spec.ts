@@ -1,4 +1,7 @@
-import { createService, baseDto } from './story-proposals-test-helpers';
+import {
+  createService,
+  baseDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService structured outline proposal', () => {
   it('rejects a canon document proposal when the sourcePath or canonical slug is already owned', async () => {

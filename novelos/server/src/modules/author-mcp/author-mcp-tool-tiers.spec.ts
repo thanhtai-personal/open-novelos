@@ -28,12 +28,9 @@ async function withClient<T>(
     {} as never,
     {} as never,
   );
-  const server = service.createServer(
-    author as never,
-    'claude-client',
-    null,
-    { toolset },
-  );
+  const server = service.createServer(author as never, 'claude-client', null, {
+    toolset,
+  });
   const client = new Client({ name: 'tier-client', version: '1.0.0' });
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();

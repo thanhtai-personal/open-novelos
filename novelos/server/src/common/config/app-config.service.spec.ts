@@ -3,12 +3,16 @@ import { AppConfigService } from '@server/root/common/config/app-config.service'
 describe('AppConfigService security limits', () => {
   const originalApiLimit = process.env.API_RATE_LIMIT_PER_MINUTE;
   const originalSelfHostedDatabaseUrl = process.env.SELFHOSTED_DATABASE_URL;
-  const originalSelfHostedAuthDataEnabled = process.env.SELFHOSTED_AUTH_DATA_ENABLED;
-  const originalSelfHostedProjectsEnabled = process.env.SELFHOSTED_PROJECTS_ENABLED;
-  const originalSelfHostedProjectsCutoverReady = process.env.SELFHOSTED_PROJECTS_CUTOVER_READY;
-  const originalSelfHostedAuthDataCutoverReady =
-    process.env.SELFHOSTED_AUTH_DATA_CUTOVER_READY;
   const originalPoolMax = process.env.SELFHOSTED_PG_POOL_MAX;
+  const originalSupabaseEnv = {
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  };
   const originalNodeEnv = process.env.NODE_ENV;
   const originalTrustProxyHops = process.env.TRUST_PROXY_HOPS;
   const originalCorsOrigins = process.env.CORS_ALLOWED_ORIGINS;
@@ -21,33 +25,17 @@ describe('AppConfigService security limits', () => {
   const originalMcpRedirectHosts = process.env.MCP_OAUTH_ALLOWED_REDIRECT_HOSTS;
 
   afterEach(() => {
-    if (originalPoolMax === undefined) delete process.env.SELFHOSTED_PG_POOL_MAX;
+    if (originalPoolMax === undefined)
+      delete process.env.SELFHOSTED_PG_POOL_MAX;
     else process.env.SELFHOSTED_PG_POOL_MAX = originalPoolMax;
     if (originalSelfHostedDatabaseUrl === undefined) {
       delete process.env.SELFHOSTED_DATABASE_URL;
     } else {
       process.env.SELFHOSTED_DATABASE_URL = originalSelfHostedDatabaseUrl;
     }
-    if (originalSelfHostedAuthDataEnabled === undefined) {
-      delete process.env.SELFHOSTED_AUTH_DATA_ENABLED;
-    } else {
-      process.env.SELFHOSTED_AUTH_DATA_ENABLED = originalSelfHostedAuthDataEnabled;
-    }
-    if (originalSelfHostedProjectsEnabled === undefined) {
-      delete process.env.SELFHOSTED_PROJECTS_ENABLED;
-    } else {
-      process.env.SELFHOSTED_PROJECTS_ENABLED = originalSelfHostedProjectsEnabled;
-    }
-    if (originalSelfHostedProjectsCutoverReady === undefined) {
-      delete process.env.SELFHOSTED_PROJECTS_CUTOVER_READY;
-    } else {
-      process.env.SELFHOSTED_PROJECTS_CUTOVER_READY = originalSelfHostedProjectsCutoverReady;
-    }
-    if (originalSelfHostedAuthDataCutoverReady === undefined) {
-      delete process.env.SELFHOSTED_AUTH_DATA_CUTOVER_READY;
-    } else {
-      process.env.SELFHOSTED_AUTH_DATA_CUTOVER_READY =
-        originalSelfHostedAuthDataCutoverReady;
+    for (const [name, value] of Object.entries(originalSupabaseEnv)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
     }
     if (originalMcpRedirectHosts === undefined) {
       delete process.env.MCP_OAUTH_ALLOWED_REDIRECT_HOSTS;
@@ -106,9 +94,8 @@ describe('AppConfigService security limits', () => {
     );
   });
 
-  it('requires SelfHosted PostgreSQL when Auth business-data routing is enabled', () => {
+  it('always requires SelfHosted PostgreSQL at runtime', () => {
     delete process.env.SELFHOSTED_DATABASE_URL;
-    process.env.SELFHOSTED_AUTH_DATA_ENABLED = 'true';
     const config = new AppConfigService();
     expect(() => config.assertRequiredRuntimeEnv()).toThrow(
       'Missing SELFHOSTED_DATABASE_URL',
@@ -118,58 +105,48 @@ describe('AppConfigService security limits', () => {
   it.each([
     'postgres://user:pass@postgres:5432/novelos',
     'postgresql://user:pass@127.0.0.1:5432/novelos',
+    'postgres://user:pass@db.example.com:5432/novelos',
   ])('accepts a valid PostgreSQL URL: %s', (url) => {
     process.env.SELFHOSTED_DATABASE_URL = url;
-    expect(() => new AppConfigService().assertRequiredSelfHostedDatabaseEnv())
-      .not.toThrow();
+    expect(() =>
+      new AppConfigService().assertRequiredSelfHostedDatabaseEnv(),
+    ).not.toThrow();
   });
 
   it.each([
     'https://db.example.com/novelos',
     'postgres://postgres:5432',
-    'postgres://user:author@example.com:5432/postgres',
+    'postgres://user:pass@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres',
+    'postgres://user:pass@db.abcdef.supabase.co:5432/postgres',
     'postgres://',
     'not-a-url',
   ])('rejects an invalid PostgreSQL URL: %s', (url) => {
     process.env.SELFHOSTED_DATABASE_URL = url;
-    expect(() => new AppConfigService().assertRequiredSelfHostedDatabaseEnv())
-      .toThrow('SELFHOSTED_DATABASE_URL');
+    expect(() =>
+      new AppConfigService().assertRequiredSelfHostedDatabaseEnv(),
+    ).toThrow('SELFHOSTED_DATABASE_URL');
   });
 
-  it('blocks Auth routing until the complete consumer cutover is explicitly verified', () => {
+  it('always requires Supabase Auth env at runtime', () => {
     process.env.SELFHOSTED_DATABASE_URL =
       'postgresql://user:pass@127.0.0.1:5432/novelos';
-    process.env.SELFHOSTED_AUTH_DATA_ENABLED = 'true';
-    delete process.env.SELFHOSTED_AUTH_DATA_CUTOVER_READY;
+    for (const name of Object.keys(originalSupabaseEnv)) {
+      delete process.env[name];
+    }
     expect(() => new AppConfigService().assertRequiredRuntimeEnv()).toThrow(
-      'SELFHOSTED_AUTH_DATA_CUTOVER_READY=true',
+      'Missing SUPABASE_URL',
     );
-
-    process.env.SELFHOSTED_AUTH_DATA_CUTOVER_READY = 'true';
-    expect(() => new AppConfigService().assertRequiredRuntimeEnv()).not.toThrow();
   });
 
-  it('keeps Auth business-data routing disabled until an explicit cutover', () => {
-    delete process.env.SELFHOSTED_AUTH_DATA_ENABLED;
-    expect(new AppConfigService().selfhostedAuthDataEnabled).toBe(false);
-    process.env.SELFHOSTED_AUTH_DATA_ENABLED = 'true';
-    expect(new AppConfigService().selfhostedAuthDataEnabled).toBe(true);
-  });
-
-
-  it('keeps SelfHosted project routing disabled until an explicit project cutover', () => {
-    delete process.env.SELFHOSTED_PROJECTS_ENABLED;
-    delete process.env.SELFHOSTED_PROJECTS_CUTOVER_READY;
-    expect(new AppConfigService().selfhostedProjectsEnabled).toBe(false);
-
-    process.env.SELFHOSTED_PROJECTS_ENABLED = 'true';
-    process.env.SELFHOSTED_DATABASE_URL = 'postgresql://user:pass@127.0.0.1:5432/novelos';
-    expect(() => new AppConfigService().assertRequiredRuntimeEnv()).toThrow(
-      'SELFHOSTED_PROJECTS_CUTOVER_READY=true',
-    );
-
-    process.env.SELFHOSTED_PROJECTS_CUTOVER_READY = 'true';
-    expect(() => new AppConfigService().assertRequiredRuntimeEnv()).not.toThrow();
+  it('accepts runtime env when SelfHosted DB and Supabase are both configured', () => {
+    process.env.SELFHOSTED_DATABASE_URL =
+      'postgresql://user:pass@127.0.0.1:5432/novelos';
+    process.env.SUPABASE_URL = 'https://primary.supabase.co';
+    process.env.SUPABASE_ANON_KEY = 'primary-anon';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'primary-service';
+    expect(() =>
+      new AppConfigService().assertRequiredRuntimeEnv(),
+    ).not.toThrow();
   });
 
   it('uses conservative defaults for the SelfHosted PostgreSQL pool', () => {
@@ -257,11 +234,9 @@ describe('AppConfigService security limits', () => {
     const config = new AppConfigService();
 
     expect(config.apiBaseUrl).toBe('https://example.com');
-    expect(config.mcpResourceUrl).toBe(
-      'https://example.com/api/v1/mcp',
-    );
+    expect(config.mcpResourceUrl).toBe('https://example.com/api/v1/mcp');
     expect(config.mcpProtectedResourceMetadataUrl).toBe(
-      'https://example.com',
+      'https://example.com/.well-known/oauth-protected-resource',
     );
   });
 

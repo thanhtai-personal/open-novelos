@@ -48,14 +48,14 @@ import {
   createSoundManager,
   soundForEvent,
   type SoundManager,
-} from "@/modules/creative-office/audio/sound-effects";
+} from "@/modules/creative-office/presentation/audio/sound-effects";
 import type {
   CreatedOfficeScene,
   OfficeSceneHandle,
-} from "@/modules/creative-office/scenes/office-scene-types";
-import { OfficeDashboard } from "@/modules/creative-office/ui/OfficeDashboard";
-import { DetailPanel } from "@/modules/creative-office/ui/DetailPanel";
-import { TaskQueue, type RunHistoryEntry } from "@/modules/creative-office/ui/TaskQueue";
+} from "@/modules/creative-office/presentation/scenes/office-scene-types";
+import { OfficeDashboard } from "@/modules/creative-office/presentation/ui/OfficeDashboard";
+import { DetailPanel } from "@/modules/creative-office/presentation/ui/DetailPanel";
+import { TaskQueue, type RunHistoryEntry } from "@/modules/creative-office/presentation/ui/TaskQueue";
 import { playRequesterJump } from "@/modules/creative-office/presentation/RequesterJump";
 
 type OfficeCanvasProps = {
@@ -191,7 +191,7 @@ export function OfficeCanvas({ variant = "full" }: OfficeCanvasProps) {
     let created: CreatedOfficeScene | null = null;
     let unsubscribeEngine: (() => void) | null = null;
 
-    void import("@/modules/creative-office/scenes/OfficeScene").then(({ createOfficeScene }) => {
+    void import("@/modules/creative-office/presentation/scenes/OfficeScene").then(({ createOfficeScene }) => {
       if (disposed || !hostRef.current) return;
       created = createOfficeScene({
         parent: host,

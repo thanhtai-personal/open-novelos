@@ -236,7 +236,10 @@ export class AdminGptReadService {
     await this.authService.requireAdmin(request);
     const { page, pageSize } = this.pagination(payload);
     try {
-      const result = await this.authRepository.listAuditLogsPage(page, pageSize);
+      const result = await this.authRepository.listAuditLogsPage(
+        page,
+        pageSize,
+      );
       const items = result.rows.map((row) => ({
         id: row.id,
         actor_id: row.actor_id,

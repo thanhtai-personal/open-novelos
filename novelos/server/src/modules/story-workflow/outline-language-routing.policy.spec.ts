@@ -80,7 +80,7 @@ describe('resolveOutlineLanguageRouting', () => {
         taskType: 'outline_edit',
         query: 'Sửa dàn ý này',
         projectSlug: 'modern-project',
-      })?.vietnameseNativeProse.styleProfile,
+      })?.vietnameseNativeProse?.styleProfile,
     ).toBe('VI_MODERN_LITERARY');
   });
 
@@ -91,7 +91,7 @@ describe('resolveOutlineLanguageRouting', () => {
         query: 'Viết tiếp chapter map L5',
         projectSlug: 'demo-story',
         projectStyleProfile: 'VI_MODERN_LITERARY',
-      })?.vietnameseNativeProse.styleProfile,
+      })?.vietnameseNativeProse?.styleProfile,
     ).toBe('VI_MODERN_LITERARY');
   });
 

@@ -126,21 +126,21 @@ describe('AI world-state policy', () => {
   it('normalizes a prose-derived world delta and rejects an empty one', () => {
     expect(normalizeChapterWorldDelta({})).toBeNull();
     const normalized = normalizeChapterWorldDelta({
-        summary: 'Nhân vật rời sơn môn.',
-        timelineEvents: [{ label: 'legacy event must be ignored' }],
-        characters: [
-          {
-            name: 'A',
-            relevance: 'appears',
-            evidence: ['A rời sơn môn.'],
-            location: 'Sơn đạo',
-            condition: 'Bình thường',
-            currentActivity: 'đi về phía bắc',
-            goal: 'tìm sư phụ',
-          },
-        ],
-        worldChanges: [{ kind: 'LOCATION_STATE', location: 'Sơn môn' }],
-        threads: [{ id: 'thread-1', state: 'OPEN' }],
+      summary: 'Nhân vật rời sơn môn.',
+      timelineEvents: [{ label: 'legacy event must be ignored' }],
+      characters: [
+        {
+          name: 'A',
+          relevance: 'appears',
+          evidence: ['A rời sơn môn.'],
+          location: 'Sơn đạo',
+          condition: 'Bình thường',
+          currentActivity: 'đi về phía bắc',
+          goal: 'tìm sư phụ',
+        },
+      ],
+      worldChanges: [{ kind: 'LOCATION_STATE', location: 'Sơn môn' }],
+      threads: [{ id: 'thread-1', state: 'OPEN' }],
     });
     expect(normalized).toMatchObject({
       summary: 'Nhân vật rời sơn môn.',

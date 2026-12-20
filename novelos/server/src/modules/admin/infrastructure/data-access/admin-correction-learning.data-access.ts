@@ -375,7 +375,9 @@ export class AdminCorrectionLearningDataAccess {
         metadata,
       );
     } catch {
-      throw new BadRequestException('Could not record correction learning audit event');
+      throw new BadRequestException(
+        'Could not record correction learning audit event',
+      );
     }
     return;
   }

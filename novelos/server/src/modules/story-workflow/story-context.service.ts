@@ -955,10 +955,12 @@ export class StoryContextService {
     // Source owners—not the Graph itself—provide the expected L1–LN links.
     // Use only current approved lineage: stale or orphaned descendants are
     // historical data, not missing nodes in the ACTIVE snapshot.
-    const relationAuditAvailable =
-      Boolean(auditGraph && this.graphPlanner &&
-        typeof this.graphPlanner.auditStoryGraphRelations === 'function' &&
-        typeof this.records.listActiveDocuments === 'function');
+    const relationAuditAvailable = Boolean(
+      auditGraph &&
+      this.graphPlanner &&
+      typeof this.graphPlanner.auditStoryGraphRelations === 'function' &&
+      typeof this.records.listActiveDocuments === 'function',
+    );
     const relationAuditSources = relationAuditAvailable
       ? await this.records.listActiveDocuments(project.id, {
           documentTypes: ['ARC_OUTLINE', 'CHAPTER_OUTLINE'],
@@ -970,29 +972,32 @@ export class StoryContextService {
         (candidate) => candidate.version.id,
       ),
     );
-    const relationAudit = relationAuditAvailable && this.graphPlanner
-      ? await this.graphPlanner.auditStoryGraphRelations(project.id, {
-          sourceKnowledgeVersion,
-          outlines: relationAuditSources
-            .filter((candidate) =>
-              candidate.version.status === 'APPROVED' &&
-              isUsableStoryDocument(candidate) &&
-              (candidate.document.document_type !== 'ARC_OUTLINE' ||
-                currentArcVersions.has(candidate.version.id)))
-            .map((candidate) => {
-              const json = candidate.version.content_json;
-              return {
-                documentId: candidate.document.id,
-                versionId: candidate.version.id,
-                resolutionLevel: Number(json?.resolutionLevel) || 0,
-                status: candidate.version.status,
-                units: Array.isArray(json?.outlineUnits)
-                  ? (json.outlineUnits as Record<string, unknown>[])
-                  : [],
-              };
-            }),
-        })
-      : null;
+    const relationAudit =
+      relationAuditAvailable && this.graphPlanner
+        ? await this.graphPlanner.auditStoryGraphRelations(project.id, {
+            sourceKnowledgeVersion,
+            outlines: relationAuditSources
+              .filter(
+                (candidate) =>
+                  candidate.version.status === 'APPROVED' &&
+                  isUsableStoryDocument(candidate) &&
+                  (candidate.document.document_type !== 'ARC_OUTLINE' ||
+                    currentArcVersions.has(candidate.version.id)),
+              )
+              .map((candidate) => {
+                const json = candidate.version.content_json;
+                return {
+                  documentId: candidate.document.id,
+                  versionId: candidate.version.id,
+                  resolutionLevel: Number(json?.resolutionLevel) || 0,
+                  status: candidate.version.status,
+                  units: Array.isArray(json?.outlineUnits)
+                    ? (json.outlineUnits as Record<string, unknown>[])
+                    : [],
+                };
+              }),
+          })
+        : null;
 
     // Chapter prose pages are large enough to read a typical chapter in one
     // call; repeated small pages cost more than one larger page.
@@ -1210,7 +1215,14 @@ export class StoryContextService {
                 : outlineContentJsonPreview(row.version.content_json),
             }
           : {}),
-        ...(graphAudit ? { graphAudit: { ...graphAudit, ...(relationAudit ? { relations: relationAudit } : {}) } } : {}),
+        ...(graphAudit
+          ? {
+              graphAudit: {
+                ...graphAudit,
+                ...(relationAudit ? { relations: relationAudit } : {}),
+              },
+            }
+          : {}),
         truncated: jsonPage
           ? databasePage
             ? databaseNextOffset(appliedLimit) !== null
@@ -1299,9 +1311,13 @@ export class StoryContextService {
     const jsonPage = options.dataJsonOffset !== undefined;
     const paged = jsonPage || options.contentOffset !== undefined;
     const content = pageResourceMarkdown(
-      jsonPage ? JSON.stringify(publicStoryData(row.version.data_json)) : visible,
+      jsonPage
+        ? JSON.stringify(publicStoryData(row.version.data_json))
+        : visible,
       {
-        contentOffset: jsonPage ? options.dataJsonOffset : options.contentOffset,
+        contentOffset: jsonPage
+          ? options.dataJsonOffset
+          : options.contentOffset,
         maxChars: options.maxChars ?? 8000,
         expectedRevision: options.expectedRevision,
       },
@@ -1445,9 +1461,7 @@ export class StoryContextService {
         status: version.status,
       })),
       ...outline,
-      ...(chapters
-        ? { chapters, chapterCount: chapters.length }
-        : {}),
+      ...(chapters ? { chapters, chapterCount: chapters.length } : {}),
       ...(outline.truncated
         ? {
             continuationHint:
@@ -1743,10 +1757,7 @@ export class StoryContextService {
     const selected = owners
       .filter((owner) => {
         const number = chapterNumber(owner.metadata_json);
-        return (
-          number > 0 &&
-          (targetChapter === null || number < targetChapter)
-        );
+        return number > 0 && (targetChapter === null || number < targetChapter);
       })
       .sort(
         (a, b) =>
@@ -1845,9 +1856,7 @@ export class StoryContextService {
     // for such a story. The map size is reported separately below.
     // Distinct chapter numbers, so duplicate documents for one chapter
     // count once; unnumbered chapter documents count individually.
-    const countChapters = (
-      rows: typeof usableDocuments,
-    ): number => {
+    const countChapters = (rows: typeof usableDocuments): number => {
       const numbered = new Set<number>();
       let unnumbered = 0;
       for (const { document } of rows) {
@@ -2194,9 +2203,29 @@ function unavailableGraphPlan(): StoryGraphReadPlan {
 const CHAPTER_PAGE_MAX_CHARS = 24_000;
 
 const OUTLINE_SCOPE_STOP_WORDS = new Set([
-  'and', 'the', 'for', 'from', 'with', 'general', 'outline', 'discovery',
-  'current', 'story', 'dan', 'y', 'truyen', 'tuyen', 'nhanh', 'scope',
-  'refine', 'first', 'major', 'arc', 'level', 'node', 'branch',
+  'and',
+  'the',
+  'for',
+  'from',
+  'with',
+  'general',
+  'outline',
+  'discovery',
+  'current',
+  'story',
+  'dan',
+  'y',
+  'truyen',
+  'tuyen',
+  'nhanh',
+  'scope',
+  'refine',
+  'first',
+  'major',
+  'arc',
+  'level',
+  'node',
+  'branch',
 ]);
 
 function outlineScopeTokens(value: string): string[] {
@@ -2212,10 +2241,7 @@ function outlineScopeTokens(value: string): string[] {
   ].filter((token) => !OUTLINE_SCOPE_STOP_WORDS.has(token));
 }
 
-function scopedOutlineAnchorStableIds(
-  units: unknown,
-  scope: string,
-): string[] {
+function scopedOutlineAnchorStableIds(units: unknown, scope: string): string[] {
   if (!Array.isArray(units)) return [];
   const queryTokens = outlineScopeTokens(scope);
   if (queryTokens.length < 2) return [];
@@ -2233,8 +2259,7 @@ function scopedOutlineAnchorStableIds(
     const stableId =
       typeof unit.stableId === 'string' ? unit.stableId.trim() : '';
     if (!stableId) return [];
-    const title =
-      typeof unit.title === 'string' ? unit.title.trim() : '';
+    const title = typeof unit.title === 'string' ? unit.title.trim() : '';
     const titleTokens = new Set(outlineScopeTokens(title));
     const titleOverlap = queryTokens.filter((token) =>
       titleTokens.has(token),
@@ -2244,16 +2269,18 @@ function scopedOutlineAnchorStableIds(
       normalizedTitle.length > 0 &&
       (queryPhrase.includes(normalizedTitle) ||
         normalizedTitle.includes(queryPhrase));
-    return [{
-      stableId,
-      exactTitleMatch,
-      titleOverlap,
-      score: (exactTitleMatch ? 100 : 0) + titleOverlap * 4,
-      order:
-        typeof unit.order === 'number' && Number.isFinite(unit.order)
-          ? unit.order
-          : index + 1,
-    }];
+    return [
+      {
+        stableId,
+        exactTitleMatch,
+        titleOverlap,
+        score: (exactTitleMatch ? 100 : 0) + titleOverlap * 4,
+        order:
+          typeof unit.order === 'number' && Number.isFinite(unit.order)
+            ? unit.order
+            : index + 1,
+      },
+    ];
   });
 
   // A clear title match is authoritative; summary text can mention other

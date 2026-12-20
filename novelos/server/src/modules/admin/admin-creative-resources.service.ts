@@ -274,7 +274,9 @@ export class AdminCreativeResourcesService {
         { projectId: null },
       );
     } catch {
-      throw new BadRequestException('Could not record creative resource audit event');
+      throw new BadRequestException(
+        'Could not record creative resource audit event',
+      );
     }
     return;
   }

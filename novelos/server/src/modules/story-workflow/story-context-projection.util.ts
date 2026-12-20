@@ -523,7 +523,9 @@ export function buildPreparedStoryContext(
             sourceVersionId: creativePredecessor?.version.id ?? null,
             worldDelta: compactStoryData(
               normalizeChapterWorldDelta(
-                isJsonObject(creativePredecessor?.version.content_json?.aiWorldDelta)
+                isJsonObject(
+                  creativePredecessor?.version.content_json?.aiWorldDelta,
+                )
                   ? creativePredecessor.version.content_json.aiWorldDelta
                   : null,
               ),
@@ -714,7 +716,8 @@ export function buildPreparedStoryContext(
       },
       proseReview: {
         minimumCriticReviserCycles: 0,
-        criticDiagnosisRequired: !dto.authorDirection?.skippedSteps.includes('CRITIC_REVISER'),
+        criticDiagnosisRequired:
+          !dto.authorDirection?.skippedSteps.includes('CRITIC_REVISER'),
         reviserPolicy: 'ONLY_WHEN_MATERIAL_FINDINGS',
         criticMode: 'DIAGNOSE',
         reviserMode: 'REWRITE',

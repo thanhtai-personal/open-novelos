@@ -20,7 +20,7 @@ import {
   SPRITE_H,
   SPRITE_W,
   paintWorkerSprite,
-} from "../workers/pixel-art";
+} from "./workers/pixel-art";
 
 export interface JumpPoint {
   x: number;

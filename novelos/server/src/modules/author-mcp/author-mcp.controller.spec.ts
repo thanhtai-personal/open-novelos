@@ -185,7 +185,9 @@ describe('AuthorMcpController OAuth handshake', () => {
       .mockImplementation(() => undefined);
     jest
       .spyOn(StreamableHTTPServerTransport.prototype, 'handleRequest')
-      .mockRejectedValue(new Error('sensitive bearer token must not be logged'));
+      .mockRejectedValue(
+        new Error('sensitive bearer token must not be logged'),
+      );
     jest
       .spyOn(StreamableHTTPServerTransport.prototype, 'close')
       .mockResolvedValue(undefined);
@@ -213,5 +215,4 @@ describe('AuthorMcpController OAuth handshake', () => {
     expect(diagnostic).not.toContain(jwt);
     expect(server.close).toHaveBeenCalled();
   });
-
 });

@@ -37,9 +37,14 @@ export class AdminGptApiKeyService {
     const tokenHash = this.hash(token);
     let data: { id: string; user_id: string } | null = null;
     try {
-      data = await this.authRepository.authenticateAdminGptApiKey(tokenHash, now);
+      data = await this.authRepository.authenticateAdminGptApiKey(
+        tokenHash,
+        now,
+      );
     } catch {
-      throw new ServiceUnavailableException('Admin GPT API key storage unavailable');
+      throw new ServiceUnavailableException(
+        'Admin GPT API key storage unavailable',
+      );
     }
     if (!data) throw new UnauthorizedException('Invalid admin GPT API key');
     let user: {
@@ -63,7 +68,9 @@ export class AdminGptApiKeyService {
           }
         : null;
     } catch {
-      throw new ServiceUnavailableException('Admin GPT API key owner lookup unavailable');
+      throw new ServiceUnavailableException(
+        'Admin GPT API key owner lookup unavailable',
+      );
     }
     if (!user || user.role !== 'admin' || user.status !== 'active')
       throw new UnauthorizedException(
@@ -123,7 +130,11 @@ export class AdminGptApiKeyService {
     const revokedAt = new Date().toISOString();
     let data: Row | null = null;
     try {
-      data = await this.authRepository.revokeAdminGptApiKey(userId, id, revokedAt);
+      data = await this.authRepository.revokeAdminGptApiKey(
+        userId,
+        id,
+        revokedAt,
+      );
     } catch {
       throw new NotFoundException(
         'Admin GPT API key not found or already revoked',

@@ -14,28 +14,28 @@ import test from "node:test";
 
 const canvasSource = await readFile(new URL("./OfficeCanvas.tsx", import.meta.url), "utf8");
 const dashboardSource = await readFile(
-  new URL("../ui/OfficeDashboard.tsx", import.meta.url),
+  new URL("./ui/OfficeDashboard.tsx", import.meta.url),
   "utf8",
 );
-const sceneSource = await readFile(new URL("../scenes/OfficeScene.ts", import.meta.url), "utf8");
+const sceneSource = await readFile(new URL("./scenes/OfficeScene.ts", import.meta.url), "utf8");
 const workerManagerSource = await readFile(
-  new URL("../workers/WorkerManager.ts", import.meta.url),
+  new URL("./workers/WorkerManager.ts", import.meta.url),
   "utf8",
 );
 const pixelArtSource = await readFile(
-  new URL("../workers/pixel-art.ts", import.meta.url),
+  new URL("./workers/pixel-art.ts", import.meta.url),
   "utf8",
 );
 const roomManagerSource = await readFile(
-  new URL("../world/rooms/RoomManager.ts", import.meta.url),
+  new URL("./world/rooms/RoomManager.ts", import.meta.url),
   "utf8",
 );
 const staffManagerSource = await readFile(
-  new URL("../workers/StaffManager.ts", import.meta.url),
+  new URL("./workers/StaffManager.ts", import.meta.url),
   "utf8",
 );
 const animationSource = await readFile(
-  new URL("../workers/AnimationController.ts", import.meta.url),
+  new URL("./workers/AnimationController.ts", import.meta.url),
   "utf8",
 );
 const requesterJumpSource = await readFile(
@@ -47,11 +47,11 @@ const roomLabelsCss = await readFile(
   "utf8",
 );
 const effectsSource = await readFile(
-  new URL("../scenes/EffectsManager.ts", import.meta.url),
+  new URL("./scenes/EffectsManager.ts", import.meta.url),
   "utf8",
 );
 const sceneTypesSource = await readFile(
-  new URL("../scenes/office-scene-types.ts", import.meta.url),
+  new URL("./scenes/office-scene-types.ts", import.meta.url),
   "utf8",
 );
 const officeRoomsSource = await readFile(
@@ -70,7 +70,7 @@ test("OfficeCanvas is a thin shell over the engine, not a scripted simulation", 
   assert.match(canvasSource, /createWorkflowStore/u);
   assert.match(canvasSource, /createDemoRunner/u);
   // Phaser stays out of the SSR bundle: the scene is loaded dynamically.
-  assert.match(canvasSource, /import\("@\/modules\/creative-office\/scenes\/OfficeScene"\)/u);
+  assert.match(canvasSource, /import\("@\/modules\/creative-office\/presentation\/scenes\/OfficeScene"\)/u);
   // Engine events flow into the scene; the shell never invents state.
   assert.match(canvasSource, /applyEvent\(event, run\)/u);
 });
@@ -192,7 +192,7 @@ test("the canvas carries the stitch theme inside: a dashed gold frame", () => {
 
 test("gamified sounds are synthesized, toggleable and off by default", async () => {
   const soundSource = await readFile(
-    new URL("../audio/sound-effects.ts", import.meta.url),
+    new URL("./audio/sound-effects.ts", import.meta.url),
     "utf8",
   );
   assert.match(soundSource, /soundForEvent/u);

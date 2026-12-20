@@ -25,9 +25,10 @@ export function knowledgeVersionsMatch(
   snapshot: string | null | undefined,
 ): boolean {
   const normalize = (value: string | null | undefined): string | null => {
-    const match = typeof value === 'string'
-      ? /^(?:kv_)?(0|[1-9][0-9]*)$/.exec(value.trim())
-      : null;
+    const match =
+      typeof value === 'string'
+        ? /^(?:kv_)?(0|[1-9][0-9]*)$/.exec(value.trim())
+        : null;
     return match?.[1] ?? null;
   };
   const sourceVersion = normalize(source);

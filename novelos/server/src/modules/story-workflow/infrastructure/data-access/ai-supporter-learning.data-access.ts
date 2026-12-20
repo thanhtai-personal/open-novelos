@@ -19,7 +19,8 @@ export class AiSupporterLearningDataAccess {
 
   async get(projectId: string): Promise<ProjectLearningPreference> {
     try {
-      const data = await this.authRepository.getProjectLearningPreference(projectId);
+      const data =
+        await this.authRepository.getProjectLearningPreference(projectId);
       if (!data) throw new NotFoundException('Story project was not found');
       return {
         enabled: data.ai_supporter_learning_enabled,

@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { SupabaseService } from '@server/root/common/supabase/supabase.service';
 import { AppConfigService } from '@server/root/common/config/app-config.service';
@@ -62,7 +67,9 @@ export class AdminService {
     const client = this.supabase.createServiceRoleClient();
     const [payments, users, chapters, transactions] = await Promise.all([
       client.from('payments').select('id,status,amount_money,created_at'),
-      this.authRepository.listUserCreatedAt().then((data) => ({ data, error: null })),
+      this.authRepository
+        .listUserCreatedAt()
+        .then((data) => ({ data, error: null })),
       client
         .from('chapters')
         .select('id,title,status,paid_publish_at,published_at'),
@@ -406,7 +413,9 @@ export class AdminService {
         metadata,
       );
     } catch {
-      throw new ServiceUnavailableException('Could not record admin audit event');
+      throw new ServiceUnavailableException(
+        'Could not record admin audit event',
+      );
     }
     return;
   }

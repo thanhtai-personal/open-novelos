@@ -19,7 +19,9 @@ describe('NotionSyncService metadata-only binding operations', () => {
   function setup() {
     const workspace = {
       projectForUser: jest.fn().mockResolvedValue(project),
-      snapshotForUser: jest.fn().mockRejectedValue(new Error('full snapshot forbidden')),
+      snapshotForUser: jest
+        .fn()
+        .mockRejectedValue(new Error('full snapshot forbidden')),
     };
     const data = {
       getBinding: jest.fn().mockResolvedValue(binding),
@@ -33,9 +35,13 @@ describe('NotionSyncService metadata-only binding operations', () => {
         title: binding.page_title,
       }),
     };
-    const connections = { getAccessToken: jest.fn().mockResolvedValue('token') };
+    const connections = {
+      getAccessToken: jest.fn().mockResolvedValue('token'),
+    };
     const service = new NotionSyncService(
-      { requireAuthor: jest.fn().mockResolvedValue({ id: 'author-id' }) } as never,
+      {
+        requireAuthor: jest.fn().mockResolvedValue({ id: 'author-id' }),
+      } as never,
       connections as never,
       data as never,
       notion as never,
@@ -46,37 +52,53 @@ describe('NotionSyncService metadata-only binding operations', () => {
 
   it('reads project binding without full workspace content', async () => {
     const { service, workspace, data } = setup();
-    await expect(service.getBinding({} as never, 'project-ref')).resolves.toMatchObject({
+    await expect(
+      service.getBinding({} as never, 'project-ref'),
+    ).resolves.toMatchObject({
       project: { id: project.id },
       binding: { projectId: project.id },
     });
-    expect(workspace.projectForUser).toHaveBeenCalledWith('author-id', 'project-ref');
+    expect(workspace.projectForUser).toHaveBeenCalledWith(
+      'author-id',
+      'project-ref',
+    );
     expect(workspace.snapshotForUser).not.toHaveBeenCalled();
     expect(data.getBinding).toHaveBeenCalledWith('author-id', project.id);
   });
 
   it('binds a Notion page using only authorized project metadata', async () => {
     const { service, workspace, data } = setup();
-    await expect(service.bind({} as never, 'project-ref', {
-      pageId: binding.page_id,
-      pageTitle: binding.page_title,
-    })).resolves.toMatchObject({ project: { id: project.id } });
-    expect(workspace.projectForUser).toHaveBeenCalledWith('author-id', 'project-ref');
+    await expect(
+      service.bind({} as never, 'project-ref', {
+        pageId: binding.page_id,
+        pageTitle: binding.page_title,
+      }),
+    ).resolves.toMatchObject({ project: { id: project.id } });
+    expect(workspace.projectForUser).toHaveBeenCalledWith(
+      'author-id',
+      'project-ref',
+    );
     expect(workspace.snapshotForUser).not.toHaveBeenCalled();
-    expect(data.saveBinding).toHaveBeenCalledWith(expect.objectContaining({
-      userId: 'author-id',
-      projectId: project.id,
-      pageId: binding.page_id,
-    }));
+    expect(data.saveBinding).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'author-id',
+        projectId: project.id,
+        pageId: binding.page_id,
+      }),
+    );
   });
 
   it('rejects a cross-owner project before contacting Notion', async () => {
     const { service, workspace, notion, connections, data } = setup();
-    workspace.projectForUser.mockRejectedValueOnce(new Error('CLOUD_WORKSPACE_NOT_FOUND'));
-    await expect(service.bind({} as never, 'other-project', {
-      pageId: binding.page_id,
-      pageTitle: 'Other',
-    })).rejects.toThrow('CLOUD_WORKSPACE_NOT_FOUND');
+    workspace.projectForUser.mockRejectedValueOnce(
+      new Error('CLOUD_WORKSPACE_NOT_FOUND'),
+    );
+    await expect(
+      service.bind({} as never, 'other-project', {
+        pageId: binding.page_id,
+        pageTitle: 'Other',
+      }),
+    ).rejects.toThrow('CLOUD_WORKSPACE_NOT_FOUND');
     expect(connections.getAccessToken).not.toHaveBeenCalled();
     expect(notion.getPage).not.toHaveBeenCalled();
     expect(data.saveBinding).not.toHaveBeenCalled();
@@ -95,18 +117,29 @@ describe('Notion sync snapshot lifecycle', () => {
       acquireSyncLock: jest.fn().mockResolvedValue(false),
     };
     const service = new NotionSyncService(
-      { requireAuthor: jest.fn().mockResolvedValue({ id: 'author-id' }) } as never,
-      {} as never, data as never, {} as never, workspace as never,
+      {
+        requireAuthor: jest.fn().mockResolvedValue({ id: 'author-id' }),
+      } as never,
+      {} as never,
+      data as never,
+      {} as never,
+      workspace as never,
     );
-    await expect(service.run({} as never, project.id, 'CLOUD_TO_NOTION'))
-      .rejects.toThrow('NOTION_SYNC_ALREADY_RUNNING');
+    await expect(
+      service.run({} as never, project.id, 'CLOUD_TO_NOTION'),
+    ).rejects.toThrow('NOTION_SYNC_ALREADY_RUNNING');
     expect(workspace.snapshotForUser).not.toHaveBeenCalled();
   });
 });
 
 describe('Notion content enumeration', () => {
   it('reuses one snapshot for a no-change push or pull', async () => {
-    const project = { id: 'p', syncId: 'p-sync', name: 'Story', knowledgeVersion: 7 };
+    const project = {
+      id: 'p',
+      syncId: 'p-sync',
+      name: 'Story',
+      knowledgeVersion: 7,
+    };
     for (const direction of ['CLOUD_TO_NOTION', 'NOTION_TO_CLOUD'] as const) {
       const workspace = {
         projectForUser: jest.fn().mockResolvedValue(project),
@@ -114,7 +147,8 @@ describe('Notion content enumeration', () => {
       };
       const data = {
         getBinding: jest.fn().mockResolvedValue({
-          page_id: 'root', last_manifest_json: { records: [] },
+          page_id: 'root',
+          last_manifest_json: { records: [] },
         }),
         acquireSyncLock: jest.fn().mockResolvedValue(true),
         releaseSyncLock: jest.fn(),
@@ -127,9 +161,13 @@ describe('Notion content enumeration', () => {
         searchPages: jest.fn().mockResolvedValue([]),
       };
       const service = new NotionSyncService(
-        { requireAuthor: jest.fn().mockResolvedValue({ id: 'author' }) } as never,
+        {
+          requireAuthor: jest.fn().mockResolvedValue({ id: 'author' }),
+        } as never,
         { getAccessToken: jest.fn().mockResolvedValue('token') } as never,
-        data as never, notion as never, workspace as never,
+        data as never,
+        notion as never,
+        workspace as never,
       );
       await service.run({} as never, project.id, direction);
       expect(workspace.snapshotForUser).toHaveBeenCalledTimes(1);

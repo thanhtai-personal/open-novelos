@@ -35,7 +35,7 @@ export function StudioSidebar({ projectId, projectName, cloudState, destination,
                 className="h-7 w-7 shrink-0 object-contain"
               />
               <span className="text-[15px] font-semibold tracking-tight text-sidebar-foreground">NovelOS</span>
-              <span className="ml-auto rounded-full border border-sidebar-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Studio</span>
+              <span className="ml-auto rounded-full border border-sidebar-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{t("Thư phòng", "Studio")}</span>
             </div>
             <div className="mt-4 rounded-2xl border border-sidebar-border/80 bg-gradient-to-br from-primary/[.07] via-transparent to-amber-ink/[.05] px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,.35)]">
               <div className="text-[11px] font-semibold uppercase tracking-[.14em] text-muted-foreground">{t("Dự án", "Project")}</div>

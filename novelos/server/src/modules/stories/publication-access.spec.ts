@@ -89,9 +89,9 @@ describe('Public publishing boundary', () => {
     await expect(source.getStory('demo-story')).rejects.toThrow(
       'Story not found',
     );
-    await expect(
-      source.getChapter('demo-story', 'chapter'),
-    ).rejects.toThrow('Story not found');
+    await expect(source.getChapter('demo-story', 'chapter')).rejects.toThrow(
+      'Story not found',
+    );
   });
 
   it('lists published chapter summaries only', async () => {
@@ -126,9 +126,9 @@ describe('Public publishing boundary', () => {
     expect(
       (await stories.getChapter({} as never, 'chapter-1')).content,
     ).toBeNull();
-    await expect(
-      source.getChapter('demo-story', 'chapter'),
-    ).rejects.toThrow('Chapter not found');
+    await expect(source.getChapter('demo-story', 'chapter')).rejects.toThrow(
+      'Chapter not found',
+    );
     tables.chapter_purchases.push({
       id: 'purchase',
       user_id: 'user',

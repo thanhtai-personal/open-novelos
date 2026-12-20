@@ -6,7 +6,7 @@ import {
 } from '@server/root/modules/author-mcp/author-mcp-author-hub-ui';
 
 describe('author MCP Author Hub UI', () => {
-  it('publishes the eight author actions', () => {
+  it('publishes the nine author actions', () => {
     expect(AUTHOR_HUB_RESOURCE_URI).toBe('ui://novelos/author-hub-v23.html');
     expect(AUTHOR_HUB_HTML).toContain('class="workspace-layout-inline"');
     expect(AUTHOR_HUB_HTML).toContain('data:image/png;base64,');
@@ -52,19 +52,35 @@ describe('author MCP Author Hub UI', () => {
     expect(AUTHOR_HUB_HTML.match(/data-author-action=/g)).toHaveLength(6);
     expect(AUTHOR_HUB_HTML.match(/data-author-copy=/g)).toHaveLength(6);
     expect(AUTHOR_HUB_HTML).toContain('data-author-permission="grant-approve"');
-    expect(AUTHOR_HUB_HTML).toContain('data-author-permission="grant-soft-delete"');
-    expect(AUTHOR_HUB_HTML).toContain('data-author-permission-submit disabled>Cấp quyền</button>');
+    expect(AUTHOR_HUB_HTML).toContain(
+      'data-author-permission="grant-soft-delete"',
+    );
+    expect(AUTHOR_HUB_HTML).toContain(
+      'data-author-permission="grant-rule-waiver"',
+    );
+    expect(AUTHOR_HUB_HTML).toContain('Cấp quyền Bỏ qua luật');
+    expect(AUTHOR_HUB_HTML).toContain(
+      'data-author-permission-submit disabled>Cấp quyền</button>',
+    );
     expect(AUTHOR_HUB_HTML).toContain('data-author-permission-copy disabled');
     expect(AUTHOR_HUB_HTML).toContain('Sao chép prompt cho các quyền đã chọn');
     expect(AUTHOR_HUB_HTML).toContain('for="home-permission-grant-approve"');
-    expect(AUTHOR_HUB_HTML).toContain('for="home-permission-grant-soft-delete"');
+    expect(AUTHOR_HUB_HTML).toContain(
+      'for="home-permission-grant-soft-delete"',
+    );
+    expect(AUTHOR_HUB_HTML).toContain(
+      'for="home-permission-grant-rule-waiver"',
+    );
     expect(AUTHOR_HUB_HTML).toContain('data-author-granted="grant-approve"');
     expect(AUTHOR_HUB_HTML).toContain(
       'data-author-granted="grant-soft-delete"',
     );
-    expect(AUTHOR_HUB_HTML.match(/Đã cấp quyền/g)).toHaveLength(2);
-    expect(AUTHOR_HUB_HTML.match(/data-author-feedback=/g)).toHaveLength(8);
-    expect(AUTHOR_HUB_HTML).toContain('Đang gửi lệnh đến ChatGPT');
+    expect(AUTHOR_HUB_HTML).toContain(
+      'data-author-granted="grant-rule-waiver"',
+    );
+    expect(AUTHOR_HUB_HTML.match(/Đã cấp quyền/g)).toHaveLength(3);
+    expect(AUTHOR_HUB_HTML.match(/data-author-feedback=/g)).toHaveLength(9);
+    expect(AUTHOR_HUB_HTML).toContain('Đang gửi lệnh vào cuộc trò chuyện');
     expect(AUTHOR_HUB_HTML).toContain('home-action-spin');
     expect(AUTHOR_HUB_HTML).toContain('id="home-copy-status"');
     expect(AUTHOR_HUB_HTML).toContain('.home-copy-status { position: fixed;');
@@ -80,13 +96,16 @@ describe('author MCP Author Hub UI', () => {
     expect(AUTHOR_HUB_HTML).toContain('grant_author_action_permission');
     expect(AUTHOR_HUB_HTML).toContain('review.approve');
     expect(AUTHOR_HUB_HTML).toContain('story.soft_delete');
+    expect(AUTHOR_HUB_HTML).toContain('workflow.rule_waiver');
     expect(AUTHOR_HUB_HTML).toContain('Scrum');
-    expect(AUTHOR_HUB_HTML).toContain('waterfall');
+    expect(AUTHOR_HUB_HTML).toContain('proposal → validation → review');
     expect(AUTHOR_HUB_HTML).toContain('sendFollowUpMessage');
     expect(AUTHOR_HUB_HTML).toContain('id="home-project-select"');
     expect(AUTHOR_HUB_HTML).toContain('for="home-project-select"');
     expect(AUTHOR_HUB_HTML).toContain('Dự án đang làm việc');
-    expect(AUTHOR_HUB_HTML.indexOf('id="home-project-select"')).toBeLessThan(AUTHOR_HUB_HTML.indexOf('class="home-action-groups"'));
+    expect(AUTHOR_HUB_HTML.indexOf('id="home-project-select"')).toBeLessThan(
+      AUTHOR_HUB_HTML.indexOf('class="home-action-groups"'),
+    );
     expect(AUTHOR_HUB_HTML).toContain('projectSelect.addEventListener');
     expect(AUTHOR_HUB_HTML).toContain('promptForProject');
     expect(AUTHOR_HUB_HTML).not.toContain('id="project-select"');
@@ -164,7 +183,12 @@ describe('author MCP Author Hub UI', () => {
       expect(AUTHOR_HUB_HTML).toContain(`data-author-copy="${id}"`);
     }
     expect(AUTHOR_HUB_HTML).not.toContain('data-author-copy="grant-approve"');
-    expect(AUTHOR_HUB_HTML).not.toContain('data-author-copy="grant-soft-delete"');
+    expect(AUTHOR_HUB_HTML).not.toContain(
+      'data-author-copy="grant-soft-delete"',
+    );
+    expect(AUTHOR_HUB_HTML).not.toContain(
+      'data-author-copy="grant-rule-waiver"',
+    );
     expect(AUTHOR_HUB_HTML).toContain('.home-action:focus-visible');
   });
 

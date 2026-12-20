@@ -11,6 +11,7 @@ describe('Exact GLOBAL skill availability diagnostics', () => {
         .mockResolvedValue(false),
       usageForSkillIds: jest.fn().mockResolvedValue([]),
       feedbackForSkillIds: jest.fn().mockResolvedValue([]),
+      loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
       inspectSkillAvailability: jest.fn().mockResolvedValue([]),
       recordEvents: jest.fn().mockResolvedValue(undefined),
       listSkillCatalog: jest.fn(() => {
@@ -52,6 +53,7 @@ describe('Exact GLOBAL skill availability diagnostics', () => {
           .mockResolvedValue(false),
         usageForSkillIds: jest.fn().mockResolvedValue([]),
         feedbackForSkillIds: jest.fn().mockResolvedValue([]),
+        loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
         inspectSkillAvailability: jest.fn().mockResolvedValue([
           {
             id: 's-1',
@@ -107,6 +109,7 @@ describe('Story skill inventory database pagination', () => {
           store.pageSkillCatalog(id, owner, options),
         usageForSkillIds: jest.fn().mockResolvedValue([]),
         feedbackForSkillIds: jest.fn().mockResolvedValue([]),
+        loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
         listSkillCatalog: jest.fn(() => {
           throw new Error('Full catalog must not load');
         }),

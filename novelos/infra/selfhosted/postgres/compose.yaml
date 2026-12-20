@@ -4,10 +4,16 @@ services:
     container_name: novelos-postgres
     restart: unless-stopped
 
+    # Set these in novelos/infra/selfhosted/postgres/.env (gitignored) or the
+    # shell before `docker compose up`. They only take effect when the
+    # novelos_pgdata volume is first initialized; changing them later does
+    # not rename the existing role/database or reset its password.
+    # POSTGRES_USER/POSTGRES_DB/POSTGRES_PASSWORD must match the credentials
+    # in SELFHOSTED_ADMIN_DATABASE_URL (see novelos/server/.env.example).
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in postgres/.env or the shell}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in postgres/.env or the shell}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in postgres/.env or the shell}
 
     # Keep PostgreSQL private to this VPS. Do not bind to 0.0.0.0.
     ports:
@@ -35,7 +41,9 @@ volumes:
   novelos_pgdata:
     name: novelos_pgdata
 
+# Shared with the API compose file; create it once before starting either:
+#   docker network create novelos-internal
 networks:
   novelos-internal:
+    external: true
     name: novelos-internal
-    driver: bridge

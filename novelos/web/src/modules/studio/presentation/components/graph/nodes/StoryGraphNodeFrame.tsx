@@ -41,7 +41,7 @@ export function StoryGraphNodeFrame({
           <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] font-semibold uppercase tracking-[.13em] opacity-60">
             {resolutionLabel ?? kindLabel(storyNode.kind, t)}
             {isDirty ? <span className="shrink-0 rounded-full border border-amber-400/40 px-1.5 py-0.5 text-[8px] text-amber-200 opacity-100">DIRTY</span> : null}
-            {skillCount > 0 ? <span className="shrink-0 rounded-full border border-jade/40 px-1.5 py-0.5 text-[8px] text-jade opacity-100" title={t("Mở nút để xem bằng chứng kỹ năng", "Open node for skill evidence")}>Skills {skillCount}</span> : null}
+            {skillCount > 0 ? <span className="shrink-0 rounded-full border border-jade/40 px-1.5 py-0.5 text-[8px] text-jade opacity-100" title={t("Mở nút để xem bằng chứng kỹ năng", "Open node for skill evidence")}>{t("Kỹ năng", "Skills")} {skillCount}</span> : null}
           </span>
           <span className="max-w-[55%] truncate rounded-full border border-current/15 px-1.5 py-0.5 text-[10px] opacity-55">{statusLabel(storyNode.status, t)}</span>
         </div>

@@ -76,7 +76,9 @@ describe('GLOBAL NovelOS skill routing for all MCP-connected AI clients', () => 
     expect(stages.indexOf('description-atmosphere')).toBeLessThan(
       stages.indexOf('novelos-fiction-critic'),
     );
-    expect(stages.filter((name) => name === 'description-atmosphere')).toHaveLength(1);
+    expect(
+      stages.filter((name) => name === 'description-atmosphere'),
+    ).toHaveLength(1);
   });
 
   it('keeps permission gates in server-side policy, not an optional ChatGPT adapter', () => {
@@ -235,16 +237,26 @@ describe('GLOBAL NovelOS skill routing for all MCP-connected AI clients', () => 
 });
 
 describe('Plan 02 S2 stage-aware language precedence', () => {
-  it('keeps explicit English authoritative despite Vietnamese source quotations',()=>{
-    expect(requiredSkillPoliciesForOperation('createChapterDraft',{
-      outputLanguage:'en',contentMd:'Trời vừa sáng, nàng vào sân.',
-    }).map(row=>row.canonicalName)).not.toContain('novelos-vietnamese-native-prose');
+  it('keeps explicit English authoritative despite Vietnamese source quotations', () => {
+    expect(
+      requiredSkillPoliciesForOperation('createChapterDraft', {
+        outputLanguage: 'en',
+        contentMd: 'Trời vừa sáng, nàng vào sân.',
+      }).map((row) => row.canonicalName),
+    ).not.toContain('novelos-vietnamese-native-prose');
   });
-  it('places a unique Vietnamese final skill last when output is vi',()=>{
-    const policies=requiredSkillPoliciesForOperation('createChapterDraft',{
-      outputLanguage:'vi',contentMd:'Lâm bước đi.',
+  it('places a unique Vietnamese final skill last when output is vi', () => {
+    const policies = requiredSkillPoliciesForOperation('createChapterDraft', {
+      outputLanguage: 'vi',
+      contentMd: 'Lâm bước đi.',
     });
-    expect(policies.at(-1)?.canonicalName).toBe('novelos-vietnamese-native-prose');
-    expect(policies.filter(row=>row.canonicalName==='novelos-vietnamese-native-prose')).toHaveLength(1);
+    expect(policies.at(-1)?.canonicalName).toBe(
+      'novelos-vietnamese-native-prose',
+    );
+    expect(
+      policies.filter(
+        (row) => row.canonicalName === 'novelos-vietnamese-native-prose',
+      ),
+    ).toHaveLength(1);
   });
 });

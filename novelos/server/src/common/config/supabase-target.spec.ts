@@ -17,7 +17,7 @@ describe('Supabase project selection', () => {
     });
   });
 
-  it('selects every credential from the secondary project', () => {
+  it('ignores secondary-project env and always resolves the primary project', () => {
     expect(
       resolveSupabaseTargetConfig({
         ...primary,
@@ -27,39 +27,30 @@ describe('Supabase project selection', () => {
         SUPABASE_SERVICE_ROLE_KEY_SECONDARY: 'secondary-service',
       }),
     ).toEqual({
-      target: 'secondary',
-      url: 'https://secondary.supabase.co',
-      anonKey: 'secondary-anon',
-      serviceRoleKey: 'secondary-service',
+      target: 'primary',
+      url: 'https://primary.supabase.co',
+      anonKey: 'primary-anon',
+      serviceRoleKey: 'primary-service',
     });
-  });
-
-  it('never fills missing secondary credentials from primary', () => {
     expect(
-      resolveSupabaseTargetConfig({
-        ...primary,
-        NOVELOS_DATABASE_TARGET: 'secondary',
-      }),
-    ).toEqual({
-      target: 'secondary',
-      url: null,
-      anonKey: null,
-      serviceRoleKey: null,
-    });
-  });
-
-  it('rejects an unknown target instead of silently using primary', () => {
-    expect(() =>
       resolveSupabaseTargetConfig({
         ...primary,
         NOVELOS_DATABASE_TARGET: 'other',
       }),
-    ).toThrow(/NOVELOS_DATABASE_TARGET/);
+    ).toEqual({
+      target: 'primary',
+      url: 'https://primary.supabase.co',
+      anonKey: 'primary-anon',
+      serviceRoleKey: 'primary-service',
+    });
   });
 
-  it('binds the runtime service to secondary and fails closed on missing secondary secrets', () => {
+  it('binds the runtime service to the primary project, ignoring secondary env', () => {
     const names = [
       'NOVELOS_DATABASE_TARGET',
+      'SUPABASE_URL',
+      'SUPABASE_ANON_KEY',
+      'SUPABASE_SERVICE_ROLE_KEY',
       'SUPABASE_URL_SECONDARY',
       'SUPABASE_ANON_KEY_SECONDARY',
       'SUPABASE_SERVICE_ROLE_KEY_SECONDARY',
@@ -69,17 +60,17 @@ describe('Supabase project selection', () => {
     );
     try {
       process.env.NOVELOS_DATABASE_TARGET = 'secondary';
+      process.env.SUPABASE_URL = 'https://primary.supabase.co';
+      process.env.SUPABASE_ANON_KEY = 'primary-anon';
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'primary-service';
       process.env.SUPABASE_URL_SECONDARY = 'https://secondary.supabase.co';
       process.env.SUPABASE_ANON_KEY_SECONDARY = 'secondary-anon';
-      delete process.env.SUPABASE_SERVICE_ROLE_KEY_SECONDARY;
-      expect(() => new AppConfigService().assertRequiredSupabaseEnv()).toThrow(
-        /SUPABASE_SERVICE_ROLE_KEY_SECONDARY/,
-      );
       process.env.SUPABASE_SERVICE_ROLE_KEY_SECONDARY = 'secondary-service';
       const config = new AppConfigService();
-      expect(config.databaseTarget).toBe('secondary');
-      expect(config.supabaseUrl).toBe('https://secondary.supabase.co');
-      expect(config.supabaseServiceRoleKey).toBe('secondary-service');
+      expect(() => config.assertRequiredSupabaseEnv()).not.toThrow();
+      expect(config.databaseTarget).toBe('primary');
+      expect(config.supabaseUrl).toBe('https://primary.supabase.co');
+      expect(config.supabaseServiceRoleKey).toBe('primary-service');
     } finally {
       for (const name of names) {
         if (previous[name] === undefined) delete process.env[name];

@@ -1,6 +1,13 @@
 import {
-  Kind, getOperationAST, getVariableValues, parse, validate, valueFromASTUntyped,
-  type DocumentNode, type FieldNode, type SelectionSetNode,
+  Kind,
+  getOperationAST,
+  getVariableValues,
+  parse,
+  validate,
+  valueFromASTUntyped,
+  OperationTypeNode,
+  type DocumentNode,
+  type SelectionSetNode,
 } from 'graphql';
 import { graphqlReadSchema } from '@server/root/modules/story-query-graphql/story-query-graphql.schema';
 
@@ -22,33 +29,59 @@ export function assertGraphqlReadQuery(input: StoryGraphqlQueryInput): {
   selectedFields: Set<string>;
   cost: number;
 } {
-  const deny = (): never => { throw new Error('GRAPHQL_QUERY_NOT_ALLOWED'); };
-  if (typeof input.document !== 'string' ||
-      Buffer.byteLength(input.document, 'utf8') > 4096 ||
-      (input.variables !== undefined && (
-        input.variables === null || typeof input.variables !== 'object' ||
-        Array.isArray(input.variables)
-      ))) return deny();
+  const deny = (): never => {
+    throw new Error('GRAPHQL_QUERY_NOT_ALLOWED');
+  };
+  if (
+    typeof input.document !== 'string' ||
+    Buffer.byteLength(input.document, 'utf8') > 4096 ||
+    (input.variables !== undefined &&
+      (input.variables === null ||
+        typeof input.variables !== 'object' ||
+        Array.isArray(input.variables)))
+  )
+    return deny();
   const rawVariables = input.variables ?? {};
   let serialized = '';
-  try { serialized = JSON.stringify(rawVariables); } catch { return deny(); }
-  if (typeof serialized !== 'string' || Buffer.byteLength(serialized, 'utf8') > 4096)
+  try {
+    serialized = JSON.stringify(rawVariables);
+  } catch {
+    return deny();
+  }
+  if (
+    typeof serialized !== 'string' ||
+    Buffer.byteLength(serialized, 'utf8') > 4096
+  )
     return deny();
 
   let document: DocumentNode;
-  try { document = parse(input.document); } catch { return deny(); }
-  if (document.definitions.length !== 1 ||
-      document.definitions[0].kind !== Kind.OPERATION_DEFINITION) return deny();
+  try {
+    document = parse(input.document);
+  } catch {
+    return deny();
+  }
+  if (
+    document.definitions.length !== 1 ||
+    document.definitions[0].kind !== Kind.OPERATION_DEFINITION
+  )
+    return deny();
   const operation = getOperationAST(document, input.operationName);
-  if (!operation || operation.operation !== 'query' || !operation.name ||
-      (input.operationName && input.operationName !== operation.name.value))
+  if (
+    !operation ||
+    operation.operation !== OperationTypeNode.QUERY ||
+    !operation.name ||
+    (input.operationName && input.operationName !== operation.name.value)
+  )
     return deny();
   if (validate(graphqlReadSchema, document).length) return deny();
 
   // Coerce types, required values and variable defaults now instead of
   // deferring variable errors until after the authorized project lookup.
   const coerced = getVariableValues(
-    graphqlReadSchema, operation.variableDefinitions ?? [], rawVariables, {maxErrors: 1},
+    graphqlReadSchema,
+    operation.variableDefinitions ?? [],
+    rawVariables,
+    { maxErrors: 1 },
   );
   if ('errors' in coerced) return deny();
   const variables = coerced.coerced;
@@ -57,14 +90,18 @@ export function assertGraphqlReadQuery(input: StoryGraphqlQueryInput): {
   let aliases = 0;
   let cost = 0;
   const defaults: Record<string, number> = {
-    chapters: 10, canon: 5, entities: 5, storyGraph: 8,
+    chapters: 10,
+    canon: 5,
+    entities: 5,
+    storyGraph: 8,
   };
   const walk = (selection: SelectionSetNode, depth: number): void => {
     if (depth > 5) return deny();
     for (const node of selection.selections) {
       if (node.kind !== Kind.FIELD) return deny();
-      const field = node as FieldNode;
-      if (field.name.value.startsWith('__') || field.directives?.length) return deny();
+      const field = node;
+      if (field.name.value.startsWith('__') || field.directives?.length)
+        return deny();
       count++;
       if (field.alias) aliases++;
       if (count > 30 || aliases > 4) return deny();
@@ -84,26 +121,46 @@ export function assertGraphqlReadQuery(input: StoryGraphqlQueryInput): {
           return deny();
       }
       const query = args.get('query');
-      if (defaults[field.name.value] !== undefined && field.name.value !== 'chapters') {
+      if (
+        defaults[field.name.value] !== undefined &&
+        field.name.value !== 'chapters'
+      ) {
         if (typeof query !== 'string' || !query.trim() || query.length > 1000)
           return deny();
       }
       const after = args.get('after');
-      if (after !== undefined && after !== null &&
-          (typeof after !== 'string' ||
-            after.length > (field.name.value === 'chapters' ? 600 : 1800)))
+      if (
+        after !== undefined &&
+        after !== null &&
+        (typeof after !== 'string' ||
+          after.length > (field.name.value === 'chapters' ? 600 : 1800))
+      )
         return deny();
       const chapterNumber = args.get('chapterNumber');
-      if (chapterNumber !== undefined &&
+      if (
+        chapterNumber !== undefined &&
         (!Number.isInteger(chapterNumber) ||
-          Number(chapterNumber) < 1 || Number(chapterNumber) > 10000)) return deny();
-      const maxChars = args.get('maxChars') ?? (field.name.value === 'excerpt' ? 1500 : undefined);
-      if (maxChars !== undefined &&
-          (!Number.isInteger(maxChars) || Number(maxChars) < 1 ||
-          Number(maxChars) > 5000)) return deny();
+          Number(chapterNumber) < 1 ||
+          Number(chapterNumber) > 10000)
+      )
+        return deny();
+      const maxChars =
+        args.get('maxChars') ??
+        (field.name.value === 'excerpt' ? 1500 : undefined);
+      if (
+        maxChars !== undefined &&
+        (!Number.isInteger(maxChars) ||
+          Number(maxChars) < 1 ||
+          Number(maxChars) > 5000)
+      )
+        return deny();
       const offset = args.get('offset');
-      if (offset !== undefined &&
-        (!Number.isInteger(offset) || Number(offset) < 0 || Number(offset) > 1000000))
+      if (
+        offset !== undefined &&
+        (!Number.isInteger(offset) ||
+          Number(offset) < 0 ||
+          Number(offset) > 1000000)
+      )
         return deny();
 
       switch (field.name.value) {

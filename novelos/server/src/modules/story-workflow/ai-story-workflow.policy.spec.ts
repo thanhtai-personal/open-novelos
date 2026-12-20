@@ -159,12 +159,15 @@ describe('planAiStoryWorkflow', () => {
         depth: 1,
         readyForChapterMap: true,
         missingResolution: [],
-        reasoningSummary: 'This branch is already sufficient for a chapter map.',
+        reasoningSummary:
+          'This branch is already sufficient for a chapter map.',
       },
     });
 
     expect(readyL1.outlineBatchPolicy.startResolutionLevel).toBe(1);
-    expect(readyL1.requiredSteps).toContain('PROCESS_INCREMENTAL_OUTLINE_BATCH');
+    expect(readyL1.requiredSteps).toContain(
+      'PROCESS_INCREMENTAL_OUTLINE_BATCH',
+    );
     expect(readyL1.requiredSteps).toContain('BUILD_CHAPTER_LIST');
     expect(readyL1.requiredSteps).not.toContain('DEEPEN_OUTLINE');
 
@@ -182,8 +185,12 @@ describe('planAiStoryWorkflow', () => {
     });
 
     expect(unresolvedL2.outlineBatchPolicy.startResolutionLevel).toBe(2);
-    expect(unresolvedL2.requiredSteps).toContain('PROCESS_INCREMENTAL_OUTLINE_BATCH');
-    expect(unresolvedL2.requiredSteps).toContain('EVALUATE_OUTLINE_SUFFICIENCY');
+    expect(unresolvedL2.requiredSteps).toContain(
+      'PROCESS_INCREMENTAL_OUTLINE_BATCH',
+    );
+    expect(unresolvedL2.requiredSteps).toContain(
+      'EVALUATE_OUTLINE_SUFFICIENCY',
+    );
     expect(unresolvedL2.requiredSteps).toContain('DEEPEN_OUTLINE');
     expect(unresolvedL2.requiredSteps).not.toContain('BUILD_CHAPTER_LIST');
   });
@@ -260,7 +267,8 @@ describe('planAiStoryWorkflow', () => {
         depth: 2,
         readyForChapterMap: true,
         missingResolution: ['major_named_event_owner_unverified'],
-        reasoningSummary: 'The named event still needs a verified current owner.',
+        reasoningSummary:
+          'The named event still needs a verified current owner.',
       },
     });
 
@@ -333,12 +341,14 @@ describe('planAiStoryWorkflow', () => {
         'VERIFY_PROSE_PUBLICATION_READINESS',
       ]),
     );
-    expect(
-      plan.requiredSteps.indexOf('CRITIC_DIAGNOSE_FINAL'),
-    ).toBeGreaterThan(plan.requiredSteps.indexOf('WRITE_REQUESTED_ARTIFACT'));
+    expect(plan.requiredSteps.indexOf('CRITIC_DIAGNOSE_FINAL')).toBeGreaterThan(
+      plan.requiredSteps.indexOf('WRITE_REQUESTED_ARTIFACT'),
+    );
     expect(
       plan.requiredSteps.indexOf('EXTRACT_CHAPTER_WORLD_DELTA'),
-    ).toBeGreaterThan(plan.requiredSteps.indexOf('REVISE_WHEN_MATERIAL_FINDINGS'));
+    ).toBeGreaterThan(
+      plan.requiredSteps.indexOf('REVISE_WHEN_MATERIAL_FINDINGS'),
+    );
   });
 
   it('recognizes the current approved Cloud CHAPTER_OUTLINE as an existing chapter map', () => {

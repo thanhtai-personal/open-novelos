@@ -8,9 +8,7 @@ import { SupabaseService } from '@server/root/common/supabase/supabase.service';
 import { AuthService } from '@server/root/modules/auth/auth.service';
 import { AppConfigService } from '@server/root/common/config/app-config.service';
 import { AuthRepository } from '@server/root/modules/auth/auth.repository';
-import {
-  mapAdminAuditLog,
-} from '@server/root/modules/admin/admin-audit-log';
+import { mapAdminAuditLog } from '@server/root/modules/admin/admin-audit-log';
 import type { GenerateSyndicationScheduleDto } from '@server/root/modules/admin/dto/generate-syndication-schedule.dto';
 import type { AdminUsersQueryDto } from '@server/root/modules/admin/dto/admin-users-query.dto';
 import type { UpsertCreditPackageDto } from '@server/root/modules/admin/dto/upsert-credit-package.dto';
@@ -298,7 +296,9 @@ export class AdminOperationsService {
   async listAuditLogs(request: Request) {
     await this.authService.requireAdmin(request);
     try {
-      return (await this.authRepository.listAuditLogs(200)).map(mapAdminAuditLog);
+      return (await this.authRepository.listAuditLogs(200)).map(
+        mapAdminAuditLog,
+      );
     } catch {
       throw new ServiceUnavailableException('Could not load audit logs');
     }
@@ -368,7 +368,9 @@ export class AdminOperationsService {
         metadata,
       );
     } catch {
-      throw new ServiceUnavailableException('Could not record admin audit event');
+      throw new ServiceUnavailableException(
+        'Could not record admin audit event',
+      );
     }
     return;
   }

@@ -19,4 +19,4 @@ export {
   MIN_DISTINCT_LINE_DEVELOPMENTS as MIN_DISTINCT_CHAPTER_PREMISES,
   validateOutlineLineSpan as validateOutlineChapterSpan,
   type OutlineLineSpanIssue as OutlineChapterSpanIssue,
-} from './outline-line-span.policy';
+} from '@server/root/modules/story-workflow/outline-line-span.policy';

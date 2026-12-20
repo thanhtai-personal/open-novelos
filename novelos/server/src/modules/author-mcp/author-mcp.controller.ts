@@ -1,4 +1,11 @@
-import { Delete, Get, Logger, Post, Res, UnauthorizedException } from '@nestjs/common';
+import {
+  Delete,
+  Get,
+  Logger,
+  Post,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { AppConfigService } from '@server/root/common/config/app-config.service';

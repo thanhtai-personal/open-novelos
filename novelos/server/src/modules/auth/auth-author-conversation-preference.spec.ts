@@ -4,14 +4,11 @@ describe('author conversation account preference', () => {
   it.each([true, false])(
     'stores an explicit %s decision for the authenticated user',
     async (enabled) => {
-      const eq = jest.fn().mockResolvedValue({ error: null });
-      const update = jest.fn().mockReturnValue({ eq });
-      const from = jest.fn().mockReturnValue({ update });
+      const updateProfile = jest.fn().mockResolvedValue(true);
       const service = new AuthService(
         {} as never,
-        {
-          createServiceRoleClient: () => ({ from }),
-        } as never,
+        { createServiceRoleClient: jest.fn() } as never,
+        { updateProfile } as never,
       );
       const request = {} as never;
       jest
@@ -38,30 +35,29 @@ describe('author conversation account preference', () => {
         vietnameseAuthorConversationEnabled: enabled,
       });
 
-      expect(from).toHaveBeenCalledWith('app_users');
-      expect(update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          vietnamese_author_conversation_enabled: enabled,
-        }),
-      );
-      expect(eq).toHaveBeenCalledWith('id', 'author-1');
+      expect(updateProfile).toHaveBeenCalledWith('author-1', {
+        displayName: null,
+        avatarUrl: null,
+        conversationPreference: enabled,
+      });
       expect(result.vietnameseAuthorConversationEnabled).toBe(enabled);
     },
   );
 
   it('scopes MCP changes to the signed-in author id', async () => {
-    const eq = jest.fn().mockResolvedValue({ error: null });
-    const update = jest.fn().mockReturnValue({ eq });
+    const setAuthorConversationPreference = jest.fn().mockResolvedValue(true);
     const service = new AuthService(
       {} as never,
-      {
-        createServiceRoleClient: () => ({ from: () => ({ update }) }),
-      } as never,
+      { createServiceRoleClient: jest.fn() } as never,
+      { setAuthorConversationPreference } as never,
     );
 
     await expect(
       service.setAuthorConversationPreference('author-2', false),
     ).resolves.toEqual({ vietnameseAuthorConversationEnabled: false });
-    expect(eq).toHaveBeenCalledWith('id', 'author-2');
+    expect(setAuthorConversationPreference).toHaveBeenCalledWith(
+      'author-2',
+      false,
+    );
   });
 });

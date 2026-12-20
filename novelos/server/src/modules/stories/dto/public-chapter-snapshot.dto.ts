@@ -30,8 +30,10 @@ export class PublicChapterSnapshotDto {
   // Cloud-approved version references are verified and loaded by the publishing
   // RPC, so their Markdown MUST NOT be sent to the browser just to publish.
   // Local prose publication still requires a nonempty content body.
-  @ValidateIf((chapter: PublicChapterSnapshotDto) =>
-    !(chapter.documentId && chapter.approvedVersionId))
+  @ValidateIf(
+    (chapter: PublicChapterSnapshotDto) =>
+      !(chapter.documentId && chapter.approvedVersionId),
+  )
   @IsString()
   @MinLength(1)
   content?: string;

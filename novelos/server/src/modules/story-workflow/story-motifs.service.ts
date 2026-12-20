@@ -312,7 +312,11 @@ export class StoryMotifsService {
     };
   }
 
-  async get(projectRef: string, motifId: string, options: ResourceContentPageOptions = {}) {
+  async get(
+    projectRef: string,
+    motifId: string,
+    options: ResourceContentPageOptions = {},
+  ) {
     const project = await this.projects.resolve(projectRef);
     const isUuid =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
@@ -358,7 +362,12 @@ export class StoryMotifsService {
       this.resources.feedbackForMotifIds(project.id, group.resourceIds),
     ]);
     const usage = mergedUsage(usageIndex(usages, feedback), group.resourceIds);
-    const description = pageResourceMarkdown(row.description_md, options, 12_000, row.updated_at);
+    const description = pageResourceMarkdown(
+      row.description_md,
+      options,
+      12_000,
+      row.updated_at,
+    );
     const result = {
       canonicalId: group.canonicalId,
       id: row.id,

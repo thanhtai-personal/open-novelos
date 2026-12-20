@@ -22,7 +22,8 @@ export function workspaceSyncDatabaseError(error: DatabaseErrorLike): Error {
   ) {
     return new ServiceUnavailableException({
       code: 'RESOURCE_EXPLORER_MIGRATION_REQUIRED',
-      message: 'Resource Explorer database migrations 154/155 must be applied before this endpoint is available',
+      message:
+        'Resource Explorer database migrations 154/155 must be applied before this endpoint is available',
     });
   }
   if (
@@ -56,7 +57,8 @@ export function workspaceSyncDatabaseError(error: DatabaseErrorLike): Error {
   if (message.includes('AMBIGUOUS_WORKSPACE_REF')) {
     return new ConflictException({
       code: 'AMBIGUOUS_WORKSPACE_REF',
-      message: 'Workspace reference matches more than one legacy project; use a project id or sync id',
+      message:
+        'Workspace reference matches more than one legacy project; use a project id or sync id',
     });
   }
   if (
@@ -98,7 +100,8 @@ export function workspaceSyncDatabaseError(error: DatabaseErrorLike): Error {
   if (message.includes('WORKSPACE_OWNER_TRANSFER_ADMIN_REQUIRED')) {
     return new ForbiddenException({
       code: 'WORKSPACE_OWNER_TRANSFER_ADMIN_REQUIRED',
-      message: 'An active administrator is required to request an ownership transfer',
+      message:
+        'An active administrator is required to request an ownership transfer',
     });
   }
   if (message.includes('WORKSPACE_OWNER_TRANSFER_FORBIDDEN')) {

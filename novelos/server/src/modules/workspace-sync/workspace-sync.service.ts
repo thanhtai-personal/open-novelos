@@ -1,9 +1,17 @@
-import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Optional,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from '@server/root/modules/auth/auth.service';
 import { canAccessAllProjects } from '@server/root/modules/auth/project-access.util';
 import { StoryRecordsDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-records.data-access';
-import { selectAiCurrentChapterMapRows, selectCurrentChapterMapRows } from '@server/root/modules/story-workflow/story-current-chapter-map.policy';
+import {
+  selectAiCurrentChapterMapRows,
+  selectCurrentChapterMapRows,
+} from '@server/root/modules/story-workflow/story-current-chapter-map.policy';
 import type { CommitWorkspaceSyncDto } from '@server/root/modules/workspace-sync/dto/commit-workspace-sync.dto';
 import type { CreateCloudWorkspaceDto } from '@server/root/modules/workspace-sync/dto/create-cloud-workspace.dto';
 import type { DeleteSyncRecordDto } from '@server/root/modules/workspace-sync/dto/delete-sync-record.dto';
@@ -48,7 +56,8 @@ export class WorkspaceSyncService {
     private readonly resources: WorkspaceResourcesDataAccess,
     private readonly skills: WorkspaceSkillsDataAccess,
     private readonly graph: StoryGraphProjectionDataAccess,
-    @Optional() private readonly manifestCache?: WorkspaceSyncManifestDataAccess,
+    @Optional()
+    private readonly manifestCache?: WorkspaceSyncManifestDataAccess,
     @Optional() private readonly currentMapRecords?: StoryRecordsDataAccess,
   ) {}
 
@@ -57,7 +66,11 @@ export class WorkspaceSyncService {
     return this.listCloudProjectsForUser(user.id);
   }
 
-  async projectForUser(userId: string, projectRef: string, canAccessAll = false) {
+  async projectForUser(
+    userId: string,
+    projectRef: string,
+    canAccessAll = false,
+  ) {
     const project = await this.projects.resolveAccessible(
       userId,
       projectRef,
@@ -93,24 +106,27 @@ export class WorkspaceSyncService {
     chapters: number[],
     selectedChapter: number | null = null,
   ) {
-    const [rawCheckpoint, provisionalCheckpoint, corrections, firstInvalidChapter] = await Promise.all(
-      [
-        this.records.timelineCheckpoint(
-          projectId,
-          selectedChapter,
-          selectedChapter === null ? chapters : null,
-        ),
-        this.records.timelineProjectData(
-          projectId,
-          'PROVISIONAL_CHAPTER_STATE_TIMELINE',
-        ),
-        this.records.timelineProjectData(
-          projectId,
-          'CHAPTER_PROJECTION_CORRECTIONS',
-        ),
-        this.records.timelineFirstInvalidChapter(projectId),
-      ],
-    );
+    const [
+      rawCheckpoint,
+      provisionalCheckpoint,
+      corrections,
+      firstInvalidChapter,
+    ] = await Promise.all([
+      this.records.timelineCheckpoint(
+        projectId,
+        selectedChapter,
+        selectedChapter === null ? chapters : null,
+      ),
+      this.records.timelineProjectData(
+        projectId,
+        'PROVISIONAL_CHAPTER_STATE_TIMELINE',
+      ),
+      this.records.timelineProjectData(
+        projectId,
+        'CHAPTER_PROJECTION_CORRECTIONS',
+      ),
+      this.records.timelineFirstInvalidChapter(projectId),
+    ]);
     return {
       checkpoint: timelineCheckpointByChapter(rawCheckpoint),
       provisionalCheckpoint: timelineCheckpointByChapter(provisionalCheckpoint),
@@ -138,15 +154,21 @@ export class WorkspaceSyncService {
 
   // Only approved maps that still refine a live ARC may supply planned chapter points.
   // Manuscript owners remain independently valid for author-directed RAW writing.
-  private async currentTimelinePlanOwnerIds(projectId: string): Promise<string[]> {
+  private async currentTimelinePlanOwnerIds(
+    projectId: string,
+  ): Promise<string[]> {
     if (!this.currentMapRecords) return [];
     const rows = await this.currentMapRecords.listActiveDocuments(projectId, {
       documentTypes: ['ARC_OUTLINE', 'CHAPTER_OUTLINE'],
     });
-    return [...new Set([
-      ...selectCurrentChapterMapRows(rows),
-      ...selectAiCurrentChapterMapRows(rows),
-    ].map(({ document }) => document.id))];
+    return [
+      ...new Set(
+        [
+          ...selectCurrentChapterMapRows(rows),
+          ...selectAiCurrentChapterMapRows(rows),
+        ].map(({ document }) => document.id),
+      ),
+    ];
   }
 
   async chapterTimelinePage(
@@ -176,10 +198,17 @@ export class WorkspaceSyncService {
       this.records.latestTimelineWrittenChapter(project.id),
     ]);
     const window = await this.records.listTimelineChapterPage(
-      project.id, before, limit, currentPlanOwnerIds,
+      project.id,
+      before,
+      limit,
+      currentPlanOwnerIds,
     );
     if (!window.chapters.length) {
-      return { latestChapter, points: [], nextBeforeChapter: window.nextBeforeChapter };
+      return {
+        latestChapter,
+        points: [],
+        nextBeforeChapter: window.nextBeforeChapter,
+      };
     }
     const [versions, context] = await Promise.all([
       this.records.timelineVersions(
@@ -233,9 +262,13 @@ export class WorkspaceSyncService {
       projectRef,
       canAccessAllProjects(),
     );
-    const currentPlanOwnerIds = await this.currentTimelinePlanOwnerIds(project.id);
+    const currentPlanOwnerIds = await this.currentTimelinePlanOwnerIds(
+      project.id,
+    );
     const owners = await this.records.timelineChapterOwners(
-      project.id, chapter, currentPlanOwnerIds,
+      project.id,
+      chapter,
+      currentPlanOwnerIds,
     );
     if (!owners.length) return { point: null, profiles: [] };
     const versions = await this.records.timelineVersions(owners);
@@ -300,7 +333,12 @@ export class WorkspaceSyncService {
 
   async snapshot(request: Request, projectRef: string, includeDeleted = false) {
     const user = await this.auth.requireAuthor(request);
-    return this.snapshotForUser(user.id, projectRef, canAccessAllProjects(), includeDeleted);
+    return this.snapshotForUser(
+      user.id,
+      projectRef,
+      canAccessAllProjects(),
+      includeDeleted,
+    );
   }
 
   /**
@@ -311,16 +349,26 @@ export class WorkspaceSyncService {
   async manifest(request: Request, projectRef: string, includeDeleted = false) {
     const user = await this.auth.requireAuthor(request);
     const project = await this.projects.resolveAccessible(
-      user.id, projectRef, canAccessAllProjects(),
+      user.id,
+      projectRef,
+      canAccessAllProjects(),
     );
-    const cache = !includeDeleted && this.manifestCache
-      ? await this.manifestCache.read(project.id) : null;
+    const cache =
+      !includeDeleted && this.manifestCache
+        ? await this.manifestCache.read(project.id)
+        : null;
     const projectSummary = workspaceProjectMapper.map(project);
     if (cache?.records) {
-      return { project: projectSummary, records: cache.records.filter((record) => !record.deleted) };
+      return {
+        project: projectSummary,
+        records: cache.records.filter((record) => !record.deleted),
+      };
     }
     const snapshot = await this.snapshotForUser(
-      user.id, project.id, canAccessAllProjects(), includeDeleted,
+      user.id,
+      project.id,
+      canAccessAllProjects(),
+      includeDeleted,
     );
     const records = snapshot.records.map((record) => ({
       ...record,
@@ -329,7 +377,9 @@ export class WorkspaceSyncService {
     }));
     if (cache) {
       const stored = await this.manifestCache!.storeIfCurrent(
-        project.id, cache.generation, records,
+        project.id,
+        cache.generation,
+        records,
       );
       if (!stored) {
         // Never return a mixed-generation manifest; force fresh Preview.
@@ -349,31 +399,33 @@ export class WorkspaceSyncService {
       project.id,
       'ARC_OUTLINE',
     );
-    const records: CloudRecord[] = documents.filter(({ record }) => !record.sync_deleted_at).map(({ record, version }) =>
-      withHash({
-        syncId: record.sync_id,
-        cloudId: record.id,
-        recordType: 'DOCUMENT',
-        subtype: record.document_type,
-        title: record.title,
-        sourceRef:
-          metadataString(record.metadata_json, 'sourcePath') ??
-          fallbackSourceRef('DOCUMENT', record.document_type, record.slug),
-        status:
-          metadataString(record.metadata_json, 'sourceLifecycle') ??
-          version?.status ??
-          'DELETED',
-        contentMd: version?.content_md ?? '',
-        contentJson: version?.content_json ?? null,
-        revision: record.sync_revision,
-        versionId: version?.id,
-        skillProvenanceSourceVersionId:
-          version?.skill_provenance_source_version_id ?? null,
-        versionNumber: version?.version_number,
-        versionKind: version?.version_kind,
-        deleted: Boolean(record.sync_deleted_at),
-      }),
-    );
+    const records: CloudRecord[] = documents
+      .filter(({ record }) => !record.sync_deleted_at)
+      .map(({ record, version }) =>
+        withHash({
+          syncId: record.sync_id,
+          cloudId: record.id,
+          recordType: 'DOCUMENT',
+          subtype: record.document_type,
+          title: record.title,
+          sourceRef:
+            metadataString(record.metadata_json, 'sourcePath') ??
+            fallbackSourceRef('DOCUMENT', record.document_type, record.slug),
+          status:
+            metadataString(record.metadata_json, 'sourceLifecycle') ??
+            version?.status ??
+            'DELETED',
+          contentMd: version?.content_md ?? '',
+          contentJson: version?.content_json ?? null,
+          revision: record.sync_revision,
+          versionId: version?.id,
+          skillProvenanceSourceVersionId:
+            version?.skill_provenance_source_version_id ?? null,
+          versionNumber: version?.version_number,
+          versionKind: version?.version_kind,
+          deleted: Boolean(record.sync_deleted_at),
+        }),
+      );
     return {
       project: workspaceProjectMapper.map(project),
       records,
@@ -581,9 +633,9 @@ export class WorkspaceSyncService {
 
     return {
       project: workspaceProjectMapper.map(project),
-      records: cloudRecords.filter((record) => includeDeleted || !record.deleted).sort((left, right) =>
-        left.sourceRef.localeCompare(right.sourceRef),
-      ),
+      records: cloudRecords
+        .filter((record) => includeDeleted || !record.deleted)
+        .sort((left, right) => left.sourceRef.localeCompare(right.sourceRef)),
       chapterRawRecords,
       chapterApprovedRecords,
     };

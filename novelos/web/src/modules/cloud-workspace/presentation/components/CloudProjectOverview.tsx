@@ -210,7 +210,7 @@ export function CloudProjectOverview({
   return <section aria-label={t("Dòng thời gian chương hiện tại", "Current chapter timeline")} className="grid gap-4">
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <div className="editorial-kicker text-jade">World Timeline</div>
+        <div className="editorial-kicker text-jade">{t("Dòng thời gian thế giới", "World Timeline")}</div>
         <h2 className="mt-2 flex items-center gap-2 text-xl font-semibold text-foreground sm:text-2xl">
           <Orbit className="h-5 w-5 text-jade" aria-hidden="true" />
           {current.isCurrent

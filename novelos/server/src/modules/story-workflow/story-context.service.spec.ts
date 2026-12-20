@@ -1,4 +1,10 @@
 import { StoryContextService } from '@server/root/modules/story-workflow/story-context.service';
+import {
+  contentJsonOf,
+  documentRowFixture,
+  documentVersionRowFixture,
+  metadataJsonOf,
+} from '@server/root/modules/story-workflow/test-fixtures/document-row.fixture';
 
 function documentRow(params: {
   id: string;
@@ -11,9 +17,10 @@ function documentRow(params: {
   isPrimaryOutline?: boolean;
 }) {
   return {
-    document: {
+    document: documentRowFixture({
       id: params.id,
       sync_revision: 14,
+      approved_revision: 14,
       document_type: params.type,
       slug: params.id,
       title: params.title ?? params.id,
@@ -24,8 +31,8 @@ function documentRow(params: {
         chapterNumber: params.chapterNumber,
         isPrimaryOutline: params.isPrimaryOutline ?? false,
       },
-    },
-    version: {
+    }),
+    version: documentVersionRowFixture({
       id: `${params.id}-v1`,
       document_id: params.id,
       version_number: 1,
@@ -41,7 +48,7 @@ function documentRow(params: {
       created_at: '2026-09-07T00:00:00.000Z',
       reviewed_by: null,
       reviewed_at: null,
-    },
+    }),
   };
 }
 
@@ -796,7 +803,7 @@ describe('StoryContextService GPT Action bounds', () => {
         ],
       },
     });
-    unrelated.document.metadata_json.outlinePriority = 10;
+    metadataJsonOf(unrelated).outlinePriority = 10;
     const source = documentRow({
       id: 'source-arc',
       type: 'ARC_OUTLINE',
@@ -858,8 +865,8 @@ describe('StoryContextService GPT Action bounds', () => {
     ).resolves.toMatchObject({
       activeOutline: { baseVersionId: source.version.id },
     });
-    map.version.content_json.sourceOutlineVersionId = '';
-    map.document.metadata_json.sourceOutlineVersionId = source.version.id;
+    contentJsonOf(map).sourceOutlineVersionId = '';
+    metadataJsonOf(map).sourceOutlineVersionId = source.version.id;
     await expect(
       service.prepare('project-1', {
         taskType: 'scene_plan',
@@ -1619,12 +1626,18 @@ describe('StoryContextService GPT Action bounds', () => {
       contentJson: {
         resolutionLevel: 2,
         outlineUnits: [
-          { stableId: 'hu-first', type: 'arc', title: 'Lạc Hồng tiên môn', order: 1 },
+          {
+            stableId: 'hu-first',
+            type: 'arc',
+            title: 'Lạc Hồng tiên môn',
+            order: 1,
+          },
           {
             stableId: 'hu-second',
             type: 'arc',
             title: 'Hồng Hoang đại kiếp',
-            summary: 'Tam Sơn rời Lạc Hồng trước khi bước vào đại cục Hồng Hoang.',
+            summary:
+              'Tam Sơn rời Lạc Hồng trước khi bước vào đại cục Hồng Hoang.',
             order: 2,
           },
         ],
@@ -2157,9 +2170,7 @@ describe('StoryContextService GPT Action bounds', () => {
       convergedWorldState() as never,
     );
 
-    await expect(
-      service.getActiveOutline('demo-story'),
-    ).resolves.toBeNull();
+    await expect(service.getActiveOutline('demo-story')).resolves.toBeNull();
   });
 
   it('reports LV0 without projecting historical manuscript as CURRENT progress', async () => {
@@ -2443,11 +2454,22 @@ describe('StoryContextService GPT Action bounds', () => {
       convergedWorldState() as never,
     );
 
-    const result = await service.getRecentManuscript('project-1', 1, 'chapter-2');
+    const result = await service.getRecentManuscript(
+      'project-1',
+      1,
+      'chapter-2',
+    );
 
-    expect(records.getCreativeChapter).toHaveBeenCalledWith('project-1', raw.document.id);
+    expect(records.getCreativeChapter).toHaveBeenCalledWith(
+      'project-1',
+      raw.document.id,
+    );
     expect(result.chapters).toMatchObject([
-      { id: raw.document.id, sourceBranch: 'RAW', contentMd: 'Latest RAW prose' },
+      {
+        id: raw.document.id,
+        sourceBranch: 'RAW',
+        contentMd: 'Latest RAW prose',
+      },
     ]);
   });
 
@@ -2661,7 +2683,7 @@ describe('StoryContextService GPT Action bounds', () => {
       'project-1',
       'outline-1',
       'outline-1-v1',
-      row.version.content_json.outlineUnits,
+      contentJsonOf(row).outlineUnits,
       'kv_7',
     );
     expect(result.graphAudit).toMatchObject({
@@ -2693,16 +2715,20 @@ describe('StoryContextService GPT Action bounds', () => {
       type: 'ARC_OUTLINE',
       contentJson: {
         resolutionLevel: 3,
-        outlineUnits: [{
-          stableId: 'orphan-1',
-          order: 1,
-          refinesFrom: [{
-            outlineId: 'missing-l2',
-            stableId: 'missing',
-            resolutionLevel: 2,
-            sourceVersionId: 'missing-l2-v1',
-          }],
-        }],
+        outlineUnits: [
+          {
+            stableId: 'orphan-1',
+            order: 1,
+            refinesFrom: [
+              {
+                outlineId: 'missing-l2',
+                stableId: 'missing',
+                resolutionLevel: 2,
+                sourceVersionId: 'missing-l2-v1',
+              },
+            ],
+          },
+        ],
       },
     });
     const auditStoryGraphRelations = jest.fn().mockResolvedValue({
@@ -2720,7 +2746,9 @@ describe('StoryContextService GPT Action bounds', () => {
       } as never,
       {
         getDocument: jest.fn().mockResolvedValue(current),
-        listActiveDocuments: jest.fn().mockResolvedValue([current, stale, orphan]),
+        listActiveDocuments: jest
+          .fn()
+          .mockResolvedValue([current, stale, orphan]),
       } as never,
       convergedWorldState() as never,
       {
@@ -2817,13 +2845,13 @@ describe('StoryContextService GPT Action bounds', () => {
       type: 'CHAPTER',
       content: 'Later author edit.',
     });
-    working.document.metadata_json.importOriginalVersionId = originalId;
+    metadataJsonOf(working).importOriginalVersionId = originalId;
     const original = documentRow({
       id: 'chapter-4',
       type: 'CHAPTER',
       content: 'Original imported prose.',
     });
-    original.document.metadata_json.importOriginalVersionId = originalId;
+    metadataJsonOf(original).importOriginalVersionId = originalId;
     original.version.id = originalId;
     original.version.version_kind = 'RELEASE';
     const getDocument = jest.fn().mockResolvedValue(working);
@@ -3094,7 +3122,7 @@ describe('StoryContextService GPT Action bounds', () => {
         page.responseBudget.maxSerializedBytes,
       );
       assembled += page.contentJsonPage;
-      if (page.nextContentJsonOffset === null) break;
+      if (page.nextContentJsonOffset == null) break;
       expect(page.nextContentJsonOffset).toBeGreaterThan(offset);
       offset = page.nextContentJsonOffset;
     } while (offset < JSON.stringify(contentJson).length);
@@ -3565,6 +3593,9 @@ describe('StoryContextService GPT Action bounds', () => {
       auditGpt: jest.fn().mockResolvedValue(undefined),
     };
     const records = {
+      getDocument: jest
+        .fn()
+        .mockResolvedValue({ version: { id: 'parent-v2' } }),
       listOutlineRefinementChildren: jest.fn().mockResolvedValue([child]),
     };
     const service = new StoryContextService(

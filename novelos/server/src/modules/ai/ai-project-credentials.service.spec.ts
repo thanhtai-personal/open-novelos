@@ -10,80 +10,52 @@ import { encryptAiCredential } from '@server/root/modules/ai/ai-credentials-cryp
 const encryptionKey = Buffer.alloc(32, 7).toString('base64');
 const projectId = '9fa76136-9de0-586a-9844-95df4f61a3c2';
 
-function createDb(
+function createAuthRepository(
   projectOwner: string,
   credentialRows: Record<string, unknown>[] = [],
 ) {
   const writes: Array<{ table: string; value: unknown; operation: string }> =
     [];
-  const client = {
-    from(table: string) {
-      const query: Record<string, any> = {
-        operation: 'select',
-        filters: {} as Record<string, string>,
-        select() {
-          this.operation = 'select';
-          return this;
-        },
-        eq(column: string, value: string) {
-          this.filters[column] = value;
-          return this;
-        },
-        returns() {
-          return this;
-        },
-        maybeSingle() {
-          return Promise.resolve({
-            data:
-              this.table === 'projects'
-                ? { id: projectId, owner_user_id: projectOwner }
-                : (credentialRows.find((row) =>
-                    Object.entries(this.filters).every(
-                      ([key, value]) => row[key] === value,
-                    ),
-                  ) ?? null),
-            error: null,
-          });
-        },
-        upsert(value: unknown) {
-          this.operation = 'upsert';
-          this.value = value;
-          return this;
-        },
-        delete() {
-          this.operation = 'delete';
-          return this;
-        },
-        then(
-          resolve: (value: unknown) => unknown,
-          reject: (error: unknown) => unknown,
-        ) {
-          if (this.operation !== 'select') {
-            writes.push({
-              table,
-              value: this.value ?? this.filters,
-              operation: this.operation,
-            });
-          }
-          const rows =
-            table === 'ai_project_credentials'
-              ? credentialRows.filter((row) =>
-                  Object.entries(this.filters).every(
-                    ([key, value]) => row[key] === value,
-                  ),
-                )
-              : [];
-          return Promise.resolve({ data: rows, error: null }).then(
-            resolve,
-            reject,
-          );
-        },
-      };
-      query.table = table;
-      return query;
-    },
+  const authRepository = {
+    getProjectOwner: jest.fn().mockResolvedValue({
+      id: projectId,
+      owner_user_id: projectOwner,
+      slug: 'story',
+      name: 'Story',
+    }),
+    listAiProjectCredentialProviders: jest
+      .fn()
+      .mockResolvedValue(credentialRows.map((row) => row.provider)),
+    upsertAiProjectCredential: jest.fn((value: unknown) => {
+      writes.push({
+        table: 'ai_project_credentials',
+        value,
+        operation: 'upsert',
+      });
+      return Promise.resolve();
+    }),
+    deleteAiProjectCredential: jest.fn(
+      (deletedProjectId: string, provider: string) => {
+        writes.push({
+          table: 'ai_project_credentials',
+          value: { projectId: deletedProjectId, provider },
+          operation: 'delete',
+        });
+        return Promise.resolve();
+      },
+    ),
+    getAiProjectCredential: jest.fn(
+      (requestedProjectId: string, provider: string) =>
+        Promise.resolve(
+          credentialRows.find(
+            (row) =>
+              row.project_id === requestedProjectId &&
+              row.provider === provider,
+          ) ?? null,
+        ),
+    ),
   };
-  return { client, writes };
+  return { authRepository, writes };
 }
 
 function createService(
@@ -95,8 +67,8 @@ function createService(
       .fn()
       .mockResolvedValue({ id: 'author-1', role: 'editor' }),
   };
-  const db = createDb(projectOwner, credentialRows);
-  const supabase = { createServiceRoleClient: jest.fn(() => db.client) };
+  const db = createAuthRepository(projectOwner, credentialRows);
+  const supabase = { createServiceRoleClient: jest.fn() };
   const config = {
     aiCredentialsEncryptionKey: encryptionKey,
     aiMaxOutputTokens: 1000,
@@ -116,6 +88,7 @@ function createService(
     auth as never,
     config as never,
     supabase as never,
+    db.authRepository as never,
   );
   const providerGateway = new AiProviderGatewayService(config as never);
   const execution = new AiExecutionService(
@@ -180,7 +153,7 @@ describe('Cloud AI project credentials', () => {
     expect(writes).toHaveLength(1);
     expect(writes[0].table).toBe('ai_project_credentials');
     expect(JSON.stringify(writes[0].value)).not.toContain('plaintext-secret');
-    expect((writes[0].value as Record<string, unknown>).key_version).toBe(1);
+    expect((writes[0].value as Record<string, unknown>).keyVersion).toBe(1);
   });
 
   it('rejects a user who does not own the project before touching credential rows', async () => {
@@ -210,7 +183,7 @@ describe('Cloud AI project credentials', () => {
     expect(writes).toEqual([
       {
         table: 'ai_project_credentials',
-        value: { project_id: projectId, provider: 'anthropic' },
+        value: { projectId, provider: 'anthropic' },
         operation: 'delete',
       },
     ]);

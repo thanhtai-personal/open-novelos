@@ -163,8 +163,20 @@ export type AuthWorkspaceIdeaValues = Partial<{
 }>;
 
 const WORKSPACE_IDEA_COLUMNS = [
-  'title', 'status', 'type', 'scope', 'priority', 'origin', 'tags', 'owner_links',
-  'summary', 'story_value', 'constraints', 'notes', 'created_project_ref', 'is_archived',
+  'title',
+  'status',
+  'type',
+  'scope',
+  'priority',
+  'origin',
+  'tags',
+  'owner_links',
+  'summary',
+  'story_value',
+  'constraints',
+  'notes',
+  'created_project_ref',
+  'is_archived',
 ] as const;
 
 const WORKSPACE_IDEA_SELECT =
@@ -276,7 +288,13 @@ export class AuthRepository {
        values ($1, $2, $3, $4, $5)
        returning id, user_id, label, token_prefix, expires_at,
                  revoked_at, last_used_at, created_at`,
-      [input.userId, input.label, input.tokenHash, input.tokenPrefix, input.expiresAt],
+      [
+        input.userId,
+        input.label,
+        input.tokenHash,
+        input.tokenPrefix,
+        input.expiresAt,
+      ],
     );
     const row = result.rows[0];
     if (!row) throw new Error('ADMIN_GPT_API_KEY_CREATE_FAILED');
@@ -431,12 +449,12 @@ export class AuthRepository {
   ): Promise<AuthProjectRow[]> {
     const result = await this.postgres.query<AuthProjectRow>(
       'select project.id, project.sync_id, project.owner_user_id, project.slug, ' +
-      'project.name, project.status, project.active_knowledge_version::float8 as active_knowledge_version, ' +
-      'project.sync_revision::float8 as sync_revision, project.created_at, project.updated_at, ' +
-      'owner.display_name as owner_display_name, owner.email as owner_email ' +
-      'from public.projects project left join public.app_users owner on owner.id = project.owner_user_id ' +
-      (canAccessAll ? '' : 'where project.owner_user_id = $1 ') +
-      'order by project.updated_at desc',
+        'project.name, project.status, project.active_knowledge_version::float8 as active_knowledge_version, ' +
+        'project.sync_revision::float8 as sync_revision, project.created_at, project.updated_at, ' +
+        'owner.display_name as owner_display_name, owner.email as owner_email ' +
+        'from public.projects project left join public.app_users owner on owner.id = project.owner_user_id ' +
+        (canAccessAll ? '' : 'where project.owner_user_id = $1 ') +
+        'order by project.updated_at desc',
       canAccessAll ? [] : [ownerUserId],
     );
     return result.rows;
@@ -446,7 +464,10 @@ export class AuthRepository {
     input: AuthProjectLookupInput,
   ): Promise<AuthProjectRow[]> {
     const values: unknown[] = [input.projectRef];
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(input.projectRef);
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
+        input.projectRef,
+      );
     const predicate = isUuid
       ? input.includeSyncId === false
         ? 'project.id = $1::uuid'
@@ -461,11 +482,13 @@ export class AuthRepository {
     }
     const result = await this.postgres.query<AuthProjectRow>(
       'select project.id, project.sync_id, project.owner_user_id, project.slug, ' +
-      'project.name, project.status, project.active_knowledge_version::float8 as active_knowledge_version, ' +
-      'project.sync_revision::float8 as sync_revision, project.created_at, project.updated_at, ' +
-      'owner.display_name as owner_display_name, owner.email as owner_email ' +
-      'from public.projects project left join public.app_users owner on owner.id = project.owner_user_id ' +
-      'where ' + where.join(' and ') + ' order by project.updated_at desc limit 2',
+        'project.name, project.status, project.active_knowledge_version::float8 as active_knowledge_version, ' +
+        'project.sync_revision::float8 as sync_revision, project.created_at, project.updated_at, ' +
+        'owner.display_name as owner_display_name, owner.email as owner_email ' +
+        'from public.projects project left join public.app_users owner on owner.id = project.owner_user_id ' +
+        'where ' +
+        where.join(' and ') +
+        ' order by project.updated_at desc limit 2',
       values,
     );
     return result.rows;
@@ -478,11 +501,11 @@ export class AuthRepository {
     syncId?: string;
   }): Promise<AuthProjectRow> {
     const result = await this.postgres.query<AuthProjectRow>(
-      "insert into public.projects (owner_user_id, name, slug, status, sync_id) " +
-      "values ($1, $2, $3, 'ACTIVE', coalesce($4::uuid, gen_random_uuid())) " +
-      'returning id, sync_id, owner_user_id, slug, name, status, ' +
-      'active_knowledge_version::float8 as active_knowledge_version, sync_revision::float8 as sync_revision, ' +
-      'created_at, updated_at',
+      'insert into public.projects (owner_user_id, name, slug, status, sync_id) ' +
+        "values ($1, $2, $3, 'ACTIVE', coalesce($4::uuid, gen_random_uuid())) " +
+        'returning id, sync_id, owner_user_id, slug, name, status, ' +
+        'active_knowledge_version::float8 as active_knowledge_version, sync_revision::float8 as sync_revision, ' +
+        'created_at, updated_at',
       [input.ownerUserId, input.name, input.slug, input.syncId ?? null],
     );
     const row = result.rows[0];
@@ -495,15 +518,20 @@ export class AuthRepository {
     projectRef: string,
   ): Promise<AuthProjectRow | null> {
     return this.postgres.transaction(async (client) => {
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(projectRef);
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
+          projectRef,
+        );
       const predicate = isUuid
         ? '(id = $1::uuid or sync_id = $1::uuid)'
         : 'slug = $1';
       const found = await client.query<AuthProjectRow>(
         'select id, sync_id, owner_user_id, slug, name, status, ' +
-        'active_knowledge_version::float8 as active_knowledge_version, sync_revision::float8 as sync_revision, ' +
-        'created_at, updated_at from public.projects ' +
-        'where owner_user_id is null and ' + predicate + ' limit 2 for update',
+          'active_knowledge_version::float8 as active_knowledge_version, sync_revision::float8 as sync_revision, ' +
+          'created_at, updated_at from public.projects ' +
+          'where owner_user_id is null and ' +
+          predicate +
+          ' limit 2 for update',
         [projectRef],
       );
       if (found.rows.length > 1) throw new Error('AMBIGUOUS_WORKSPACE_REF');
@@ -511,9 +539,9 @@ export class AuthRepository {
       if (!row) return null;
       const updated = await client.query<AuthProjectRow>(
         'update public.projects set owner_user_id = $2 where id = $1 and owner_user_id is null ' +
-        'returning id, sync_id, owner_user_id, slug, name, status, ' +
-        'active_knowledge_version::float8 as active_knowledge_version, sync_revision::float8 as sync_revision, ' +
-        'created_at, updated_at',
+          'returning id, sync_id, owner_user_id, slug, name, status, ' +
+          'active_knowledge_version::float8 as active_knowledge_version, sync_revision::float8 as sync_revision, ' +
+          'created_at, updated_at',
         [row.id, ownerUserId],
       );
       return updated.rows[0] ?? null;
@@ -532,33 +560,61 @@ export class AuthRepository {
       values.push(value);
       where.push(clause.replace('?', `$${values.length}`));
     };
-    if (filters.ownerUserId) add('created_by_user_id = ?::uuid', filters.ownerUserId);
+    if (filters.ownerUserId)
+      add('created_by_user_id = ?::uuid', filters.ownerUserId);
     if (!filters.includeArchive) where.push('is_archived = false');
     if (filters.status) add('status = ?', filters.status);
     if (filters.type) add('type = ?', filters.type);
     const result = await this.postgres.query<AuthWorkspaceIdeaRow>(
       `select ${WORKSPACE_IDEA_SELECT} from public.global_workspace_ideas` +
-      (where.length ? ` where ${where.join(' and ')}` : '') +
-      ' order by id asc limit 2000',
+        (where.length ? ` where ${where.join(' and ')}` : '') +
+        ' order by id asc limit 2000',
       values,
     );
     return result.rows;
   }
 
   async createWorkspaceIdea(
-    values: Required<Pick<AuthWorkspaceIdeaValues, 'title' | 'status' | 'type' | 'scope' | 'priority' | 'origin' | 'tags' | 'owner_links' | 'summary' | 'story_value' | 'constraints' | 'notes'>> &
+    values: Required<
+      Pick<
+        AuthWorkspaceIdeaValues,
+        | 'title'
+        | 'status'
+        | 'type'
+        | 'scope'
+        | 'priority'
+        | 'origin'
+        | 'tags'
+        | 'owner_links'
+        | 'summary'
+        | 'story_value'
+        | 'constraints'
+        | 'notes'
+      >
+    > &
       Pick<AuthWorkspaceIdeaValues, 'created_project_ref'>,
     actorUserId: string,
   ): Promise<AuthWorkspaceIdeaRow> {
     const result = await this.postgres.query<AuthWorkspaceIdeaRow>(
       'insert into public.global_workspace_ideas (title, status, type, scope, priority, origin, tags, ' +
-      'owner_links, summary, story_value, constraints, notes, created_project_ref, created_by_user_id, updated_by_user_id) ' +
-      'values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::uuid,$14::uuid) ' +
-      `returning ${WORKSPACE_IDEA_SELECT}`,
+        'owner_links, summary, story_value, constraints, notes, created_project_ref, created_by_user_id, updated_by_user_id) ' +
+        'values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::uuid,$14::uuid) ' +
+        `returning ${WORKSPACE_IDEA_SELECT}`,
       [
-        values.title, values.status, values.type, values.scope, values.priority, values.origin,
-        values.tags, values.owner_links, values.summary, values.story_value, values.constraints,
-        values.notes, values.created_project_ref ?? null, actorUserId,
+        values.title,
+        values.status,
+        values.type,
+        values.scope,
+        values.priority,
+        values.origin,
+        values.tags,
+        values.owner_links,
+        values.summary,
+        values.story_value,
+        values.constraints,
+        values.notes,
+        values.created_project_ref ?? null,
+        actorUserId,
       ],
     );
     const row = result.rows[0];
@@ -587,14 +643,16 @@ export class AuthRepository {
     }
     const result = await this.postgres.query<AuthWorkspaceIdeaRow>(
       `update public.global_workspace_ideas set ${sets.join(', ')} where id = $1${owner} ` +
-      `returning ${WORKSPACE_IDEA_SELECT}`,
+        `returning ${WORKSPACE_IDEA_SELECT}`,
       values,
     );
     return result.rows[0] ?? null;
   }
 
   async findActiveWorkspaceIdeaOwner(id: number): Promise<string | null> {
-    const result = await this.postgres.query<QueryResultRow & { created_by_user_id: string }>(
+    const result = await this.postgres.query<
+      QueryResultRow & { created_by_user_id: string }
+    >(
       'select created_by_user_id from public.global_workspace_ideas where id = $1 and is_archived = false',
       [id],
     );
@@ -605,7 +663,10 @@ export class AuthRepository {
    * Promotes an author's own idea into a new project atomically (project, provenance idea, source link).
    * Throws WORKSPACE_IDEA_AUTHOR_INVALID | WORKSPACE_IDEA_NOT_FOUND | WORKSPACE_IDEA_ALREADY_LINKED.
    */
-  async createProjectFromWorkspaceIdea(id: number, ownerUserId: string): Promise<string> {
+  async createProjectFromWorkspaceIdea(
+    id: number,
+    ownerUserId: string,
+  ): Promise<string> {
     return this.postgres.transaction(async (client) => {
       const author = await client.query(
         "select 1 from public.app_users where id = $1::uuid and status = 'active' and role in ('editor', 'admin')",
@@ -613,23 +674,31 @@ export class AuthRepository {
       );
       if (!author.rows[0]) throw new Error('WORKSPACE_IDEA_AUTHOR_INVALID');
 
-      const found = await client.query<QueryResultRow & {
-        title: string; summary: string; story_value: string; constraints: string; notes: string;
-        priority: string; created_project_ref: string | null;
-      }>(
+      const found = await client.query<
+        QueryResultRow & {
+          title: string;
+          summary: string;
+          story_value: string;
+          constraints: string;
+          notes: string;
+          priority: string;
+          created_project_ref: string | null;
+        }
+      >(
         'select title, summary, story_value, constraints, notes, priority, created_project_ref ' +
-        'from public.global_workspace_ideas ' +
-        'where id = $1 and created_by_user_id = $2::uuid and is_archived = false for update',
+          'from public.global_workspace_ideas ' +
+          'where id = $1 and created_by_user_id = $2::uuid and is_archived = false for update',
         [id, ownerUserId],
       );
       const idea = found.rows[0];
       if (!idea) throw new Error('WORKSPACE_IDEA_NOT_FOUND');
-      if (idea.created_project_ref !== null) throw new Error('WORKSPACE_IDEA_ALREADY_LINKED');
+      if (idea.created_project_ref !== null)
+        throw new Error('WORKSPACE_IDEA_ALREADY_LINKED');
 
       const project = await client.query<QueryResultRow & { id: string }>(
-        "insert into public.projects (owner_user_id, name, slug, status) values ($1::uuid, $2, " +
-        "'workspace-idea-' || $3::text || '-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8), 'ACTIVE') " +
-        'returning id',
+        'insert into public.projects (owner_user_id, name, slug, status) values ($1::uuid, $2, ' +
+          "'workspace-idea-' || $3::text || '-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8), 'ACTIVE') " +
+          'returning id',
         [ownerUserId, idea.title, id],
       );
       const projectId = project.rows[0]?.id;
@@ -638,8 +707,8 @@ export class AuthRepository {
       const sourceKey = `workspace-idea:${id}`;
       await client.query(
         'insert into public.story_ideas (project_id, source_key, title, summary, content_md, status, priority, ' +
-        'origin, created_by_type, created_by_id, source_ref, metadata_json) ' +
-        "values ($1::uuid, $2, $3, $4, $5, 'INBOX', $6, 'WORKSPACE_IDEA', 'AUTHOR', $7, $2, $8::jsonb)",
+          'origin, created_by_type, created_by_id, source_ref, metadata_json) ' +
+          "values ($1::uuid, $2, $3, $4, $5, 'INBOX', $6, 'WORKSPACE_IDEA', 'AUTHOR', $7, $2, $8::jsonb)",
         [
           projectId,
           sourceKey,
@@ -649,14 +718,18 @@ export class AuthRepository {
             `\n\n## Ràng buộc\n\n${idea.constraints}\n\n## Ghi chú\n\n${idea.notes}`,
           idea.priority,
           ownerUserId,
-          JSON.stringify({ workspaceIdeaId: `WIDEA-${String(id).padStart(4, '0')}` }),
+          JSON.stringify({
+            workspaceIdeaId: `WIDEA-${String(id).padStart(4, '0')}`,
+          }),
         ],
       );
 
       // Seed the idea's fields as approved author canon so the AI can build on them immediately.
       const canon = buildWorkspaceIdeaCanon(idea);
       if (canon) {
-        const seeded = await client.query<QueryResultRow & { result: { id: string } }>(
+        const seeded = await client.query<
+          QueryResultRow & { result: { id: string } }
+        >(
           'select public.sync_story_document_from_author(' +
             'p_project_id => $1::uuid, p_author_id => $2::uuid, p_sync_id => gen_random_uuid(), ' +
             "p_document_type => 'CANON', p_slug => $3, p_title => $4, p_source_ref => $5, " +
@@ -685,7 +758,7 @@ export class AuthRepository {
 
       await client.query(
         'update public.global_workspace_ideas set created_project_ref = $2, updated_by_user_id = $3::uuid, ' +
-        'updated_at = now() where id = $1',
+          'updated_at = now() where id = $1',
         [id, projectId, ownerUserId],
       );
       return projectId;
@@ -699,7 +772,7 @@ export class AuthRepository {
   ): Promise<{ claimed: boolean; response: unknown }> {
     const inserted = await this.postgres.query<QueryResultRow & { id: string }>(
       'insert into public.gpt_action_idempotency (project_id, idempotency_key, operation) ' +
-      'values ($1, $2, $3) on conflict (project_id, idempotency_key) do nothing returning id',
+        'values ($1, $2, $3) on conflict (project_id, idempotency_key) do nothing returning id',
       [projectId, key, operation],
     );
     if (inserted.rows[0]) return { claimed: true, response: null };
@@ -707,12 +780,13 @@ export class AuthRepository {
       QueryResultRow & { operation: string; response_json: unknown }
     >(
       'select operation, response_json from public.gpt_action_idempotency ' +
-      'where project_id = $1 and idempotency_key = $2',
+        'where project_id = $1 and idempotency_key = $2',
       [projectId, key],
     );
     const row = existing.rows[0];
     if (!row) return { claimed: false, response: null };
-    if (row.operation !== operation) throw new Error('IDEMPOTENCY_OPERATION_MISMATCH');
+    if (row.operation !== operation)
+      throw new Error('IDEMPOTENCY_OPERATION_MISMATCH');
     return { claimed: false, response: row.response_json };
   }
 
@@ -724,20 +798,26 @@ export class AuthRepository {
   ): Promise<void> {
     await this.postgres.query(
       'update public.gpt_action_idempotency set response_json = $3, completed_at = $4 ' +
-      'where project_id = $1 and idempotency_key = $2',
+        'where project_id = $1 and idempotency_key = $2',
       [projectId, key, response, completedAt],
     );
   }
 
-  async releaseProjectIdempotency(projectId: string, key: string): Promise<void> {
+  async releaseProjectIdempotency(
+    projectId: string,
+    key: string,
+  ): Promise<void> {
     await this.postgres.query(
       'delete from public.gpt_action_idempotency ' +
-      'where project_id = $1 and idempotency_key = $2 and completed_at is null',
+        'where project_id = $1 and idempotency_key = $2 and completed_at is null',
       [projectId, key],
     );
   }
 
-  async issueStoryKnowledgeVersion(projectId: string, reason: string): Promise<number> {
+  async issueStoryKnowledgeVersion(
+    projectId: string,
+    reason: string,
+  ): Promise<number> {
     return this.postgres.transaction(async (client) => {
       const project = await client.query<
         QueryResultRow & { active_knowledge_version: string | number }
@@ -752,7 +832,7 @@ export class AuthRepository {
       }
       await client.query(
         'insert into public.knowledge_versions (project_id, version, hash, reason) ' +
-        'values ($1::uuid, $2::bigint, md5($1::uuid::text || \':\' || $2::bigint::text || \':\' || clock_timestamp()::text), $3)',
+          "values ($1::uuid, $2::bigint, md5($1::uuid::text || ':' || $2::bigint::text || ':' || clock_timestamp()::text), $3)",
         [projectId, nextVersion, reason],
       );
       await client.query(
@@ -776,7 +856,12 @@ export class AuthRepository {
       throw new Error('Invalid publisher credential hash');
     }
     const result = await this.postgres.query<
-      QueryResultRow & { id: string; user_id: string; project_id: string; open_id: string }
+      QueryResultRow & {
+        id: string;
+        user_id: string;
+        project_id: string;
+        open_id: string;
+      }
     >(
       `update public.gpt_access_credentials as credential
        set last_used_at = $2
@@ -802,7 +887,7 @@ export class AuthRepository {
   ): Promise<number> {
     const result = await this.postgres.query(
       'update public.gpt_access_credentials set revoked_at = $2 ' +
-      'where user_id = $1 and revoked_at is null',
+        'where user_id = $1 and revoked_at is null',
       [userId, revokedAt],
     );
     return result.rowCount ?? 0;
@@ -815,7 +900,12 @@ export class AuthRepository {
     token_prefix: string;
   } | null> {
     const result = await this.postgres.query<
-      QueryResultRow & { id: string; label: string | null; open_id: string; token_prefix: string }
+      QueryResultRow & {
+        id: string;
+        label: string | null;
+        open_id: string;
+        token_prefix: string;
+      }
     >(
       'select id, label, open_id, token_prefix from public.gpt_access_credentials where id = $1 limit 1',
       [id],
@@ -845,11 +935,11 @@ export class AuthRepository {
   }): Promise<void> {
     await this.postgres.query(
       'insert into public.ai_project_credentials ' +
-      '(project_id, provider, ciphertext, nonce, auth_tag, key_version, updated_by_user_id, updated_at) ' +
-      'values ($1, $2, $3, $4, $5, $6, $7, $8) ' +
-      'on conflict (project_id, provider) do update set ' +
-      'ciphertext = excluded.ciphertext, nonce = excluded.nonce, auth_tag = excluded.auth_tag, ' +
-      'key_version = excluded.key_version, updated_by_user_id = excluded.updated_by_user_id, updated_at = excluded.updated_at',
+        '(project_id, provider, ciphertext, nonce, auth_tag, key_version, updated_by_user_id, updated_at) ' +
+        'values ($1, $2, $3, $4, $5, $6, $7, $8) ' +
+        'on conflict (project_id, provider) do update set ' +
+        'ciphertext = excluded.ciphertext, nonce = excluded.nonce, auth_tag = excluded.auth_tag, ' +
+        'key_version = excluded.key_version, updated_by_user_id = excluded.updated_by_user_id, updated_at = excluded.updated_at',
       [
         input.projectId,
         input.provider,
@@ -880,15 +970,25 @@ export class AuthRepository {
   ): Promise<AuthAiProjectCredentialRow | null> {
     const result = await this.postgres.query<AuthAiProjectCredentialRow>(
       'select project_id, provider, ciphertext, nonce, auth_tag, key_version, updated_by_user_id, updated_at ' +
-      'from public.ai_project_credentials where project_id = $1 and provider = $2 limit 1',
+        'from public.ai_project_credentials where project_id = $1 and provider = $2 limit 1',
       [projectId, provider],
     );
     return result.rows[0] ?? null;
   }
 
-  async getProjectOwner(projectId: string): Promise<{ id: string; owner_user_id: string | null; slug: string; name: string } | null> {
+  async getProjectOwner(projectId: string): Promise<{
+    id: string;
+    owner_user_id: string | null;
+    slug: string;
+    name: string;
+  } | null> {
     const result = await this.postgres.query<
-      QueryResultRow & { id: string; owner_user_id: string | null; slug: string; name: string }
+      QueryResultRow & {
+        id: string;
+        owner_user_id: string | null;
+        slug: string;
+        name: string;
+      }
     >(
       'select id, owner_user_id, slug, name from public.projects where id = $1 limit 1',
       [projectId],
@@ -897,11 +997,21 @@ export class AuthRepository {
   }
 
   async listProjectSummariesByIds(projectIds: string[]): Promise<
-    Array<{ id: string; name: string; slug: string; owner_user_id: string | null }>
+    Array<{
+      id: string;
+      name: string;
+      slug: string;
+      owner_user_id: string | null;
+    }>
   > {
     if (!projectIds.length) return [];
     const result = await this.postgres.query<
-      QueryResultRow & { id: string; name: string; slug: string; owner_user_id: string | null }
+      QueryResultRow & {
+        id: string;
+        name: string;
+        slug: string;
+        owner_user_id: string | null;
+      }
     >(
       'select id, name, slug, owner_user_id from public.projects where id = any($1::uuid[])',
       [projectIds],
@@ -920,7 +1030,7 @@ export class AuthRepository {
       }
     >(
       'select ai_supporter_learning_enabled, ai_supporter_learning_updated_at ' +
-      'from public.projects where id = $1 limit 1',
+        'from public.projects where id = $1 limit 1',
       [projectId],
     );
     return result.rows[0] ?? null;
@@ -941,8 +1051,8 @@ export class AuthRepository {
       }
     >(
       'update public.projects set ai_supporter_learning_enabled = $2, ' +
-      'ai_supporter_learning_updated_at = $3 where id = $1 ' +
-      'returning ai_supporter_learning_enabled, ai_supporter_learning_updated_at',
+        'ai_supporter_learning_updated_at = $3 where id = $1 ' +
+        'returning ai_supporter_learning_enabled, ai_supporter_learning_updated_at',
       [projectId, enabled, updatedAt],
     );
     return result.rows[0] ?? null;
@@ -959,13 +1069,16 @@ export class AuthRepository {
         "select 1 from public.app_users where id = $1 and status = 'active' and role = 'admin'",
         [input.requestedByUserId],
       );
-      if (!admin.rowCount) throw new Error('WORKSPACE_OWNER_TRANSFER_ADMIN_REQUIRED');
+      if (!admin.rowCount)
+        throw new Error('WORKSPACE_OWNER_TRANSFER_ADMIN_REQUIRED');
 
-      const project = await client.query<QueryResultRow & { owner_user_id: string | null }>(
-        'select owner_user_id from public.projects where id = $1 for update',
-        [input.projectId],
-      );
-      if (!project.rowCount) throw new Error('WORKSPACE_OWNER_TRANSFER_NOT_FOUND');
+      const project = await client.query<
+        QueryResultRow & { owner_user_id: string | null }
+      >('select owner_user_id from public.projects where id = $1 for update', [
+        input.projectId,
+      ]);
+      if (!project.rowCount)
+        throw new Error('WORKSPACE_OWNER_TRANSFER_NOT_FOUND');
       if (project.rows[0]?.owner_user_id !== input.currentOwnerUserId) {
         throw new Error('WORKSPACE_OWNER_TRANSFER_OWNER_CHANGED');
       }
@@ -977,19 +1090,27 @@ export class AuthRepository {
         "select 1 from public.app_users where id = $1 and status = 'active' and role in ('editor', 'admin')",
         [input.requestedOwnerUserId],
       );
-      if (!target.rowCount) throw new Error('WORKSPACE_OWNER_TRANSFER_TARGET_INVALID');
+      if (!target.rowCount)
+        throw new Error('WORKSPACE_OWNER_TRANSFER_TARGET_INVALID');
 
       await client.query(
         'insert into public.workspace_owner_transfer_requests (project_id, current_owner_user_id, requested_owner_user_id, requested_by_user_id) values ($1, $2, $3, $4)',
-        [input.projectId, input.currentOwnerUserId, input.requestedOwnerUserId, input.requestedByUserId],
+        [
+          input.projectId,
+          input.currentOwnerUserId,
+          input.requestedOwnerUserId,
+          input.requestedByUserId,
+        ],
       );
     });
   }
 
-  async listWorkspaceOwnerTransferRequests(scope: {
-    currentOwnerUserId?: string;
-    pendingOnly?: boolean;
-  } = {}): Promise<AuthWorkspaceOwnerTransferRow[]> {
+  async listWorkspaceOwnerTransferRequests(
+    scope: {
+      currentOwnerUserId?: string;
+      pendingOnly?: boolean;
+    } = {},
+  ): Promise<AuthWorkspaceOwnerTransferRow[]> {
     const values: unknown[] = [];
     const where: string[] = [];
     if (scope.currentOwnerUserId) {
@@ -1000,13 +1121,14 @@ export class AuthRepository {
     const whereSql = where.length ? 'where ' + where.join(' and ') : '';
     const result = await this.postgres.query<AuthWorkspaceOwnerTransferRow>(
       'select request.id, request.project_id, request.current_owner_user_id, ' +
-      'request.requested_owner_user_id, request.requested_by_user_id, request.status, request.created_at, ' +
-      'project.name as project_name, project.slug as project_slug, ' +
-      'owner.display_name as requested_owner_display_name, owner.email as requested_owner_email ' +
-      'from public.workspace_owner_transfer_requests request ' +
-      'join public.projects project on project.id = request.project_id ' +
-      'left join public.app_users owner on owner.id = request.requested_owner_user_id ' +
-      whereSql + ' order by request.created_at desc',
+        'request.requested_owner_user_id, request.requested_by_user_id, request.status, request.created_at, ' +
+        'project.name as project_name, project.slug as project_slug, ' +
+        'owner.display_name as requested_owner_display_name, owner.email as requested_owner_email ' +
+        'from public.workspace_owner_transfer_requests request ' +
+        'join public.projects project on project.id = request.project_id ' +
+        'left join public.app_users owner on owner.id = request.requested_owner_user_id ' +
+        whereSql +
+        ' order by request.created_at desc',
       values,
     );
     return result.rows;
@@ -1029,20 +1151,22 @@ export class AuthRepository {
         status: 'PENDING' | 'APPROVED' | 'REJECTED';
       }>(
         'select id, project_id, current_owner_user_id, requested_owner_user_id, status ' +
-        'from public.workspace_owner_transfer_requests where id = $1 for update',
+          'from public.workspace_owner_transfer_requests where id = $1 for update',
         [requestId],
       );
       const transfer = request.rows[0];
       if (!transfer) throw new Error('WORKSPACE_OWNER_TRANSFER_NOT_FOUND');
-      if (transfer.status !== 'PENDING') throw new Error('WORKSPACE_OWNER_TRANSFER_NOT_PENDING');
+      if (transfer.status !== 'PENDING')
+        throw new Error('WORKSPACE_OWNER_TRANSFER_NOT_PENDING');
       if (transfer.current_owner_user_id !== currentOwnerUserId) {
         throw new Error('WORKSPACE_OWNER_TRANSFER_FORBIDDEN');
       }
 
-      const project = await client.query<QueryResultRow & { owner_user_id: string | null }>(
-        'select owner_user_id from public.projects where id = $1 for update',
-        [transfer.project_id],
-      );
+      const project = await client.query<
+        QueryResultRow & { owner_user_id: string | null }
+      >('select owner_user_id from public.projects where id = $1 for update', [
+        transfer.project_id,
+      ]);
       if (project.rows[0]?.owner_user_id !== currentOwnerUserId) {
         throw new Error('WORKSPACE_OWNER_TRANSFER_OWNER_CHANGED');
       }
@@ -1052,7 +1176,8 @@ export class AuthRepository {
           "select 1 from public.app_users where id = $1 and status = 'active' and role in ('editor', 'admin')",
           [transfer.requested_owner_user_id],
         );
-        if (!target.rowCount) throw new Error('WORKSPACE_OWNER_TRANSFER_TARGET_INVALID');
+        if (!target.rowCount)
+          throw new Error('WORKSPACE_OWNER_TRANSFER_TARGET_INVALID');
         await client.query(
           'update public.projects set owner_user_id = $2 where id = $1',
           [transfer.project_id, transfer.requested_owner_user_id],
@@ -1065,7 +1190,7 @@ export class AuthRepository {
         [requestId, status],
       );
       await client.query(
-        'insert into public.audit_logs (actor_id, action, entity_type, entity_id, metadata) values ($1, $2, \'projects\', $3, $4::jsonb)',
+        "insert into public.audit_logs (actor_id, action, entity_type, entity_id, metadata) values ($1, $2, 'projects', $3, $4::jsonb)",
         [
           currentOwnerUserId,
           'workspace.owner_transfer.' + decision.toLowerCase(),
@@ -1073,7 +1198,8 @@ export class AuthRepository {
           JSON.stringify({
             requestId,
             previousOwnerUserId: currentOwnerUserId,
-            nextOwnerUserId: decision === 'APPROVE' ? transfer.requested_owner_user_id : null,
+            nextOwnerUserId:
+              decision === 'APPROVE' ? transfer.requested_owner_user_id : null,
           }),
         ],
       );
@@ -1084,7 +1210,9 @@ export class AuthRepository {
     identifier: string,
     column: 'email' | 'username',
   ): Promise<TestAccountLookup | null> {
-    const result = await this.postgres.query<TestAccountLookup & QueryResultRow>(
+    const result = await this.postgres.query<
+      TestAccountLookup & QueryResultRow
+    >(
       `select id, email
        from public.app_users
        where ${column} = $1 and is_test_account = true
@@ -1145,7 +1273,9 @@ export class AuthRepository {
   }
 
   async isSessionRevoked(fingerprint: string): Promise<boolean> {
-    const result = await this.postgres.query<QueryResultRow & { exists: boolean }>(
+    const result = await this.postgres.query<
+      QueryResultRow & { exists: boolean }
+    >(
       `select exists (
          select 1 from public.revoked_auth_sessions
          where session_fingerprint = $1
@@ -1350,7 +1480,9 @@ export class AuthRepository {
     });
   }
 
-  async listAuthorAccessRequests(limit = 200): Promise<AuthorAccessRequestRow[]> {
+  async listAuthorAccessRequests(
+    limit = 200,
+  ): Promise<AuthorAccessRequestRow[]> {
     const safeLimit = Math.max(1, Math.min(500, Math.trunc(limit)));
     const result = await this.postgres.query<AuthorAccessRequestRow>(
       `select id, user_id, requested_role, status, requested_at,
@@ -1454,7 +1586,9 @@ export class AuthRepository {
         extra.actorExternalId ?? null,
         extra.storyTargetType ?? null,
         extra.storyTargetId ?? null,
-        extra.payloadJson === undefined ? null : JSON.stringify(extra.payloadJson),
+        extra.payloadJson === undefined
+          ? null
+          : JSON.stringify(extra.payloadJson),
       ],
     );
   }
@@ -1588,7 +1722,9 @@ export class AuthRepository {
   }
 
   async deleteAppUser(id: string): Promise<void> {
-    await this.postgres.query('delete from public.app_users where id = $1', [id]);
+    await this.postgres.query('delete from public.app_users where id = $1', [
+      id,
+    ]);
   }
 
   async findAppUser(id: string): Promise<AuthAppUserRow | null> {
@@ -1679,7 +1815,8 @@ export class AuthRepository {
         [authUserId],
       );
       // Email already owned by another row but not verified by Supabase.
-      if (!created.rows[0]) throw new Error('APP_USER_EMAIL_UNVERIFIED_CONFLICT');
+      if (!created.rows[0])
+        throw new Error('APP_USER_EMAIL_UNVERIFIED_CONFLICT');
       return created.rows[0];
     });
   }
@@ -1701,10 +1838,7 @@ export class AuthRepository {
 
     const current = await this.postgres.query<
       QueryResultRow & { registration_site: string | null }
-    >(
-      'select registration_site from public.app_users where id = $1',
-      [id],
-    );
+    >('select registration_site from public.app_users where id = $1', [id]);
     return current.rows[0]?.registration_site ?? null;
   }
 }

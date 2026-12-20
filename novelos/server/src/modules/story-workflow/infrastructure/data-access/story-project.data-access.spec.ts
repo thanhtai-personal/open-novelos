@@ -56,7 +56,9 @@ describe('StoryProjectDataAccess SelfHosted project routing', () => {
 
   it('routes idempotency claim, completion, release and knowledge version through SelfHosted', async () => {
     const authRepository = {
-      claimProjectIdempotency: jest.fn().mockResolvedValue({ claimed: true, response: null }),
+      claimProjectIdempotency: jest
+        .fn()
+        .mockResolvedValue({ claimed: true, response: null }),
       completeProjectIdempotency: jest.fn().mockResolvedValue(undefined),
       releaseProjectIdempotency: jest.fn().mockResolvedValue(undefined),
       issueStoryKnowledgeVersion: jest.fn().mockResolvedValue(5),
@@ -68,23 +70,37 @@ describe('StoryProjectDataAccess SelfHosted project routing', () => {
       authRepository as never,
     );
 
-    await expect(access.claimIdempotency('project-1', 'key-1', 'draft')).resolves.toEqual({
+    await expect(
+      access.claimIdempotency('project-1', 'key-1', 'draft'),
+    ).resolves.toEqual({
       claimed: true,
       response: null,
     });
     await access.completeIdempotency('project-1', 'key-1', { ok: true });
     await access.releaseIdempotency('project-1', 'key-2');
-    await expect(access.issueKnowledgeVersion('project-1', 'approved')).resolves.toBe(5);
+    await expect(
+      access.issueKnowledgeVersion('project-1', 'approved'),
+    ).resolves.toBe(5);
 
-    expect(authRepository.claimProjectIdempotency).toHaveBeenCalledWith('project-1', 'key-1', 'draft');
+    expect(authRepository.claimProjectIdempotency).toHaveBeenCalledWith(
+      'project-1',
+      'key-1',
+      'draft',
+    );
     expect(authRepository.completeProjectIdempotency).toHaveBeenCalledWith(
       'project-1',
       'key-1',
       { ok: true },
       expect.any(String),
     );
-    expect(authRepository.releaseProjectIdempotency).toHaveBeenCalledWith('project-1', 'key-2');
-    expect(authRepository.issueStoryKnowledgeVersion).toHaveBeenCalledWith('project-1', 'approved');
+    expect(authRepository.releaseProjectIdempotency).toHaveBeenCalledWith(
+      'project-1',
+      'key-2',
+    );
+    expect(authRepository.issueStoryKnowledgeVersion).toHaveBeenCalledWith(
+      'project-1',
+      'approved',
+    );
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 });

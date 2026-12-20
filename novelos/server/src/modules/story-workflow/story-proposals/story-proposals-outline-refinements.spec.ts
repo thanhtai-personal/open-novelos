@@ -1,4 +1,7 @@
-import { createService, baseDto } from './story-proposals-test-helpers';
+import {
+  createService,
+  baseDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService structured outline proposal', () => {
   it('requires graph units for higher semantic levels even when stored as CHAPTER_OUTLINE', async () => {

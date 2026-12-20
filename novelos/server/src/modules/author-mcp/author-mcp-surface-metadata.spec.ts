@@ -65,7 +65,7 @@ describe('author MCP surface metadata', () => {
         'then continue the requested task using direct NovelOS tools',
       );
       expect(client.getInstructions()).toContain(
-        'Author Hub is the only ChatGPT NovelOS visual surface',
+        'Author Hub is the only NovelOS visual surface',
       );
       expect(client.getInstructions()).toContain(
         'NovelOS Author Home (show_author_hub)',
@@ -94,9 +94,11 @@ describe('author MCP surface metadata', () => {
         RESOURCE_URIS.home,
       );
       expect(showAuthorHub?.description).toContain(
-        'Read-only eight-action thread-panel launcher',
+        'Read-only thread-panel launcher',
       );
-      expect(showAuthorHub?.description).toContain('eight-action');
+      expect(showAuthorHub?.description).toContain(
+        'Author Hub action launcher',
+      );
       expect(showAuthorHub?.description).toContain(
         'call once on the first NovelOS task',
       );
@@ -110,8 +112,12 @@ describe('author MCP surface metadata', () => {
       expect(listAuthorSurfaces?.description).toContain(
         'single NovelOS visual surface',
       );
-      expect(getStoryProgress?.description).toContain('call show_author_hub once on the first NovelOS task');
-      expect(getStoryProgress?.description).toContain('eight-action thread panel');
+      expect(getStoryProgress?.description).toContain(
+        'Use getStoryProgress for progress/status analysis',
+      );
+      expect(getStoryProgress?.description).toContain(
+        'Read CURRENT-project chapter/outline progress',
+      );
       expect(getStoryProgress?.description).not.toContain(
         'visual dashboard or a broad project progress/status overview',
       );

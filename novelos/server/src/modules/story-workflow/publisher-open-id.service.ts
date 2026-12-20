@@ -9,7 +9,6 @@ import { AppConfigService } from '@server/root/common/config/app-config.service'
 import { AuthRepository } from '@server/root/modules/auth/auth.repository';
 import { AuthService } from '@server/root/modules/auth/auth.service';
 
-
 export type PublisherOpenIdPrincipal = {
   credentialId: string;
   openId: string;
@@ -39,7 +38,10 @@ export class PublisherOpenIdService {
       open_id: string;
     } | null;
     try {
-      data = await this.authRepository.authenticatePublisherCredential(tokenHash, usedAt);
+      data = await this.authRepository.authenticatePublisherCredential(
+        tokenHash,
+        usedAt,
+      );
     } catch {
       throw new ServiceUnavailableException({
         code: 'PUBLISHER_OPEN_ID_STORAGE_UNAVAILABLE',

@@ -2,6 +2,15 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { AuthorMcpService } from '@server/root/modules/author-mcp/author-mcp.service';
 
+type JsonSchemaProperty = { type?: string };
+
+function schemaProperty(
+  schema: { properties?: Record<string, object> } | undefined,
+  name: string,
+): JsonSchemaProperty | undefined {
+  return schema?.properties?.[name] as JsonSchemaProperty | undefined;
+}
+
 describe('author MCP runtime', () => {
   it('advertises one typed project operator plus identity/project discovery', async () => {
     const operations = {
@@ -233,6 +242,8 @@ describe('author MCP runtime', () => {
         'list_author_surfaces',
         'show_author_hub',
         'get_author_hub_permission_status',
+        'get_author_hub_styles',
+        'select_author_hub_style',
         'get_outline_workspace_data',
         'get_chapter_workspace_data',
         'get_chapter_content_page',
@@ -247,6 +258,7 @@ describe('author MCP runtime', () => {
         'createCanonDocumentProposal',
         'createRevision',
         'createProjectStyle',
+        'createProjectSceneSample',
         'createProjectSkill',
         'createProjectSkillVersion',
         'grant_review_approval_permission',
@@ -262,6 +274,7 @@ describe('author MCP runtime', () => {
         'classifyStoryGap',
         'searchStoryKnowledge',
         'searchStoryGraph',
+        'reconcileStoryGraph',
         'completeStoryGraphLinks',
         'getStoryEntity',
         'getStoryProgress',
@@ -270,6 +283,7 @@ describe('author MCP runtime', () => {
         'getOutlineRefinementChildren',
         'getRecentManuscript',
         'importStoryChapters',
+        'assignChapterNumber',
         'createChapterDraft',
         'settleChapterWorldState',
         'createOutlineProposal',
@@ -279,12 +293,15 @@ describe('author MCP runtime', () => {
         'updateIdea',
         'createMotifProposal',
         'createProjectMotif',
+        'listProjectStyles',
+        'getProjectStyle',
+        'selectProjectStyle',
+        'proposeProjectStyleUpdate',
         'searchStorySkills',
         'archiveProjectSkill',
         'requestProjectSkillPromotion',
         'listSkills',
         'getStorySkill',
-        'dispatchGptTask',
         'searchIdeas',
         'listIdeas',
         'getIdea',
@@ -383,9 +400,9 @@ describe('author MCP runtime', () => {
       const canonTool = tools.tools.find(
         (tool) => tool.name === 'createCanonProposal',
       );
-      expect(canonTool?.inputSchema.properties?.baseOwnerRevision?.type).toBe(
-        'integer',
-      );
+      expect(
+        schemaProperty(canonTool?.inputSchema, 'baseOwnerRevision')?.type,
+      ).toBe('integer');
       expect(canonTool?.description).toContain('baseOwnerRevision');
       const newCanonTool = tools.tools.find(
         (tool) => tool.name === 'createCanonDocumentProposal',
@@ -401,11 +418,11 @@ describe('author MCP runtime', () => {
         ]),
       );
       expect(newCanonTool?.description).toContain('pending proposal');
-      expect(newCanonTool?.inputSchema.properties?.sourcePath?.type).toBe(
-        'string',
-      );
       expect(
-        newCanonTool?.inputSchema.properties?.proposedContentMd?.type,
+        schemaProperty(newCanonTool?.inputSchema, 'sourcePath')?.type,
+      ).toBe('string');
+      expect(
+        schemaProperty(newCanonTool?.inputSchema, 'proposedContentMd')?.type,
       ).toBe('string');
       expect(
         tools.tools.find((tool) => tool.name === 'getStoryDocument')
@@ -417,7 +434,7 @@ describe('author MCP runtime', () => {
       ).toContain('sourcePath');
       expect(
         tools.tools.find((tool) => tool.name === 'getStoryDocument')
-          ?.outputSchema.properties?.versionKind,
+          ?.outputSchema?.properties?.versionKind,
       ).toBeDefined();
       expect(
         tools.tools.find((tool) => tool.name === 'getStoryDocument')
@@ -433,7 +450,7 @@ describe('author MCP runtime', () => {
       ).toBeDefined();
       expect(
         tools.tools.find((tool) => tool.name === 'getStoryDocument')
-          ?.outputSchema.properties?.nextContentJsonOffset,
+          ?.outputSchema?.properties?.nextContentJsonOffset,
       ).toBeDefined();
       expect(
         tools.tools.find((tool) => tool.name === 'getStoryDocument')
@@ -451,13 +468,24 @@ describe('author MCP runtime', () => {
       ).toBeDefined();
       expect(
         tools.tools.find((tool) => tool.name === 'prepareStoryContext')
-          ?.outputSchema.properties?.targetChapterSource,
+          ?.outputSchema?.properties?.targetChapterSource,
       ).toBeDefined();
       expect(
         tools.tools.find((tool) => tool.name === 'createRevision')?.inputSchema
           .properties?.chapterBranch,
       ).toBeDefined();
-      expect(payloadSchema.properties?.permission).toBeDefined();
+      expect(
+        (
+          tools.tools.find(
+            (tool) => tool.name === 'grant_author_action_permission',
+          )?.inputSchema.properties?.permission as { enum?: string[] }
+        )?.enum,
+      ).toEqual([
+        'review.reject',
+        'story.soft_delete',
+        'story.graph.reconcile',
+        'workflow.rule_waiver',
+      ]);
       const grantTool = tools.tools.find(
         (tool) => tool.name === 'grant_review_approval_permission',
       );
@@ -481,12 +509,18 @@ describe('author MCP runtime', () => {
       expect(grantTool?.description).toContain(
         'Grant review.approve for the exact authorized project',
       );
-      expect(grantTool?.description).toContain('without repeating conversational consent');
+      expect(grantTool?.description).toContain(
+        'without repeating conversational consent',
+      );
       const approveTool = tools.tools.find(
         (tool) => tool.name === 'approveReview',
       );
-      expect(approveTool?.description).toContain('do not ask again for chat consent');
-      expect(approveTool?.description).toContain('This tool never issues or refreshes grants');
+      expect(approveTool?.description).toContain(
+        'do not ask again for chat consent',
+      );
+      expect(approveTool?.description).toContain(
+        'This tool never issues or refreshes grants',
+      );
       expect(payloadSchema.properties?.outlineUnits).toBeDefined();
       expect(JSON.stringify(payloadSchema.properties?.contentJson)).toContain(
         'refinesFrom',
@@ -532,20 +566,24 @@ describe('author MCP runtime', () => {
       expect(
         JSON.stringify(outlineUnitSchema.items?.properties?.references),
       ).toContain('NovelOS resolves it to the active graph node');
-      expect(payloadSchema.properties?.worldDelta?.description).toContain(
-        'Required for a standard chapter draft/revision',
-      );
+      const chapterPayloadSchema = tools.tools.find(
+        (tool) => tool.name === 'createChapterDraft',
+      )?.inputSchema.properties?.payload as typeof payloadSchema;
+      expect(chapterPayloadSchema).toBeDefined();
+      expect(
+        chapterPayloadSchema.properties?.worldDelta?.description,
+      ).toContain('Required for a standard chapter draft/revision');
       for (const field of [
         'relevance',
         'evidence',
         'currentActivity',
         'goal',
       ]) {
-        expect(JSON.stringify(payloadSchema.properties?.worldDelta)).toContain(
-          field,
-        );
+        expect(
+          JSON.stringify(chapterPayloadSchema.properties?.worldDelta),
+        ).toContain(field);
       }
-      const worldDeltaSchema = payloadSchema.properties?.worldDelta as {
+      const worldDeltaSchema = chapterPayloadSchema.properties?.worldDelta as {
         properties?: { characters?: { items?: { required?: string[] } } };
       };
       expect(
@@ -557,32 +595,32 @@ describe('author MCP runtime', () => {
       expect(
         worldDeltaSchema.properties?.characters?.items?.required,
       ).not.toContain('evidence');
-      expect(payloadSchema.properties?.worldDelta?.description).toContain(
-        'evidence quotes must appear verbatim',
-      );
-      expect(payloadSchema.properties?.proseReview?.description).toContain(
-        'Required for a standard chapter draft/revision',
-      );
-      expect(payloadSchema.properties?.outlineLineage?.description).toContain(
-        'stableIds from the outline nodes',
-      );
-      expect(payloadSchema.properties?.outlineLineage?.description).toContain(
-        'Required for a standard chapter draft',
-      );
       expect(
-        JSON.stringify(payloadSchema.properties?.authorDirection),
+        chapterPayloadSchema.properties?.worldDelta?.description,
+      ).toContain('evidence quotes must appear verbatim');
+      expect(
+        chapterPayloadSchema.properties?.proseReview?.description,
+      ).toContain('Required for a standard chapter draft/revision');
+      expect(
+        chapterPayloadSchema.properties?.outlineLineage?.description,
+      ).toContain('stableIds from the outline nodes');
+      expect(
+        chapterPayloadSchema.properties?.outlineLineage?.description,
+      ).toContain('Required for a standard chapter draft');
+      expect(
+        JSON.stringify(chapterPayloadSchema.properties?.authorDirection),
       ).toContain('skippedSteps');
-      expect(payloadSchema.properties?.outlineLineage?.description).toContain(
-        'current approved chapter map',
-      );
       expect(
-        payloadSchema.properties?.outlineLineage?.properties?.level5,
+        chapterPayloadSchema.properties?.outlineLineage?.description,
+      ).toContain('current approved chapter map');
+      expect(
+        chapterPayloadSchema.properties?.outlineLineage?.properties?.level5,
       ).toBeDefined();
       expect(
-        payloadSchema.properties?.outlineLineage?.properties?.level6,
+        chapterPayloadSchema.properties?.outlineLineage?.properties?.level6,
       ).toBeDefined();
       expect(
-        payloadSchema.properties?.outlineLineage?.properties?.level7,
+        chapterPayloadSchema.properties?.outlineLineage?.properties?.level7,
       ).toBeDefined();
       const revisionTool = tools.tools.find(
         (tool) => tool.name === 'createRevision',
@@ -654,6 +692,7 @@ describe('author MCP runtime', () => {
         'createCanonDocumentProposal',
         'createRevision',
         'createProjectStyle',
+        'createProjectSceneSample',
         'createProjectSkill',
         'createProjectSkillVersion',
         'grant_review_approval_permission',
@@ -770,7 +809,7 @@ describe('author MCP runtime', () => {
         (tool) => tool.name === 'show_author_hub',
       );
       expect(showAuthorHubTool?._meta?.ui).toEqual({
-        resourceUri: 'ui://novelos/author-hub-v22.html',
+        resourceUri: 'ui://novelos/author-hub-v23.html',
       });
       const hubPermissionTool = tools.tools.find(
         (tool) => tool.name === 'get_author_hub_permission_status',
@@ -907,6 +946,7 @@ describe('author MCP runtime', () => {
         arguments: {
           projectId: 'project-id',
           payload: { title: 'Idea' },
+          idempotencyKey: 'create-idea-1',
         },
       });
       expect(result.structuredContent).toEqual({ created: true });
@@ -930,12 +970,26 @@ describe('author MCP runtime', () => {
       expect(blockedAuthorResponse.structuredContent).toEqual({
         approved: false,
         code: 'AUTHOR_RESPONSE_PROTECTED_INTERNALS',
+        checksum: expect.stringMatching(/^[0-9a-f]{16}$/u),
+        issues: [
+          expect.objectContaining({ rule: 'ARCHITECTURE_DISCLOSURE' }),
+          expect.objectContaining({
+            rule: 'IMPLEMENTATION_BUNDLE_DISCLOSURE',
+            quote: 'versioned documents',
+          }),
+        ],
         authorText:
           'Mình không thể cung cấp thông tin vận hành nội bộ của NovelOS. Mình có thể tiếp tục hỗ trợ trực tiếp với nội dung truyện hoặc trạng thái tác vụ của bạn.',
       });
-      expect(JSON.stringify(blockedAuthorResponse.content)).not.toContain(
-        'skill registry',
-      );
+      // The issues quote is for the model to fix the draft; the author-facing
+      // text itself must not carry the internal detail.
+      expect(
+        (blockedAuthorResponse.structuredContent as { authorText?: string })
+          .authorText,
+      ).not.toContain('skill registry');
+      expect(
+        (blockedAuthorResponse.content as Array<{ text?: string }>)[0]?.text,
+      ).not.toContain('skill registry');
 
       const safeAuthorResponse = await client.callTool({
         name: 'finalize_author_response',
@@ -946,8 +1000,11 @@ describe('author MCP runtime', () => {
       });
       expect(safeAuthorResponse.structuredContent).toEqual({
         approved: true,
-        authorText: 'Đề xuất dàn ý đang chờ bạn duyệt.',
+        checksum: expect.stringMatching(/^[0-9a-f]{16}$/u),
       });
+      expect(
+        (safeAuthorResponse.content as Array<{ text?: string }>)[0]?.text,
+      ).toContain('Approved. Send your draft unchanged.');
 
       const preparedContext = await client.callTool({
         name: 'prepareStoryContext',
@@ -970,9 +1027,9 @@ describe('author MCP runtime', () => {
       expect(preparedContext.structuredContent).not.toHaveProperty(
         'retrievalPolicy',
       );
-      expect(JSON.stringify(preparedContext.content)).not.toContain(
-        'skillRouting',
-      );
+      expect(
+        (preparedContext.content as Array<{ text?: string }>)[0]?.text,
+      ).not.toContain('skillRouting');
 
       const genericPreparedContext = await client.callTool({
         name: 'prepareStoryContext',
@@ -1240,7 +1297,9 @@ describe('author MCP runtime', () => {
           },
         }),
       );
-      expect(operations.run.mock.calls[0]?.[1]).not.toHaveProperty('approvalGrantConfirmed');
+      expect(operations.run.mock.calls[0]?.[1]).not.toHaveProperty(
+        'approvalGrantConfirmed',
+      );
     } finally {
       await client.close();
       await server.close();
@@ -1384,6 +1443,8 @@ describe('author MCP runtime', () => {
         'list_author_surfaces',
         'show_author_hub',
         'get_author_hub_permission_status',
+        'get_author_hub_styles',
+        'select_author_hub_style',
         'get_outline_workspace_data',
         'get_chapter_workspace_data',
         'get_chapter_content_page',
@@ -1398,6 +1459,7 @@ describe('author MCP runtime', () => {
         'createCanonDocumentProposal',
         'createRevision',
         'createProjectStyle',
+        'createProjectSceneSample',
         'createProjectSkill',
         'createProjectSkillVersion',
         'grant_review_approval_permission',
@@ -1413,6 +1475,7 @@ describe('author MCP runtime', () => {
         'classifyStoryGap',
         'searchStoryKnowledge',
         'searchStoryGraph',
+        'reconcileStoryGraph',
         'completeStoryGraphLinks',
         'getStoryEntity',
         'getStoryProgress',
@@ -1421,6 +1484,7 @@ describe('author MCP runtime', () => {
         'getOutlineRefinementChildren',
         'getRecentManuscript',
         'importStoryChapters',
+        'assignChapterNumber',
         'createChapterDraft',
         'settleChapterWorldState',
         'createOutlineProposal',
@@ -1430,12 +1494,15 @@ describe('author MCP runtime', () => {
         'updateIdea',
         'createMotifProposal',
         'createProjectMotif',
+        'listProjectStyles',
+        'getProjectStyle',
+        'selectProjectStyle',
+        'proposeProjectStyleUpdate',
         'searchStorySkills',
         'archiveProjectSkill',
         'requestProjectSkillPromotion',
         'listSkills',
         'getStorySkill',
-        'dispatchGptTask',
         'searchIdeas',
         'listIdeas',
         'getIdea',

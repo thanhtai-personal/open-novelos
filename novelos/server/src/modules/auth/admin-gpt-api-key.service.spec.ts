@@ -5,9 +5,9 @@ import { AuthRepository } from '@server/root/modules/auth/auth.repository';
 import { AdminGptApiKeyService } from '@server/root/modules/auth/admin-gpt-api-key.service';
 import type { AuthUser } from '@server/root/modules/auth/types/AuthUser.type';
 
-describe('AdminGptApiKeyService SelfHosted routing', () => {
+describe('AdminGptApiKeyService business-repository routing', () => {
   let supabase: { createServiceRoleClient: jest.Mock };
-  let config: { selfhostedAuthDataEnabled: boolean };
+  let config: Record<string, never>;
   let repository: Record<string, jest.Mock>;
   let service: AdminGptApiKeyService;
 
@@ -25,15 +25,15 @@ describe('AdminGptApiKeyService SelfHosted routing', () => {
     user_id: 'admin-1',
     label: 'Primary key',
     token_prefix: 'novelos_admin_gpt_test…',
-    expires_at: '2026-12-08T00:00:00.000Z',
+    expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
     revoked_at: null,
     last_used_at: null,
-    created_at: '2026-11-08T00:00:00.000Z',
+    created_at: new Date(Date.now() - 86_400_000).toISOString(),
   };
 
   beforeEach(() => {
     supabase = { createServiceRoleClient: jest.fn() };
-    config = { selfhostedAuthDataEnabled: true };
+    config = {};
     repository = {
       authenticateAdminGptApiKey: jest.fn(),
       findAppUser: jest.fn(),
@@ -48,7 +48,7 @@ describe('AdminGptApiKeyService SelfHosted routing', () => {
     );
   });
 
-  it('authenticates a SelfHosted key, updates usage atomically, and resolves its owner from SelfHosted', async () => {
+  it('authenticates a business-repository key, updates usage atomically, and resolves its owner from the business repository', async () => {
     repository.authenticateAdminGptApiKey.mockResolvedValue({
       id: row.id,
       user_id: admin.id,
@@ -74,7 +74,7 @@ describe('AdminGptApiKeyService SelfHosted routing', () => {
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
-  it('rejects a key whose SelfHosted record is missing or expired', async () => {
+  it('rejects a key whose stored record is missing or expired', async () => {
     repository.authenticateAdminGptApiKey.mockResolvedValue(null);
 
     await expect(
@@ -84,7 +84,7 @@ describe('AdminGptApiKeyService SelfHosted routing', () => {
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
-  it('lists SelfHosted keys for the requested owner', async () => {
+  it('lists business-repository keys for the requested owner', async () => {
     repository.listAdminGptApiKeys.mockResolvedValue([row]);
 
     await expect(service.list(admin.id)).resolves.toMatchObject([
@@ -94,7 +94,7 @@ describe('AdminGptApiKeyService SelfHosted routing', () => {
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
-  it('creates a SelfHosted key while storing only its hash and display prefix', async () => {
+  it('creates a business-repository key while storing only its hash and display prefix', async () => {
     repository.createAdminGptApiKey.mockResolvedValue(row);
 
     const result = await service.create(admin, ' Primary key ', 30);
@@ -118,10 +118,10 @@ describe('AdminGptApiKeyService SelfHosted routing', () => {
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
-  it('revokes a SelfHosted key only for its owner', async () => {
+  it('revokes a business-repository key only for its owner', async () => {
     repository.revokeAdminGptApiKey.mockResolvedValue({
       ...row,
-      revoked_at: '2026-11-08T00:00:00.000Z',
+      revoked_at: new Date().toISOString(),
     });
 
     await expect(service.revoke(admin.id, row.id)).resolves.toMatchObject({

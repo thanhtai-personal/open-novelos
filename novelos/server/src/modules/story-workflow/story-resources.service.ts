@@ -174,7 +174,15 @@ export class StoryResourcesService {
     return this.ideas.list(projectRef, options);
   }
 
-  getIdea(projectRef: string, ideaId: string, options: { contentOffset?: number; maxChars?: number; expectedRevision?: string } = {}) {
+  getIdea(
+    projectRef: string,
+    ideaId: string,
+    options: {
+      contentOffset?: number;
+      maxChars?: number;
+      expectedRevision?: string;
+    } = {},
+  ) {
     return this.ideas.get(projectRef, ideaId, options);
   }
 
@@ -200,7 +208,15 @@ export class StoryResourcesService {
     return this.motifs.list(projectRef, options);
   }
 
-  getMotif(projectRef: string, motifId: string, options: { contentOffset?: number; maxChars?: number; expectedRevision?: string } = {}) {
+  getMotif(
+    projectRef: string,
+    motifId: string,
+    options: {
+      contentOffset?: number;
+      maxChars?: number;
+      expectedRevision?: string;
+    } = {},
+  ) {
     return this.motifs.get(projectRef, motifId, options);
   }
 
@@ -222,15 +238,26 @@ export class StoryResourcesService {
     return this.styles.get(projectRef, styleId);
   }
 
-  listProjectStyles(projectRef: string, options: StoryResourceListOptions = {}) {
-    return this.styles.list(projectRef, { ...options, categories: ['STYLE_PROFILE'] });
+  listProjectStyles(
+    projectRef: string,
+    options: StoryResourceListOptions = {},
+  ) {
+    return this.styles.list(projectRef, {
+      ...options,
+      categories: ['STYLE_PROFILE'],
+    });
   }
 
   proposeProjectStyleUpdate(
     projectRef: string,
     styleId: string,
     authorId: string,
-    proposal: { name: string; summary: string; instructionMd: string; tags: string[] },
+    proposal: {
+      name: string;
+      summary: string;
+      instructionMd: string;
+      tags: string[];
+    },
   ) {
     return this.styles.proposeProjectStyleUpdate(
       projectRef,
@@ -387,7 +414,11 @@ export class StoryResourcesService {
     // They remain available to explicit author searches, but never become
     // the automatic project voice or scene-description loadout.
     const selectedProjectProfile = styles.styles.find(
-      (style) => style.scope === 'PROJECT' && style.activeForProject === true,
+      (style) =>
+        style.scope === 'PROJECT' &&
+        style.activeForProject === true &&
+        !style.referenceOnly &&
+        !style.avoidContexts?.includes('AUTOMATIC_APPLICATION'),
     );
     const availableProfiles = styles.styles.filter(
       (style) =>
@@ -494,11 +525,12 @@ export class StoryResourcesService {
         ideaScopes,
       },
       resourcePolicy: {
-        styles: proseStyle || outlineTask
-          ? selectedProjectProfile
-            ? 'USE_EXPLICITLY_SELECTED_PROJECT_STYLE_PROFILE'
-            : 'NO_SELECTED_PROJECT_STYLE_PROFILE_USE_AUTHOR_DIRECTION'
-          : 'NOT_REQUIRED_FOR_THIS_TASK',
+        styles:
+          proseStyle || outlineTask
+            ? selectedProjectProfile
+              ? 'USE_EXPLICITLY_SELECTED_PROJECT_STYLE_PROFILE'
+              : 'NO_SELECTED_PROJECT_STYLE_PROFILE_USE_AUTHOR_DIRECTION'
+            : 'NOT_REQUIRED_FOR_THIS_TASK',
         sceneResources: proseStyle
           ? 'LOAD_ONLY_CONTEXT_RELEVANT_DESCRIPTION_RESOURCES'
           : 'NOT_REQUIRED_FOR_THIS_TASK',
@@ -629,9 +661,16 @@ export class StoryResourcesService {
 
   private requiresStyle(taskType: string): boolean {
     const normalized = taskType.toUpperCase();
-    return ['WRITE', 'CHAPTER', 'SCENE', 'PROSE', 'REWRITE', 'REVISION', 'CRITIQUE', 'DIALOGUE'].some(
-      (token) => normalized.includes(token),
-    );
+    return [
+      'WRITE',
+      'CHAPTER',
+      'SCENE',
+      'PROSE',
+      'REWRITE',
+      'REVISION',
+      'CRITIQUE',
+      'DIALOGUE',
+    ].some((token) => normalized.includes(token));
   }
 
   private ideaScopesForTask(

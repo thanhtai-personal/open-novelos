@@ -3,8 +3,7 @@ import { resolveSupabaseTargetConfig } from '@server/root/common/config/supabase
 
 const NOVELOS_PROD_API_BASE_URL =
   process.env.NOVELOS_API_BASE_URL ?? 'https://example.com';
-const NOVELOS_STUDIO_WEB_BASE_URL =
-  process.env.NOVELOS_WEB_BASE_URL ?? '';
+const NOVELOS_STUDIO_WEB_BASE_URL = process.env.NOVELOS_WEB_BASE_URL ?? '';
 const DEFAULT_DEV_PORT = 3056;
 const MCP_CLIENT_ORIGINS = [
   'https://chatgpt.com',
@@ -227,7 +226,9 @@ export class AppConfigService {
   readonly supabaseAnonKey = this.selectedSupabase.anonKey;
   readonly supabaseServiceRoleKey = this.selectedSupabase.serviceRoleKey;
   /** Business PostgreSQL connection. Kept separate from the Supabase Auth project selector. */
-  readonly selfhostedDatabaseUrl = sanitizeText(process.env.SELFHOSTED_DATABASE_URL);
+  readonly selfhostedDatabaseUrl = sanitizeText(
+    process.env.SELFHOSTED_DATABASE_URL,
+  );
   readonly selfhostedPoolMax = Math.min(
     parseInteger(process.env.SELFHOSTED_PG_POOL_MAX, 8),
     20,
@@ -365,7 +366,10 @@ export class AppConfigService {
     process.env.API_RATE_LIMIT_PER_MINUTE,
     120,
   );
-  readonly analyticsEnabled = parseBoolean(process.env.ANALYTICS_ENABLED, false);
+  readonly analyticsEnabled = parseBoolean(
+    process.env.ANALYTICS_ENABLED,
+    false,
+  );
   readonly storyMaxPayloadBytes = parseInteger(
     process.env.STORY_MAX_PAYLOAD_BYTES,
     1_000_000,
@@ -380,7 +384,6 @@ export class AppConfigService {
   );
 
   assertRequiredSupabaseEnv(): void {
-    const suffix = '';
     if (!this.supabaseUrl) {
       throw new Error(
         'Missing SUPABASE_URL for the configured Supabase project',
@@ -398,7 +401,9 @@ export class AppConfigService {
 
   assertRequiredSelfHostedDatabaseEnv(): void {
     if (!this.selfhostedDatabaseUrl) {
-      throw new Error('Missing SELFHOSTED_DATABASE_URL for business PostgreSQL');
+      throw new Error(
+        'Missing SELFHOSTED_DATABASE_URL for business PostgreSQL',
+      );
     }
 
     let parsed: URL;
@@ -419,8 +424,15 @@ export class AppConfigService {
       );
     }
     const hostname = parsed.hostname.toLowerCase();
-    if (hostname === 'supabase.co' || hostname.endsWith('.supabase.co')) {
-      throw new Error('SELFHOSTED_DATABASE_URL must point to SelfHosted PostgreSQL, not Supabase');
+    if (
+      hostname === 'supabase.co' ||
+      hostname.endsWith('.supabase.co') ||
+      hostname === 'supabase.com' ||
+      hostname.endsWith('.supabase.com')
+    ) {
+      throw new Error(
+        'SELFHOSTED_DATABASE_URL must point to SelfHosted PostgreSQL, not Supabase',
+      );
     }
   }
 

@@ -4,6 +4,12 @@ import {
   currentChapterNumbers,
   selectCurrentChapterMapRows,
 } from '@server/root/modules/story-workflow/story-current-chapter-map.policy';
+import {
+  contentJsonOf,
+  documentRowFixture,
+  documentVersionRowFixture,
+  metadataJsonOf,
+} from '@server/root/modules/story-workflow/test-fixtures/document-row.fixture';
 
 function outline(
   options: {
@@ -14,16 +20,19 @@ function outline(
   } = {},
 ) {
   return {
-    document: {
+    document: documentRowFixture({
       id: 'outline-current',
       document_type: 'ARC_OUTLINE',
+      slug: 'outline-current',
+      title: 'outline-current',
       metadata_json: {
         sourcePath: 'canon/05-dan-y/current.md',
         sourceAuthority: 'CANON',
       },
-    },
-    version: {
+    }),
+    version: documentVersionRowFixture({
       id: 'outline-current-v1',
+      document_id: 'outline-current',
       version_number: 1,
       status: 'APPROVED',
       content_md:
@@ -45,7 +54,7 @@ function outline(
       },
       knowledge_version: options.knowledgeVersion ?? 10,
       created_at: options.createdAt ?? '2026-09-23T02:00:00.000Z',
-    },
+    }),
   };
 }
 
@@ -57,16 +66,19 @@ function chapterMap(
   } = {},
 ) {
   return {
-    document: {
+    document: documentRowFixture({
       id: 'map-current',
       document_type: 'CHAPTER_OUTLINE',
+      slug: 'map-current',
+      title: 'map-current',
       metadata_json: {
         sourcePath: options.path ?? 'canon/06-danh-sach-chuong/current.md',
         sourceAuthority: 'CANON',
       },
-    },
-    version: {
+    }),
+    version: documentVersionRowFixture({
       id: 'map-current-v1',
+      document_id: 'map-current',
       version_number: 1,
       status: 'APPROVED',
       content_md:
@@ -74,7 +86,7 @@ function chapterMap(
       content_json: null,
       knowledge_version: options.knowledgeVersion ?? 10,
       created_at: options.createdAt ?? '2026-09-23T03:00:00.000Z',
-    },
+    }),
   };
 }
 
@@ -128,7 +140,7 @@ describe('CURRENT chapter-map policy', () => {
   it('authorizes AI prose only from a map bound to the exact CURRENT outline version', () => {
     const source = outline();
     source.version.content_json = {
-      ...source.version.content_json,
+      ...contentJsonOf(source),
       outlineUnits: [
         { stableId: 'arc-1', type: 'arc', title: 'Arc', order: 1 },
       ],
@@ -152,14 +164,14 @@ describe('CURRENT chapter-map policy', () => {
       ],
     };
     expect([...currentAiChapterNumbers([source, map] as never)]).toEqual([1]);
-    map.version.content_json.sourceOutlineVersionId = 'older-outline-v1';
+    contentJsonOf(map).sourceOutlineVersionId = 'older-outline-v1';
     expect([...currentAiChapterNumbers([source, map] as never)]).toEqual([]);
   });
 
   it('accepts an approved exact-source chapter map after a broad ARC is refined', () => {
     const source = outline({ ready: false });
     source.version.content_json = {
-      ...source.version.content_json,
+      ...contentJsonOf(source),
       outlineUnits: [
         { stableId: 'arc-1', type: 'arc', title: 'Arc', order: 1 },
       ],
@@ -178,12 +190,18 @@ describe('CURRENT chapter-map policy', () => {
         },
       ],
       outlineUnits: [
-        { stableId: 'chapter-1', type: 'chapter', chapterNumber: 1, title: 'One', order: 1 },
+        {
+          stableId: 'chapter-1',
+          type: 'chapter',
+          chapterNumber: 1,
+          title: 'One',
+          order: 1,
+        },
       ],
     };
     expect([...currentAiChapterNumbers([source, map] as never)]).toEqual([1]);
     // Exact version matching remains mandatory.
-    map.version.content_json.sourceOutlineVersionId = 'stale-version';
+    contentJsonOf(map).sourceOutlineVersionId = 'stale-version';
     expect([...currentAiChapterNumbers([source, map] as never)]).toEqual([]);
   });
 
@@ -205,7 +223,7 @@ describe('CURRENT chapter-map policy', () => {
   it('does not revive stale Markdown chapter numbers when the approved map has structured rows', () => {
     const source = outline();
     source.version.content_json = {
-      ...source.version.content_json,
+      ...contentJsonOf(source),
       outlineUnits: [
         { stableId: 'arc-1', type: 'arc', title: 'Arc', order: 1 },
       ],
@@ -229,14 +247,14 @@ describe('CURRENT chapter-map policy', () => {
     };
 
     expect([...currentAiChapterNumbers([source, map] as never)]).toEqual([1]);
-    map.version.content_json.chapters = [{ chapterNumber: 'invalid' }];
+    contentJsonOf(map).chapters = [{ chapterNumber: 'invalid' }];
     expect([...currentAiChapterNumbers([source, map] as never)]).toEqual([]);
   });
 
   it('requires every step of an older approved chapter-map ancestry to reach the selected arc', () => {
     const source = outline();
     source.version.content_json = {
-      ...source.version.content_json,
+      ...contentJsonOf(source),
       outlineUnits: [
         { stableId: 'arc-1', type: 'arc', title: 'Arc', order: 1 },
       ],
@@ -282,7 +300,7 @@ describe('CURRENT chapter-map policy', () => {
     const rows = [source, middle, map];
 
     expect([...currentAiChapterNumbers(rows as never)]).toEqual([1]);
-    middle.version.content_json.outlineUnits = [
+    contentJsonOf(middle).outlineUnits = [
       {
         stableId: 'middle-1',
         type: 'chapter',
@@ -291,10 +309,10 @@ describe('CURRENT chapter-map policy', () => {
       },
     ];
     expect([...currentAiChapterNumbers(rows as never)]).toEqual([]);
-    middle.version.content_json.outlineUnits = [
+    contentJsonOf(middle).outlineUnits = [
       { stableId: 'middle-1', type: 'arc', title: 'Middle', order: 1 },
     ];
-    middle.version.content_json.refinesFrom = [
+    contentJsonOf(middle).refinesFrom = [
       {
         outlineId: 'other-arc',
         stableId: 'other',
@@ -314,9 +332,9 @@ describe('CURRENT chapter-map policy', () => {
     const source = outline();
     source.document.id = 'outline-second';
     source.version.id = 'outline-second-v1';
-    source.document.metadata_json.sourcePath = 'canon/05-dan-y/second.md';
+    metadataJsonOf(source).sourcePath = 'canon/05-dan-y/second.md';
     source.version.content_json = {
-      ...source.version.content_json,
+      ...contentJsonOf(source),
       outlineUnits: [
         { stableId: 'arc-2', type: 'arc', title: 'Arc two', order: 1 },
       ],
@@ -352,7 +370,7 @@ describe('CURRENT chapter-map policy', () => {
   it('accepts L7 chapter packaging directly from the exact approved L7 arc', () => {
     const source = outline({ resolutionLevel: 7 });
     source.version.content_json = {
-      ...source.version.content_json,
+      ...contentJsonOf(source),
       outlineUnits: [
         {
           stableId: 'l7-beat',
@@ -408,7 +426,7 @@ describe('CURRENT chapter-map policy', () => {
     first.document.id = 'arc-opening';
     first.version.id = 'arc-opening-v1';
     first.version.content_json = {
-      ...first.version.content_json,
+      ...contentJsonOf(first),
       outlineUnits: [
         {
           stableId: 'opening-beat',
@@ -421,9 +439,9 @@ describe('CURRENT chapter-map policy', () => {
     const second = outline({ resolutionLevel: 4 });
     second.document.id = 'arc-mobilization';
     second.version.id = 'arc-mobilization-v1';
-    second.document.metadata_json.sourcePath = 'canon/05-dan-y/mobilization.md';
+    metadataJsonOf(second).sourcePath = 'canon/05-dan-y/mobilization.md';
     second.version.content_json = {
-      ...second.version.content_json,
+      ...contentJsonOf(second),
       outlineUnits: [
         {
           stableId: 'mobilization-beat',

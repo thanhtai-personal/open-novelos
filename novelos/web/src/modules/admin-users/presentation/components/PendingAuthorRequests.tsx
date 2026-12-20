@@ -36,7 +36,7 @@ export function PendingAuthorRequests({ access }: { access: Access }) {
                     {t("Mã người dùng", "User ID")}: {request.userId}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t("Đề nghị", "Requested")}: Editor · {new Date(request.requestedAt).toLocaleDateString()}
+                    {t("Đề nghị: Editor", "Requested: Editor")} · {new Date(request.requestedAt).toLocaleDateString()}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

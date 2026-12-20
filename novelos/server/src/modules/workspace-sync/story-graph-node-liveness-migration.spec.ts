@@ -28,7 +28,9 @@ describe('current Story Graph node liveness migration', () => {
       expect(migration).toContain(`public.${table}`);
     }
     expect(migration).toMatch(/sync_deleted_at is null/u);
-    expect(migration).toMatch(/not in \('DOCUMENT', 'ENTITY', 'IDEA', 'MOTIF', 'SKILL', 'STYLE'\)/u);
+    expect(migration).toMatch(
+      /not in \('DOCUMENT', 'ENTITY', 'IDEA', 'MOTIF', 'SKILL', 'STYLE'\)/u,
+    );
     expect(migration).toMatch(/v_owner_id !~ '[^']*'/u);
     expect(migration).toMatch(/return false;/u);
   });

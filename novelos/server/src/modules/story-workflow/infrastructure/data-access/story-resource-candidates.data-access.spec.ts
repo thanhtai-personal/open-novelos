@@ -2,14 +2,6 @@ import { StoryResourceCandidatesDataAccess } from '@server/root/modules/story-wo
 
 describe('StoryResourceCandidatesDataAccess reference-only styles', () => {
   it('excludes reference-only styles from automatic writing candidates', async () => {
-    const project = {
-      select: jest.fn().mockReturnThis(),
-      eq: jest.fn().mockReturnThis(),
-      maybeSingle: jest.fn().mockResolvedValue({
-        data: { owner_user_id: 'author-1' },
-        error: null,
-      }),
-    };
     const style = {
       select: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
@@ -20,17 +12,24 @@ describe('StoryResourceCandidatesDataAccess reference-only styles', () => {
       limit: jest.fn().mockResolvedValue({ data: [], error: null }),
     };
     const from = jest.fn((table: string) => {
-      if (table === 'projects') return project;
       if (table === 'story_styles') return style;
       throw new Error(`Unexpected table ${table}`);
     });
-    const dataAccess = new StoryResourceCandidatesDataAccess({
-      createServiceRoleClient: () => ({ from }),
-    } as never, { selfhostedProjectsEnabled: false } as never, {} as never);
+    const authRepository = {
+      getProjectOwner: jest.fn().mockResolvedValue({
+        id: 'project-1',
+        owner_user_id: 'author-1',
+      }),
+    };
+    const dataAccess = new StoryResourceCandidatesDataAccess(
+      { createServiceRoleClient: () => ({ from }) } as never,
+      authRepository as never,
+    );
 
     const result = await dataAccess.styles('project-1', {});
 
     expect(result).toEqual([]);
+    expect(authRepository.getProjectOwner).toHaveBeenCalledWith('project-1');
     expect(style.not).toHaveBeenCalledWith(
       'avoid_contexts',
       'cs',
@@ -39,9 +38,8 @@ describe('StoryResourceCandidatesDataAccess reference-only styles', () => {
   });
 });
 
-
-describe('StoryResourceCandidatesDataAccess SelfHosted project owner lookup', () => {
-  it('uses SelfHosted project ownership when project cutover is enabled', async () => {
+describe('StoryResourceCandidatesDataAccess project owner lookup', () => {
+  it('uses repository project ownership for candidate visibility', async () => {
     const style = {
       select: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
@@ -69,7 +67,6 @@ describe('StoryResourceCandidatesDataAccess SelfHosted project owner lookup', ()
     };
     const access = new StoryResourceCandidatesDataAccess(
       supabase as never,
-      { selfhostedProjectsEnabled: true } as never,
       authRepository as never,
     );
 

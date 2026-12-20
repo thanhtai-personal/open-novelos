@@ -13,13 +13,26 @@ import { StoryRecordsDataAccess } from '@server/root/modules/story-workflow/infr
 import { StoryGraphReadPlannerService } from '@server/root/modules/story-workflow/story-graph-read-planner.service';
 import { StoryResourcesService } from '@server/root/modules/story-workflow/story-resources.service';
 import { StoryWorldStateService } from '@server/root/modules/story-workflow/story-world-state.service';
-import { createCanon, createCanonDocument, createEntity } from './story-proposals/story-canon-proposals';
-import { createChapter } from './story-proposals/story-chapter-create';
-import { createIdea, createMotif, createProjectMotif, revisionTargetDocumentType, updateIdea } from './story-proposals/story-idea-motif-proposals';
-import { createOutline, validateOutlineCandidate } from './story-proposals/story-outline-create';
-import type { StoryProposalDeps } from './story-proposals/story-proposal-deps';
-import type { AiReadSession } from './story-proposals/story-proposal-utils';
-import { createRevision } from './story-proposals/story-revision-create';
+import {
+  createCanon,
+  createCanonDocument,
+  createEntity,
+} from '@server/root/modules/story-workflow/story-proposals/story-canon-proposals';
+import { createChapter } from '@server/root/modules/story-workflow/story-proposals/story-chapter-create';
+import {
+  createIdea,
+  createMotif,
+  createProjectMotif,
+  revisionTargetDocumentType,
+  updateIdea,
+} from '@server/root/modules/story-workflow/story-proposals/story-idea-motif-proposals';
+import {
+  createOutline,
+  validateOutlineCandidate,
+} from '@server/root/modules/story-workflow/story-proposals/story-outline-create';
+import type { StoryProposalDeps } from '@server/root/modules/story-workflow/story-proposals/story-proposal-deps';
+import type { AiReadSession } from '@server/root/modules/story-workflow/story-proposals/story-proposal-utils';
+import { createRevision } from '@server/root/modules/story-workflow/story-proposals/story-revision-create';
 
 @Injectable()
 export class StoryProposalsService {
@@ -71,7 +84,14 @@ export class StoryProposalsService {
       warnings: unknown[],
     ) => Promise<{ waivedRules: Array<Record<string, unknown>> } | null>,
   ) {
-    return createOutline(this.deps, projectRef, idempotencyKey, dto, readSession, beforeSave);
+    return createOutline(
+      this.deps,
+      projectRef,
+      idempotencyKey,
+      dto,
+      readSession,
+      beforeSave,
+    );
   }
 
   createCanon(
@@ -135,6 +155,12 @@ export class StoryProposalsService {
     dto: CreateRevisionDto,
     readSession?: AiReadSession,
   ) {
-    return createRevision(this.deps, projectRef, idempotencyKey, dto, readSession);
+    return createRevision(
+      this.deps,
+      projectRef,
+      idempotencyKey,
+      dto,
+      readSession,
+    );
   }
 }

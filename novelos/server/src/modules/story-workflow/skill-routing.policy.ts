@@ -260,7 +260,9 @@ function withVietnameseCraft(
     : /[\u00c0-\u024f\u1e00-\u1eff]/u.test(text);
   // The last skill able to mutate Vietnamese content is never rehydrated
   // into Writer/Critic/Reviser; it is a final-stage capability only.
-  const base = skills.filter((row) => row.canonicalName !== SKILLS.vietnameseNativeProse.canonicalName);
+  const base = skills.filter(
+    (row) => row.canonicalName !== SKILLS.vietnameseNativeProse.canonicalName,
+  );
   return isVietnamese ? [...base, SKILLS.vietnameseNativeProse] : [...base];
 }
 

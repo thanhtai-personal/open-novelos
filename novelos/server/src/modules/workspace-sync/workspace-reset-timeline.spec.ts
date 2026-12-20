@@ -5,7 +5,9 @@ describe('Workspace timeline after an author reset', () => {
   const projectId = 'test-project-id';
 
   function setup() {
-    const auth = { requireAuthor: jest.fn().mockResolvedValue({ id: 'author' }) };
+    const auth = {
+      requireAuthor: jest.fn().mockResolvedValue({ id: 'author' }),
+    };
     const projects = {
       resolveAccessible: jest.fn().mockResolvedValue({ id: projectId }),
     };
@@ -39,12 +41,14 @@ describe('Workspace timeline after an author reset', () => {
           resolutionLevel: 7,
           sourceOutlineVersionId: 'deleted-arc-version',
           outlineUnits: [{ stableId: 'OLD-1', chapterNumber: 1 }],
-          refinesFrom: [{
-            outlineId: 'deleted-arc',
-            sourceVersionId: 'deleted-arc-version',
-            stableId: 'OLD-ARC',
-            resolutionLevel: 7,
-          }],
+          refinesFrom: [
+            {
+              outlineId: 'deleted-arc',
+              sourceVersionId: 'deleted-arc-version',
+              stableId: 'OLD-ARC',
+              resolutionLevel: 7,
+            },
+          ],
         },
       },
     };
@@ -75,7 +79,10 @@ describe('Workspace timeline after an author reset', () => {
       documentTypes: ['ARC_OUTLINE', 'CHAPTER_OUTLINE'],
     });
     expect(records.listTimelineChapterPage).toHaveBeenCalledWith(
-      projectId, null, 40, [],
+      projectId,
+      null,
+      40,
+      [],
     );
     expect(records.timelineCheckpoint).not.toHaveBeenCalled();
     expect(records.timelineProjectData).not.toHaveBeenCalled();
@@ -85,53 +92,88 @@ describe('Workspace timeline after an author reset', () => {
     const { service, records, outlineRecords } = setup();
     const arc = {
       document: {
-        id: 'arc-current', document_type: 'ARC_OUTLINE',
-        metadata_json: { sourcePath: 'canon/05-dan-y/current.md', sourceAuthority: 'CANON' },
+        id: 'arc-current',
+        document_type: 'ARC_OUTLINE',
+        metadata_json: {
+          sourcePath: 'canon/05-dan-y/current.md',
+          sourceAuthority: 'CANON',
+        },
       },
       version: {
-        id: 'arc-version', version_number: 1, status: 'APPROVED',
-        content_md: 'Goal: tiến lên. Pressure: bị ép. Turn: biến cố. Choice: lựa chọn. Price: cái giá. Carryover state change: trạng thái đổi.',
+        id: 'arc-version',
+        version_number: 1,
+        status: 'APPROVED',
+        content_md:
+          'Goal: tiến lên. Pressure: bị ép. Turn: biến cố. Choice: lựa chọn. Price: cái giá. Carryover state change: trạng thái đổi.',
         content_json: {
-          outlineDepth: 2, resolutionLevel: 1,
-          outlineSufficiency: { readyForChapterMap: true, missingResolution: [], reasoningSummary: 'ready' },
-          outlineUnits: [{ stableId: 'arc-1', type: 'arc', title: 'Arc', order: 1 }],
+          outlineDepth: 2,
+          resolutionLevel: 1,
+          outlineSufficiency: {
+            readyForChapterMap: true,
+            missingResolution: [],
+            reasoningSummary: 'ready',
+          },
+          outlineUnits: [
+            { stableId: 'arc-1', type: 'arc', title: 'Arc', order: 1 },
+          ],
         },
-        knowledge_version: 11, created_at: '2026-10-26T13:00:00.000Z',
+        knowledge_version: 11,
+        created_at: '2026-10-26T13:00:00.000Z',
       },
     };
     const map = {
       document: {
-        id: 'map-current', document_type: 'CHAPTER_OUTLINE',
-        metadata_json: { sourcePath: 'canon/06-danh-sach-chuong/current.md', sourceAuthority: 'CANON' },
+        id: 'map-current',
+        document_type: 'CHAPTER_OUTLINE',
+        metadata_json: {
+          sourcePath: 'canon/06-danh-sach-chuong/current.md',
+          sourceAuthority: 'CANON',
+        },
       },
       version: {
-        id: 'map-version', version_number: 1, status: 'APPROVED',
+        id: 'map-version',
+        version_number: 1,
+        status: 'APPROVED',
         content_md: '',
         content_json: {
-          sourceOutlineVersionId: 'arc-version', resolutionLevel: 2,
-          refinesFrom: [{
-            outlineId: 'arc-current', stableId: 'arc-1',
-            sourceVersionId: 'arc-version', resolutionLevel: 1,
-          }],
+          sourceOutlineVersionId: 'arc-version',
+          resolutionLevel: 2,
+          refinesFrom: [
+            {
+              outlineId: 'arc-current',
+              stableId: 'arc-1',
+              sourceVersionId: 'arc-version',
+              resolutionLevel: 1,
+            },
+          ],
           chapters: [{ chapterNumber: 1 }],
-          outlineUnits: [{ stableId: 'chapter-1', type: 'chapter', title: 'One', order: 1 }],
+          outlineUnits: [
+            { stableId: 'chapter-1', type: 'chapter', title: 'One', order: 1 },
+          ],
         },
-        knowledge_version: 12, created_at: '2026-10-26T13:10:00.000Z',
+        knowledge_version: 12,
+        created_at: '2026-10-26T13:10:00.000Z',
       },
     };
     outlineRecords.listActiveDocuments.mockResolvedValue([arc, map] as never);
     await service.chapterTimelinePage({} as never, projectId);
     expect(records.listTimelineChapterPage).toHaveBeenCalledWith(
-      projectId, null, 40, ['map-current'],
+      projectId,
+      null,
+      40,
+      ['map-current'],
     );
   });
 
   it('returns no chapter detail when only an orphaned plan exists', async () => {
     const { service, records } = setup();
-    expect(await service.chapterTimelineDetailForUser('author', projectId, 1))
-      .toEqual({ point: null, profiles: [] });
+    expect(
+      await service.chapterTimelineDetailForUser('author', projectId, 1),
+    ).toEqual({ point: null, profiles: [] });
     expect(records.timelineChapterOwners).toHaveBeenCalledWith(
-      projectId, 1, [],
+      projectId,
+      1,
+      [],
     );
     expect(records.timelineCheckpoint).not.toHaveBeenCalled();
     expect(records.latestTimelineWrittenChapter).not.toHaveBeenCalled();

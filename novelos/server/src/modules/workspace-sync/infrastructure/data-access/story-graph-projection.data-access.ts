@@ -58,8 +58,12 @@ export class StoryGraphProjectionDataAccess {
     return (data ?? {}) as Record<string, unknown>;
   }
 
-  async reconcileActiveFromCloud(projectId: string, actorId: string): Promise<Record<string, unknown>> {
-    const { data, error } = await this.supabase.createServiceRoleClient()
+  async reconcileActiveFromCloud(
+    projectId: string,
+    actorId: string,
+  ): Promise<Record<string, unknown>> {
+    const { data, error } = await this.supabase
+      .createServiceRoleClient()
       .rpc('reconcile_story_graph_active', {
         p_project_id: projectId,
         p_actor_id: actorId,
@@ -82,7 +86,8 @@ export class StoryGraphProjectionDataAccess {
     sample: Array<{ from: string; to: string; relation: string }>;
     sampleTruncated: boolean;
   }> {
-    const { data, error } = await this.supabase.createServiceRoleClient()
+    const { data, error } = await this.supabase
+      .createServiceRoleClient()
       .rpc('complete_story_graph_links_incremental', {
         p_project_id: projectId,
         p_actor_id: actorId,
@@ -306,7 +311,10 @@ export class StoryGraphProjectionDataAccess {
     }
     if (!snapshotResult.data) return null;
 
-    const nodes = await this.readActiveNodePages(projectId, snapshotResult.data.id);
+    const nodes = await this.readActiveNodePages(
+      projectId,
+      snapshotResult.data.id,
+    );
     return { snapshot: snapshotResult.data, ...deriveGraphRelations(nodes) };
   }
 
@@ -323,7 +331,14 @@ export class StoryGraphProjectionDataAccess {
     expectedSnapshotId: string | null,
   ) {
     const active = await this.readActiveMetadata(projectId);
-    if (!active) return { snapshotId: null, contentHash: null, nodes: [], edges: [], nextCursor: null };
+    if (!active)
+      return {
+        snapshotId: null,
+        contentHash: null,
+        nodes: [],
+        edges: [],
+        nextCursor: null,
+      };
     if (expectedSnapshotId && expectedSnapshotId !== active.snapshotId) {
       throw new ConflictException('STORY_GRAPH_SNAPSHOT_CHANGED');
     }
@@ -344,7 +359,9 @@ export class StoryGraphProjectionDataAccess {
     if (kind === 'outline') {
       query = query
         .is('data_json->>parentId', null)
-        .or('data_json->>resolutionLevel.eq.1,data_json->>resolutionLevel.eq.L1,data_json->>resolutionName.eq.macro_story_direction,and(data_json->>resolutionLevel.is.null,data_json->>resolutionName.is.null)');
+        .or(
+          'data_json->>resolutionLevel.eq.1,data_json->>resolutionLevel.eq.L1,data_json->>resolutionName.eq.macro_story_direction,and(data_json->>resolutionLevel.is.null,data_json->>resolutionName.is.null)',
+        );
     }
     if (cursor) query = query.gt('node_id', cursor);
     const result = await query;
@@ -356,16 +373,27 @@ export class StoryGraphProjectionDataAccess {
       snapshotId: active.snapshotId,
       contentHash: active.contentHash,
       nodes: relations.nodes.map((node) => ({
-        id: node.node_id, kind: node.kind, subtype: node.subtype, label: node.label,
-        status: node.status, provenance: node.provenance_json, data: node.data_json,
+        id: node.node_id,
+        kind: node.kind,
+        subtype: node.subtype,
+        label: node.label,
+        status: node.status,
+        provenance: node.provenance_json,
+        data: node.data_json,
       })),
       edges: relations.edges.map((edge) => ({
-        ...((edge.data_json ?? {}) as Record<string, unknown>),
-        id: edge.edge_id, kind: edge.kind, from: edge.from_node_id, to: edge.to_node_id,
+        ...(edge.data_json ?? {}),
+        id: edge.edge_id,
+        kind: edge.kind,
+        from: edge.from_node_id,
+        to: edge.to_node_id,
         ...(edge.scope ? { scope: edge.scope } : {}),
         ...(edge.role ? { role: edge.role } : {}),
       })),
-      nextCursor: rows.length > limit ? selected[selected.length - 1]?.node_id ?? null : null,
+      nextCursor:
+        rows.length > limit
+          ? (selected[selected.length - 1]?.node_id ?? null)
+          : null,
     };
   }
 

@@ -1,18 +1,18 @@
+import { NotFoundException } from '@nestjs/common';
 import { StoryPublicationService } from '@server/root/modules/stories/story-publication.service';
 
 function setup(ownerId = 'author-1', actorId = 'author-1') {
-  const projectQuery = {
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    maybeSingle: jest.fn().mockResolvedValue({
-      data: {
-        id: 'project-1',
-        slug: 'story',
-        owner_user_id: ownerId,
-      },
-      error: null,
-    }),
+  const project = {
+    id: 'project-1',
+    slug: 'story',
+    name: 'Story',
+    owner_user_id: ownerId,
   };
+  // Owner-filtered lookup: a non-owner author sees no project at all.
+  const findWorkspaceProjectsByRef = jest.fn(
+    ({ ownerUserId }: { ownerUserId?: string }) =>
+      Promise.resolve(!ownerUserId || ownerUserId === ownerId ? [project] : []),
+  );
   const rpc = jest.fn().mockResolvedValue({
     data: { versionId: 'version-2' },
     error: null,
@@ -21,6 +21,8 @@ function setup(ownerId = 'author-1', actorId = 'author-1') {
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     is: jest.fn().mockReturnThis(),
+    not: jest.fn().mockReturnThis(),
+    maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
     order: jest.fn().mockReturnThis(),
     range: jest.fn().mockResolvedValue({
       data: [
@@ -41,23 +43,25 @@ function setup(ownerId = 'author-1', actorId = 'author-1') {
     {
       requireAuthor: jest.fn().mockResolvedValue({
         id: actorId,
-        role: 'author',
+        role: 'editor',
       }),
     } as never,
     {
       createServiceRoleClient: () => ({
-        from: (table: string) =>
-          table === 'projects' ? projectQuery : chapterQuery,
+        from: () => chapterQuery,
         rpc,
       }),
     } as never,
+    {} as never,
+    {} as never,
+    { findWorkspaceProjectsByRef } as never,
   );
-  return { service, rpc, chapterQuery };
+  return { service, rpc, chapterQuery, findWorkspaceProjectsByRef };
 }
 
 describe('StoryPublicationService chapter EDIT lifecycle', () => {
   it('lists RAW-only Cloud chapters without requiring a workspace sync id', async () => {
-    const { service, chapterQuery } = setup();
+    const { service, chapterQuery, findWorkspaceProjectsByRef } = setup();
     await expect(
       service.listCloudChapterOwners({} as never, 'story', '1'),
     ).resolves.toMatchObject({
@@ -70,6 +74,11 @@ describe('StoryPublicationService chapter EDIT lifecycle', () => {
           activePublicVersionId: null,
         },
       ],
+    });
+    expect(findWorkspaceProjectsByRef).toHaveBeenCalledWith({
+      projectRef: 'story',
+      ownerUserId: 'author-1',
+      includeSyncId: false,
     });
     expect(chapterQuery.range).toHaveBeenCalledWith(0, 29);
   });
@@ -99,6 +108,15 @@ describe('StoryPublicationService chapter EDIT lifecycle', () => {
           p_project_id: 'project-1',
           p_document_id: 'chapter-owner',
           p_source_version_id: 'raw-v1',
+          p_author_id: 'author-1',
+        }),
+      ],
+      [
+        'select_author_chapter_view_version',
+        expect.objectContaining({
+          p_project_id: 'project-1',
+          p_document_id: 'chapter-owner',
+          p_version_id: 'version-2',
           p_author_id: 'author-1',
         }),
       ],
@@ -134,12 +152,21 @@ describe('StoryPublicationService chapter EDIT lifecycle', () => {
 
   it('keeps author ACTIVE selection separate from PUBLIC activation', async () => {
     const { service, rpc } = setup();
-    await service.activateChapterAuthorView({} as never, 'story', 'chapter-owner', {
-      versionId: 'cf7b0c4f-4073-5ef0-8f7d-1d9e81af3475',
-    });
-    expect(rpc).toHaveBeenCalledWith('select_author_chapter_view_version',
-      expect.objectContaining({ p_document_id: 'chapter-owner',
-        p_version_id: 'cf7b0c4f-4073-5ef0-8f7d-1d9e81af3475' }));
+    await service.activateChapterAuthorView(
+      {} as never,
+      'story',
+      'chapter-owner',
+      {
+        versionId: 'cf7b0c4f-4073-5ef0-8f7d-1d9e81af3475',
+      },
+    );
+    expect(rpc).toHaveBeenCalledWith(
+      'select_author_chapter_view_version',
+      expect.objectContaining({
+        p_document_id: 'chapter-owner',
+        p_version_id: 'cf7b0c4f-4073-5ef0-8f7d-1d9e81af3475',
+      }),
+    );
   });
   it('rejects publication by an author outside the project', async () => {
     const { service, rpc } = setup('owner-1', 'other-author');
@@ -147,7 +174,7 @@ describe('StoryPublicationService chapter EDIT lifecycle', () => {
       service.publishChapterEdit({} as never, 'story', 'chapter-owner', {
         editVersionId: 'edit-v1',
       }),
-    ).rejects.toThrow('Project access denied');
+    ).rejects.toBeInstanceOf(NotFoundException);
     expect(rpc).not.toHaveBeenCalled();
   });
 });

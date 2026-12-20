@@ -24,7 +24,6 @@ export type StoryGptReadReceiptRow = {
   created_at: string;
 };
 
-
 @Injectable()
 export class StoryProjectDataAccess {
   constructor(
@@ -41,14 +40,26 @@ export class StoryProjectDataAccess {
         includeSyncId: false,
       });
       if (rows.length === 0) {
-        throw new NotFoundException({ code: 'NOT_FOUND', message: 'Story project was not found', details: { projectRef } });
+        throw new NotFoundException({
+          code: 'NOT_FOUND',
+          message: 'Story project was not found',
+          details: { projectRef },
+        });
       }
       if (rows.length > 1) {
-        throw new ConflictException({ code: 'AMBIGUOUS_PROJECT_REF', message: 'Story project slug is not unique across owners; use project id' });
+        throw new ConflictException({
+          code: 'AMBIGUOUS_PROJECT_REF',
+          message:
+            'Story project slug is not unique across owners; use project id',
+        });
       }
       return rows[0];
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof ConflictException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      )
+        throw error;
       throw mapStoryDatabaseError(error as { message?: string; code?: string });
     }
   }
@@ -65,14 +76,26 @@ export class StoryProjectDataAccess {
         includeSyncId: false,
       });
       if (rows.length === 0) {
-        throw new NotFoundException({ code: 'NOT_FOUND', message: 'Story project was not found', details: { projectRef } });
+        throw new NotFoundException({
+          code: 'NOT_FOUND',
+          message: 'Story project was not found',
+          details: { projectRef },
+        });
       }
       if (rows.length > 1) {
-        throw new ConflictException({ code: 'AMBIGUOUS_PROJECT_REF', message: 'Story project slug is not unique across owners; use project id' });
+        throw new ConflictException({
+          code: 'AMBIGUOUS_PROJECT_REF',
+          message:
+            'Story project slug is not unique across owners; use project id',
+        });
       }
       return rows[0];
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof ConflictException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      )
+        throw error;
       throw mapStoryDatabaseError(error as { message?: string; code?: string });
     }
   }
@@ -83,7 +106,11 @@ export class StoryProjectDataAccess {
     operation: string,
   ): Promise<{ claimed: boolean; response: unknown }> {
     try {
-      return await this.authRepository.claimProjectIdempotency(projectId, key, operation);
+      return await this.authRepository.claimProjectIdempotency(
+        projectId,
+        key,
+        operation,
+      );
     } catch (error) {
       throw mapStoryDatabaseError(error as { message?: string; code?: string });
     }
@@ -121,7 +148,10 @@ export class StoryProjectDataAccess {
     reason: string,
   ): Promise<number> {
     try {
-      return await this.authRepository.issueStoryKnowledgeVersion(projectId, reason);
+      return await this.authRepository.issueStoryKnowledgeVersion(
+        projectId,
+        reason,
+      );
     } catch (error) {
       throw mapStoryDatabaseError(error as { message?: string; code?: string });
     }

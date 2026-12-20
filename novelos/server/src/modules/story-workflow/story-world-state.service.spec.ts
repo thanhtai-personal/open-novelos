@@ -1,6 +1,33 @@
 import { auditStoryGraphRelations } from '@server/root/modules/story-workflow/story-graph-relations-audit.util';
 import { StoryWorldStateService } from '@server/root/modules/story-workflow/story-world-state.service';
 import type { ChapterWorldDelta } from '@server/root/modules/story-workflow/ai-world-state.policy';
+import {
+  contentJsonOf,
+  documentRowFixture,
+  documentVersionRowFixture,
+} from '@server/root/modules/story-workflow/test-fixtures/document-row.fixture';
+
+type StatePoint = Record<string, unknown> & {
+  characters: unknown[];
+  projections: Array<
+    Record<string, unknown> & { evidence: Array<Record<string, unknown>> }
+  >;
+  threads: unknown;
+};
+
+type StateContentJson = Record<string, unknown> & {
+  chapters: StatePoint[];
+  characters: unknown[];
+  settledThroughChapter: unknown;
+};
+
+/** Checked accessor for state rows written through the mock boundary. */
+function stateContent(value: unknown): StateContentJson {
+  if (!value || typeof value !== 'object') {
+    throw new Error('expected stored state contentJson');
+  }
+  return value as StateContentJson;
+}
 
 const projectId = 'd0ad992f-0699-5ca5-8576-82b777d32583';
 const authorId = 'fcd857e9-5097-5b89-802e-e23bac131e63';
@@ -22,24 +49,34 @@ const delta: ChapterWorldDelta = {
 
 function chapter(number: number, chapterDelta: ChapterWorldDelta | null) {
   return {
-    document: {
+    document: documentRowFixture({
       id: `document-${number}`,
       document_type: 'CHAPTER',
       title: `Chapter ${number}`,
       slug: `chapter-${number}`,
-      current_approved_version_id: null as string | null,
-      current_author_view_version_id: `version-${number}` as string | null,
-      current_public_version_id: null as string | null,
+      current_approved_version_id: null,
+      current_author_view_version_id: `version-${number}`,
+      current_public_version_id: null,
       metadata_json: { chapterNumber: number, externalId: `chapter-${number}` },
-    },
-    version: {
+    }),
+    version: documentVersionRowFixture({
       id: `version-${number}`,
+      document_id: `document-${number}`,
       version_kind: 'EDIT',
       status: 'DRAFT',
       content_md: `Linh reached the pass. Approved prose for chapter ${number}.`,
       content_json: chapterDelta ? { aiWorldDelta: chapterDelta } : {},
-    },
+    }),
   };
+}
+
+function makePublic(row: ReturnType<typeof chapter>, versionId: string) {
+  row.version.id = versionId;
+  row.version.version_kind = 'PUBLIC';
+  row.version.status = 'PUBLISHED';
+  row.document.current_approved_version_id = null;
+  row.document.current_public_version_id = versionId;
+  row.document.current_author_view_version_id = versionId;
 }
 
 function createService(chapters: ReturnType<typeof chapter>[]) {
@@ -49,13 +86,19 @@ function createService(chapters: ReturnType<typeof chapter>[]) {
     listActiveDocuments: jest.fn().mockResolvedValue([
       ...chapters,
       {
-        document: {
+        document: documentRowFixture({
           id: 'profile-linh',
           document_type: 'CHARACTER_REFERENCE',
+          slug: 'profile-linh',
           title: 'Linh',
+          current_active_version_id: 'profile-linh-v1',
           metadata_json: {},
-        },
-        version: { id: 'profile-linh-v1', content_json: {} },
+        }),
+        version: documentVersionRowFixture({
+          id: 'profile-linh-v1',
+          document_id: 'profile-linh',
+          content_json: {},
+        }),
       },
     ]),
     findChapterOwners: jest
@@ -428,7 +471,9 @@ describe('StoryWorldStateService convergence recovery', () => {
     const timelineWrite = state.upsert.mock.calls.find(
       ([input]) => input.subtype === 'CHAPTER_STATE_TIMELINE',
     );
-    expect(timelineWrite?.[0].contentJson.chapters[0].projections).toEqual(
+    expect(
+      stateContent(timelineWrite?.[0].contentJson).chapters[0].projections,
+    ).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           characterId: 'character-entity-tam-son',
@@ -488,10 +533,7 @@ describe('StoryWorldStateService convergence recovery', () => {
       chapter: selected,
     });
     state.upsert.mockClear();
-    selected.document.current_public_version_id = 'public-version-2';
-    selected.version.id = 'public-version-2';
-    selected.version.version_kind = 'PUBLIC';
-    selected.version.status = 'PUBLISHED';
+    makePublic(selected, 'public-version-2');
     selected.version.content_json = {};
 
     const result = await service.convergence(
@@ -536,7 +578,7 @@ describe('StoryWorldStateService convergence recovery', () => {
 
   it('replays a synced author correction during Cloud settlement and carries it forward', async () => {
     const first = chapter(1, delta);
-    first.version.content_json.timelineSourceHash = 'source-hash';
+    contentJsonOf(first).timelineSourceHash = 'source-hash';
     const second = chapter(2, {
       ...delta,
       characters: [
@@ -577,8 +619,8 @@ describe('StoryWorldStateService convergence recovery', () => {
     const pointWrites = state.upsert.mock.calls.filter(
       ([input]) => input.subtype === 'CHAPTER_STATE_TIMELINE',
     );
-    const firstPoint = pointWrites[0][0].contentJson.chapters[0];
-    const secondPoint = pointWrites[1][0].contentJson.chapters[1];
+    const firstPoint = stateContent(pointWrites[0][0].contentJson).chapters[0];
+    const secondPoint = stateContent(pointWrites[1][0].contentJson).chapters[1];
     expect(firstPoint.projections[0]).toMatchObject({
       characterId: 'profile-linh',
       characterSourcePath: 'characters/linh.md',
@@ -594,7 +636,7 @@ describe('StoryWorldStateService convergence recovery', () => {
 
   it('blocks AI use of a downstream checkpoint when a newer author correction arrives', async () => {
     const first = chapter(1, delta);
-    first.version.content_json.timelineSourceHash = 'source-hash';
+    contentJsonOf(first).timelineSourceHash = 'source-hash';
     const second = chapter(2, delta);
     const { service, state, records } = createService([first, second]);
     const activeDocuments = await records.listActiveDocuments();
@@ -637,7 +679,7 @@ describe('StoryWorldStateService convergence recovery', () => {
 
   it('uses an author correction synced after settlement as the next chapter context', async () => {
     const first = chapter(1, delta);
-    first.version.content_json.timelineSourceHash = 'source-hash';
+    contentJsonOf(first).timelineSourceHash = 'source-hash';
     const { service, state, records } = createService([first]);
     const activeDocuments = await records.listActiveDocuments();
     activeDocuments.at(-1).document.metadata_json.sourcePath =
@@ -731,7 +773,7 @@ describe('StoryWorldStateService convergence recovery', () => {
 
   it('stops catch-up before any write when a correction targets an older prose hash', async () => {
     const first = chapter(1, delta);
-    first.version.content_json.timelineSourceHash = 'new-source-hash';
+    contentJsonOf(first).timelineSourceHash = 'new-source-hash';
     const { service, state, projects } = createService([first]);
     await state.upsert({
       subtype: 'CHAPTER_PROJECTION_CORRECTIONS',
@@ -842,8 +884,9 @@ describe('StoryWorldStateService convergence recovery', () => {
     );
 
     expect(result).toMatchObject({
-      converged: false,
-      knownCharacterStates: { status: 'unavailable' },
+      converged: true,
+      selectedPredecessorVersionDiffers: true,
+      knownCharacterStates: { status: 'current' },
       previousChapterWorldState: {
         status: 'current',
         chapterVersionId: 'version-1',
@@ -985,7 +1028,6 @@ describe('StoryWorldStateService convergence recovery', () => {
   });
 });
 
-
 describe('StoryWorldStateService provisional Character Projection persistence', () => {
   it('stores chapter-end projections without creating a separate event ledger', async () => {
     const chapters = [1, 2, 3, 4, 5].map((number) => {
@@ -996,15 +1038,30 @@ describe('StoryWorldStateService provisional Character Projection persistence', 
     });
     const { service, state } = createService(chapters);
     for (let chapterNumber = 1; chapterNumber <= 5; chapterNumber += 1) {
-      await service.captureProvisionalChapter({ projectId, authorId, chapter: chapterNumber, versionId: `version-${chapterNumber}` });
+      await service.captureProvisionalChapter({
+        projectId,
+        authorId,
+        chapter: chapterNumber,
+        versionId: `version-${chapterNumber}`,
+      });
     }
-    const saved = state.upsert.mock.calls.at(-1)![0].contentJson;
+    const saved = stateContent(state.upsert.mock.calls.at(-1)![0].contentJson);
     expect(saved.chapters).toHaveLength(5);
     expect(saved).not.toHaveProperty('timelineEvents');
-    expect(saved.chapters.every((point: Record<string, unknown>) => !('timelineEvents' in point))).toBe(true);
+    expect(
+      saved.chapters.every(
+        (point: Record<string, unknown>) => !('timelineEvents' in point),
+      ),
+    ).toBe(true);
     for (let chapterNumber = 1; chapterNumber <= 5; chapterNumber += 1) {
-      await expect(service.captureProvisionalChapter({ projectId, authorId, chapter: chapterNumber, versionId: `version-${chapterNumber}` }))
-        .resolves.toEqual({ status: 'unchanged' });
+      await expect(
+        service.captureProvisionalChapter({
+          projectId,
+          authorId,
+          chapter: chapterNumber,
+          versionId: `version-${chapterNumber}`,
+        }),
+      ).resolves.toEqual({ status: 'unchanged' });
     }
     expect(state.upsert).toHaveBeenCalledTimes(5);
   });
@@ -1013,71 +1070,122 @@ describe('StoryWorldStateService provisional Character Projection persistence', 
     const raw = chapter(2, {
       ...delta,
       characters: [
-        { name: 'Lạc Tam Sơn (đời Hư)', evidence: ['Lạc Tam Sơn crossed the gate.'] },
+        {
+          name: 'Lạc Tam Sơn (đời Hư)',
+          evidence: ['Lạc Tam Sơn crossed the gate.'],
+        },
         { name: 'Long Giáp', evidence: ['Long Giáp followed.'] },
       ],
     });
     raw.version.version_kind = 'RAW';
     raw.version.status = 'RAW';
-    raw.version.content_md = 'Lạc Tam Sơn crossed the gate. Long Giáp followed.';
+    raw.version.content_md =
+      'Lạc Tam Sơn crossed the gate. Long Giáp followed.';
     const { service, state, records } = createService([raw]);
-    records.listActiveEntities.mockResolvedValue([{
-      entity: { id: 'tam-son-entity', entity_type: 'CHARACTER', canonical_name: 'Lạc Tam Sơn', metadata_json: { sourcePath: 'characters/001_Lac_Tam_Son.md' } },
-      version: { id: 'tam-son-v1', data_json: {} },
-    }]);
+    records.listActiveEntities.mockResolvedValue([
+      {
+        entity: {
+          id: 'tam-son-entity',
+          entity_type: 'CHARACTER',
+          canonical_name: 'Lạc Tam Sơn',
+          metadata_json: { sourcePath: 'characters/001_Lac_Tam_Son.md' },
+        },
+        version: { id: 'tam-son-v1', data_json: {} },
+      },
+    ]);
     const input = { projectId, authorId, chapter: 2, versionId: 'version-2' };
-    await expect(service.captureProvisionalChapter(input)).resolves.toMatchObject({
-      status: 'partial', unresolvedCharacters: ['Long Giáp'],
+    await expect(
+      service.captureProvisionalChapter(input),
+    ).resolves.toMatchObject({
+      status: 'partial',
+      unresolvedCharacters: ['Long Giáp'],
     });
-    const point = state.upsert.mock.calls[0][0].contentJson.chapters[0];
-    expect(point.projections).toEqual([expect.objectContaining({
-      characterId: 'tam-son-entity', reviewStatus: 'PROVISIONAL',
-    })]);
+    const point = stateContent(state.upsert.mock.calls[0][0].contentJson)
+      .chapters[0];
+    expect(point.projections).toEqual([
+      expect.objectContaining({
+        characterId: 'tam-son-entity',
+        reviewStatus: 'PROVISIONAL',
+      }),
+    ]);
     expect(point).not.toHaveProperty('timelineEvents');
-    await expect(service.captureProvisionalChapter(input)).resolves.toEqual({ status: 'unchanged' });
+    await expect(service.captureProvisionalChapter(input)).resolves.toEqual({
+      status: 'unchanged',
+    });
     expect(state.upsert).toHaveBeenCalledTimes(1);
   });
 
   it('rebuilds an unresolved version when a matching profile becomes available', async () => {
-    const raw = chapter(1, { ...delta, characters: [{ name: 'Lạc Tam Sơn', evidence: ['Lạc Tam Sơn reached the pass.'] }] });
+    const raw = chapter(1, {
+      ...delta,
+      characters: [
+        { name: 'Lạc Tam Sơn', evidence: ['Lạc Tam Sơn reached the pass.'] },
+      ],
+    });
     raw.version.version_kind = 'RAW';
     raw.version.status = 'RAW';
     raw.version.content_md = 'Lạc Tam Sơn reached the pass.';
     const { service, records, state } = createService([raw]);
     const input = { projectId, authorId, chapter: 1, versionId: 'version-1' };
-    await expect(service.captureProvisionalChapter(input)).resolves.toMatchObject({ status: 'unresolved' });
-    records.listActiveEntities.mockResolvedValue([{
-      entity: { id: 'tam-son-entity', entity_type: 'CHARACTER', canonical_name: 'Lạc Tam Sơn', metadata_json: {} },
-      version: { id: 'tam-son-v1', data_json: {} },
-    }]);
-    await expect(service.captureProvisionalChapter(input)).resolves.toMatchObject({ status: 'current' });
-    await expect(service.captureProvisionalChapter(input)).resolves.toEqual({ status: 'unchanged' });
+    await expect(
+      service.captureProvisionalChapter(input),
+    ).resolves.toMatchObject({ status: 'unresolved' });
+    records.listActiveEntities.mockResolvedValue([
+      {
+        entity: {
+          id: 'tam-son-entity',
+          entity_type: 'CHARACTER',
+          canonical_name: 'Lạc Tam Sơn',
+          metadata_json: {},
+        },
+        version: { id: 'tam-son-v1', data_json: {} },
+      },
+    ]);
+    await expect(
+      service.captureProvisionalChapter(input),
+    ).resolves.toMatchObject({ status: 'current' });
+    await expect(service.captureProvisionalChapter(input)).resolves.toEqual({
+      status: 'unchanged',
+    });
     expect(state.upsert).toHaveBeenCalledTimes(2);
-    expect(state.upsert.mock.calls.at(-1)![0].contentJson.chapters[0].projections).toHaveLength(1);
+    expect(
+      stateContent(state.upsert.mock.calls.at(-1)![0].contentJson).chapters[0]
+        .projections,
+    ).toHaveLength(1);
   });
 
   it('rechecks a changed foreshadow claim with the same selected prose hash', async () => {
     const raw = chapter(1, delta);
     raw.version.version_kind = 'RAW';
     raw.version.status = 'RAW';
-    const {service,state} = createService([raw]);
-    const input = {projectId,authorId,chapter:1,versionId:'version-1'};
-    await expect(service.captureProvisionalChapter(input))
-      .resolves.toMatchObject({status:'current'});
+    const { service, state } = createService([raw]);
+    const input = { projectId, authorId, chapter: 1, versionId: 'version-1' };
+    await expect(
+      service.captureProvisionalChapter(input),
+    ).resolves.toMatchObject({ status: 'current' });
     raw.version.content_json = {
       aiWorldDelta: {
         ...delta,
-        threads: [{id:'border-warning',status:'resolved',payoffEvidence:'Never happened.'}],
+        threads: [
+          {
+            id: 'border-warning',
+            status: 'resolved',
+            payoffEvidence: 'Never happened.',
+          },
+        ],
       },
     };
-    await expect(service.captureProvisionalChapter(input))
-      .resolves.toMatchObject({status:'current'});
+    await expect(
+      service.captureProvisionalChapter(input),
+    ).resolves.toMatchObject({ status: 'current' });
     expect(state.upsert).toHaveBeenCalledTimes(2);
-    const point = state.upsert.mock.calls.at(-1)![0].contentJson.chapters[0];
+    const point = stateContent(state.upsert.mock.calls.at(-1)![0].contentJson)
+      .chapters[0];
     expect(point.threads).toEqual([
       expect.objectContaining({
-        claimedStatus:'resolved',status:'unverified',
-        evidenceStatus:'MISSING_PROSE_EVIDENCE',
+        claimedStatus: 'resolved',
+        status: 'unverified',
+        evidenceStatus: 'MISSING_PROSE_EVIDENCE',
       }),
     ]);
     expect(point.provisional).toBe(true);
@@ -1096,8 +1204,11 @@ describe('StoryWorldStateService provisional Character Projection persistence', 
     expect(state.upsert).toHaveBeenCalledTimes(1);
     const saved = state.upsert.mock.calls[0][0];
     expect(saved.subtype).toBe('PROVISIONAL_CHAPTER_STATE_TIMELINE');
-    expect(saved.contentJson.settledThroughChapter).toBeNull();
-    const point = saved.contentJson.chapters[0] as Record<string, unknown>;
+    expect(stateContent(saved.contentJson).settledThroughChapter).toBeNull();
+    const point = stateContent(saved.contentJson).chapters[0] as Record<
+      string,
+      unknown
+    >;
     expect(point).toMatchObject({
       chapter: 1,
       chapterVersionId: 'version-1',
@@ -1130,19 +1241,31 @@ describe('StoryWorldStateService provisional Character Projection persistence', 
     const { service, state } = createService([first, second]);
 
     await service.captureProvisionalChapter({
-      projectId, authorId, chapter: 2, versionId: 'version-2',
+      projectId,
+      authorId,
+      chapter: 2,
+      versionId: 'version-2',
     });
-    await expect(service.captureProvisionalChapter({
-      projectId, authorId, chapter: 1, versionId: 'version-1',
-    })).resolves.toEqual({ status: 'missing' });
+    await expect(
+      service.captureProvisionalChapter({
+        projectId,
+        authorId,
+        chapter: 1,
+        versionId: 'version-1',
+      }),
+    ).resolves.toEqual({ status: 'missing' });
 
-    const saved = state.upsert.mock.calls.at(-1)![0].contentJson;
+    const saved = stateContent(state.upsert.mock.calls.at(-1)![0].contentJson);
     const points = saved.chapters as Record<string, unknown>[];
-    expect(points.map((point) => [point.chapter, point.projectionStatus])).toEqual([
+    expect(
+      points.map((point) => [point.chapter, point.projectionStatus]),
+    ).toEqual([
       [1, 'missing'],
       [2, 'stale'],
     ]);
-    expect((points[1].projections as Record<string, unknown>[])[0].stale).toBe(true);
+    expect((points[1].projections as Record<string, unknown>[])[0].stale).toBe(
+      true,
+    );
   });
 });
 
@@ -1152,9 +1275,14 @@ describe('CP-05 Character Projection regression guardrails', () => {
     raw.version.version_kind = 'RAW';
     raw.version.status = 'RAW';
     const { service, state } = createService([raw]);
-    await expect(service.captureProvisionalChapter({
-      projectId, authorId, chapter: 1, versionId: 'superseded-raw-id',
-    })).resolves.toEqual({ status: 'missing' });
+    await expect(
+      service.captureProvisionalChapter({
+        projectId,
+        authorId,
+        chapter: 1,
+        versionId: 'superseded-raw-id',
+      }),
+    ).resolves.toEqual({ status: 'missing' });
     expect(state.upsert).not.toHaveBeenCalled();
   });
 
@@ -1163,9 +1291,14 @@ describe('CP-05 Character Projection regression guardrails', () => {
     published.version.version_kind = 'PUBLIC';
     published.version.status = 'PUBLISHED';
     const { service, state } = createService([published]);
-    await expect(service.captureProvisionalChapter({
-      projectId, authorId, chapter: 1, versionId: 'version-1',
-    })).resolves.toEqual({ status: 'missing' });
+    await expect(
+      service.captureProvisionalChapter({
+        projectId,
+        authorId,
+        chapter: 1,
+        versionId: 'version-1',
+      }),
+    ).resolves.toEqual({ status: 'missing' });
     expect(state.upsert).not.toHaveBeenCalled();
   });
 
@@ -1182,10 +1315,14 @@ describe('CP-05 Character Projection regression guardrails', () => {
       status: 'unchanged',
     });
     expect(state.upsert).toHaveBeenCalledTimes(1);
-    const point = state.upsert.mock.calls[0][0].contentJson.chapters[0];
+    const point = stateContent(state.upsert.mock.calls[0][0].contentJson)
+      .chapters[0];
     expect(point).toMatchObject({
-      chapter: 1, chapterId: 'document-1', chapterVersionId: 'version-1',
-      sourceBranch: 'EDIT', provisional: true,
+      chapter: 1,
+      chapterId: 'document-1',
+      chapterVersionId: 'version-1',
+      sourceBranch: 'EDIT',
+      provisional: true,
     });
     expect(point.projections).toHaveLength(1);
     expect(point.projections[0].evidence[0]).toMatchObject({
@@ -1207,9 +1344,12 @@ describe('CP-05 Character Projection regression guardrails', () => {
       status: 'unchanged',
     });
     expect(state.upsert).toHaveBeenCalledTimes(1);
-    const point = state.upsert.mock.calls[0][0].contentJson.chapters[0];
+    const point = stateContent(state.upsert.mock.calls[0][0].contentJson)
+      .chapters[0];
     expect(point).toMatchObject({
-      chapter: 1, projectionStatus: 'missing', projections: [],
+      chapter: 1,
+      projectionStatus: 'missing',
+      projections: [],
     });
   });
 });
@@ -1220,25 +1360,20 @@ describe('CP-05 Character Projection regression guardrails', () => {
  * with only the DB access boundary mocked. No author/story data is mutated.
  */
 describe('Task 05 RAW/EDIT/PUBLIC World Timeline + Graph reconciliation', () => {
-  const makePublic = (row: ReturnType<typeof chapter>, versionId: string) => {
-    row.version.id = versionId;
-    row.version.version_kind = 'PUBLIC';
-    row.version.status = 'PUBLISHED';
-    row.document.current_approved_version_id = null;
-    row.document.current_public_version_id = versionId;
-    row.document.current_author_view_version_id = versionId;
-  };
-
   it('records provisional versions, settles PUBLIC in order and invalidates after prior PUBLIC changes', async () => {
     const first = chapter(1, delta);
     const second = chapter(2, {
       ...delta,
       summary: 'Linh crosses the frontier into the city.',
-      characters: [{
-        name: 'Linh', location: 'City', condition: 'Tired',
-        evidence: ['Linh reached the pass.'],
-      }],
-      threads: [{id:'border-warning', status:'open'}],
+      characters: [
+        {
+          name: 'Linh',
+          location: 'City',
+          condition: 'Tired',
+          evidence: ['Linh reached the pass.'],
+        },
+      ],
+      threads: [{ id: 'border-warning', status: 'open' }],
     });
     for (const row of [first, second]) {
       row.document.current_approved_version_id = null;
@@ -1248,164 +1383,274 @@ describe('Task 05 RAW/EDIT/PUBLIC World Timeline + Graph reconciliation', () => 
     const { service, records, state } = createService([first, second]);
     records.getCreativeChapter.mockImplementation(
       (_projectId: string, documentId: string) => {
-        const row = [first, second].find(({document}) => document.id === documentId);
-        return Promise.resolve(row ? {
-          ...row,
-          source: {
-            branch: row.version.version_kind,
-            versionId: row.version.id,
-            provisional: row.version.version_kind !== 'PUBLIC',
-          },
-        } : null);
+        const row = [first, second].find(
+          ({ document }) => document.id === documentId,
+        );
+        return Promise.resolve(
+          row
+            ? {
+                ...row,
+                source: {
+                  branch: row.version.version_kind,
+                  versionId: row.version.id,
+                  provisional: row.version.version_kind !== 'PUBLIC',
+                },
+              }
+            : null,
+        );
       },
     );
 
     // Chapter 1 RAW -> EDIT are versioned provisional snapshots, not history.
-    await expect(service.captureProvisionalChapter({
-      projectId, authorId, chapter:1, versionId:'version-1',
-    })).resolves.toMatchObject({status:'current'});
-    expect((await state.get(projectId,'CHAPTER_STATE_TIMELINE'))).toBeNull();
-    first.version.id='chapter-1-edit-v1';
-    first.version.version_kind='EDIT';
-    first.version.status='DRAFT';
-    await expect(service.captureProvisionalChapter({
-      projectId, authorId, chapter:1, versionId:'chapter-1-edit-v1',
-    })).resolves.toMatchObject({status:'current'});
-    const working = await state.get(projectId,'PROVISIONAL_CHAPTER_STATE_TIMELINE');
-    expect(working.contentJson.chapters[0]).toMatchObject({
-      chapter:1, chapterId:'document-1', chapterVersionId:'chapter-1-edit-v1',
-      sourceBranch:'EDIT', provisional:true,
+    await expect(
+      service.captureProvisionalChapter({
+        projectId,
+        authorId,
+        chapter: 1,
+        versionId: 'version-1',
+      }),
+    ).resolves.toMatchObject({ status: 'current' });
+    expect(await state.get(projectId, 'CHAPTER_STATE_TIMELINE')).toBeNull();
+    first.version.id = 'chapter-1-edit-v1';
+    first.version.version_kind = 'EDIT';
+    first.version.status = 'DRAFT';
+    await expect(
+      service.captureProvisionalChapter({
+        projectId,
+        authorId,
+        chapter: 1,
+        versionId: 'chapter-1-edit-v1',
+      }),
+    ).resolves.toMatchObject({ status: 'current' });
+    const working = stateContent(
+      (await state.get(projectId, 'PROVISIONAL_CHAPTER_STATE_TIMELINE'))
+        ?.contentJson,
+    );
+    expect(working.chapters[0]).toMatchObject({
+      chapter: 1,
+      chapterId: 'document-1',
+      chapterVersionId: 'chapter-1-edit-v1',
+      sourceBranch: 'EDIT',
+      provisional: true,
     });
 
     // First author-selected PUBLIC is the first allowed settlement source.
-    makePublic(first,'chapter-1-public-v1');
-    await expect(service.settleApprovedChapterFromStoredDelta({
-      projectId, authorId, chapter:first,
-    })).resolves.toMatchObject({settled:true,settledThroughChapter:1});
-    const settledOne = await state.get(projectId,'CHAPTER_STATE_TIMELINE');
-    expect(settledOne.contentJson.chapters[0]).toMatchObject({
-      chapter:1,chapterVersionId:'chapter-1-public-v1',
-      projectionStatus:'current',
+    makePublic(first, 'chapter-1-public-v1');
+    await expect(
+      service.settleApprovedChapterFromStoredDelta({
+        projectId,
+        authorId,
+        chapter: first,
+      }),
+    ).resolves.toMatchObject({ settled: true, settledThroughChapter: 1 });
+    const settledOne = stateContent(
+      (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+    );
+    expect(settledOne.chapters[0]).toMatchObject({
+      chapter: 1,
+      chapterVersionId: 'chapter-1-public-v1',
+      projectionStatus: 'current',
     });
-    expect((await state.get(projectId,'CHARACTER_STATE')).contentJson.characters[0])
-      .toMatchObject({name:'Linh',location:'North pass'});
+    expect(
+      stateContent((await state.get(projectId, 'CHARACTER_STATE'))?.contentJson)
+        .characters[0],
+    ).toMatchObject({ name: 'Linh', location: 'North pass' });
 
     // N+1 RAW reads only the earlier PUBLIC base and replays its own RAW
     // version provisionally. It must not settle or leak future state.
     const beforeChapterThree = await service.convergence(
-      projectId, undefined, 3, [], 'version-2',
+      projectId,
+      undefined,
+      3,
+      [],
+      'version-2',
     );
     expect(beforeChapterThree).toMatchObject({
-      provisionalChapterWorldState:{
-        status:'provisional',
-        settledBase:{chapter:1,versionId:'chapter-1-public-v1'},
-        chapterVersionId:'version-2',
-        characters:[{location:'City'}],
+      provisionalChapterWorldState: {
+        status: 'provisional',
+        settledBase: { chapter: 1, versionId: 'chapter-1-public-v1' },
+        chapterVersionId: 'version-2',
+        characters: [{ location: 'City' }],
       },
     });
-    expect((await state.get(projectId,'CHAPTER_STATE_TIMELINE')).contentJson.chapters)
-      .toHaveLength(1);
+    expect(
+      stateContent(
+        (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+      ).chapters,
+    ).toHaveLength(1);
 
-    makePublic(second,'chapter-2-public-v1');
-    await expect(service.settleApprovedChapterFromStoredDelta({
-      projectId, authorId, chapter:second,
-    })).resolves.toMatchObject({settled:true,settledThroughChapter:2});
-    expect((await state.get(projectId,'CHAPTER_STATE_TIMELINE')).contentJson.chapters)
-      .toHaveLength(2);
+    makePublic(second, 'chapter-2-public-v1');
+    await expect(
+      service.settleApprovedChapterFromStoredDelta({
+        projectId,
+        authorId,
+        chapter: second,
+      }),
+    ).resolves.toMatchObject({ settled: true, settledThroughChapter: 2 });
+    expect(
+      stateContent(
+        (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+      ).chapters,
+    ).toHaveLength(2);
 
     // Author republishes chapter 1 with a new selected prose version.
-    makePublic(first,'chapter-1-public-v2');
-    first.version.content_json={
-      aiWorldDelta:{
+    makePublic(first, 'chapter-1-public-v2');
+    first.version.content_json = {
+      aiWorldDelta: {
         ...delta,
-        summary:'Linh took a different route.',
-        characters:[{name:'Linh', location:'River port',
-          evidence:['Linh reached the pass.']}],
+        summary: 'Linh took a different route.',
+        characters: [
+          {
+            name: 'Linh',
+            location: 'River port',
+            evidence: ['Linh reached the pass.'],
+          },
+        ],
       },
     };
     const writesBeforeAudit = state.upsert.mock.calls.length;
     const stale = await service.convergence(
-      projectId, undefined, 3, [], 'chapter-2-public-v1',
+      projectId,
+      undefined,
+      3,
+      [],
+      'chapter-2-public-v1',
     );
     expect(stale).toMatchObject({
-      converged:false,
-      firstUnsettledChapter:1,
-      knownCharacterStates:{status:'unavailable',firstUnsettledChapter:1},
+      converged: false,
+      firstUnsettledChapter: 1,
+      knownCharacterStates: { status: 'unavailable', firstUnsettledChapter: 1 },
     });
     expect(state.upsert).toHaveBeenCalledTimes(writesBeforeAudit);
     // An old Graph projection is not considered settled simply because a
     // PUBLIC chapter exists. Audit is read-only, and no false PASS is allowed.
-    const graphAudit = auditStoryGraphRelations({
-      snapshot:{id:'graph-old',source_knowledge_version:'kv_1'},
-      nodes:[], edges:[],
-    } as never, {
-      sourceKnowledgeVersion:'kv_2',
-      outlines:[],
-      chapters:[{
-        chapterNumber:1,documentId:'document-1',
-        proseVersionId:'chapter-1-public-v2',branch:'PUBLIC',
-        outlineNodeIds:[],
-      }],
+    const graphAudit = auditStoryGraphRelations(
+      {
+        snapshot: { id: 'graph-old', source_knowledge_version: 'kv_1' },
+        nodes: [],
+        edges: [],
+      } as never,
+      {
+        sourceKnowledgeVersion: 'kv_2',
+        outlines: [],
+        chapters: [
+          {
+            chapterNumber: 1,
+            documentId: 'document-1',
+            proseVersionId: 'chapter-1-public-v2',
+            branch: 'PUBLIC',
+            outlineNodeIds: [],
+          },
+        ],
+      },
+    );
+    expect(graphAudit).toMatchObject({
+      status: 'ISSUES',
+      complete: false,
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: 'GRAPH_STALE' }),
+      ]),
     });
-    expect(graphAudit).toMatchObject({status:'GRAPH_STALE',complete:false});
 
     // Reconcile only through permitted PUBLIC settlement, sequentially.
-    await expect(service.settleApprovedChapterFromStoredDelta({
-      projectId, authorId, chapter:first,
-    })).resolves.toMatchObject({settled:true,settledThroughChapter:1});
-    const rewound = (await state.get(projectId,'CHAPTER_STATE_TIMELINE')).contentJson;
-    expect(rewound.chapters).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        chapter:2, chapterVersionId:'chapter-2-public-v1',projectionStatus:'stale',
+    await expect(
+      service.settleApprovedChapterFromStoredDelta({
+        projectId,
+        authorId,
+        chapter: first,
       }),
-    ]));
-    await expect(service.settleApprovedChapterFromStoredDelta({
-      projectId, authorId, chapter:second,
-    })).resolves.toMatchObject({settled:true,settledThroughChapter:2});
-    const repaired = (await state.get(projectId,'CHAPTER_STATE_TIMELINE')).contentJson;
-    expect(repaired.chapters).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        chapter:1, chapterVersionId:'chapter-1-public-v2',projectionStatus:'current',
+    ).resolves.toMatchObject({ settled: true, settledThroughChapter: 1 });
+    const rewound = stateContent(
+      (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+    );
+    expect(rewound.chapters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          chapter: 2,
+          chapterVersionId: 'chapter-2-public-v1',
+          projectionStatus: 'stale',
+        }),
+      ]),
+    );
+    await expect(
+      service.settleApprovedChapterFromStoredDelta({
+        projectId,
+        authorId,
+        chapter: second,
       }),
-      expect.objectContaining({
-        chapter:2, chapterVersionId:'chapter-2-public-v1',projectionStatus:'current',
-      }),
-    ]));
-    expect((await state.get(projectId,'CHARACTER_STATE')).contentJson.characters[0])
-      .toMatchObject({name:'Linh',location:'City'});
+    ).resolves.toMatchObject({ settled: true, settledThroughChapter: 2 });
+    const repaired = stateContent(
+      (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+    );
+    expect(repaired.chapters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          chapter: 1,
+          chapterVersionId: 'chapter-1-public-v2',
+          projectionStatus: 'current',
+        }),
+        expect.objectContaining({
+          chapter: 2,
+          chapterVersionId: 'chapter-2-public-v1',
+          projectionStatus: 'current',
+        }),
+      ]),
+    );
+    expect(
+      stateContent((await state.get(projectId, 'CHARACTER_STATE'))?.contentJson)
+        .characters[0],
+    ).toMatchObject({ name: 'Linh', location: 'City' });
   });
 
   it('does not settle foreshadow payoff from unproven worldDelta text', async () => {
     const first = chapter(1, {
       ...delta,
-      threads:[{
-        id:'border-warning',status:'resolved',
-        payoffEvidence:'The bronze bell fell silent.',
-      }],
+      threads: [
+        {
+          id: 'border-warning',
+          status: 'resolved',
+          payoffEvidence: 'The bronze bell fell silent.',
+        },
+      ],
     });
-    makePublic(first,'chapter-1-public-v1');
-    const {service,state}=createService([first]);
-    await expect(service.settleApprovedChapterFromStoredDelta({
-      projectId,authorId,chapter:first,
-    })).resolves.toMatchObject({settled:true});
-    const snapshot=(await state.get(projectId,'CHAPTER_STATE_TIMELINE')).contentJson;
+    makePublic(first, 'chapter-1-public-v1');
+    const { service, state } = createService([first]);
+    await expect(
+      service.settleApprovedChapterFromStoredDelta({
+        projectId,
+        authorId,
+        chapter: first,
+      }),
+    ).resolves.toMatchObject({ settled: true });
+    const snapshot = stateContent(
+      (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+    );
     expect(snapshot.chapters[0].threads).toEqual([
       expect.objectContaining({
-        id:'border-warning',status:'unverified',
-        claimedStatus:'resolved',evidenceStatus:'MISSING_PROSE_EVIDENCE',
+        id: 'border-warning',
+        status: 'unverified',
+        claimedStatus: 'resolved',
+        evidenceStatus: 'MISSING_PROSE_EVIDENCE',
       }),
     ]);
-    first.version.id='chapter-1-public-v2';
-    first.document.current_public_version_id='chapter-1-public-v2';
+    makePublic(first, 'chapter-1-public-v2');
     first.version.content_md += ' The bronze bell fell silent.';
-    await expect(service.settleApprovedChapterFromStoredDelta({
-      projectId,authorId,chapter:first,
-    })).resolves.toMatchObject({settled:true});
-    const verified=(await state.get(projectId,'CHAPTER_STATE_TIMELINE')).contentJson;
+    await expect(
+      service.settleApprovedChapterFromStoredDelta({
+        projectId,
+        authorId,
+        chapter: first,
+      }),
+    ).resolves.toMatchObject({ settled: true });
+    const verified = stateContent(
+      (await state.get(projectId, 'CHAPTER_STATE_TIMELINE'))?.contentJson,
+    );
     expect(verified.chapters[0].threads).toEqual([
       expect.objectContaining({
-        id:'border-warning',status:'resolved',
-        evidenceStatus:'VERIFIED',chapterVersionId:'chapter-1-public-v2',
+        id: 'border-warning',
+        status: 'resolved',
+        evidenceStatus: 'VERIFIED',
+        chapterVersionId: 'chapter-1-public-v2',
       }),
     ]);
   });

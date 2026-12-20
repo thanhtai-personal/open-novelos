@@ -6,9 +6,7 @@ import {
 describe('registration site attribution', () => {
   it('accepts only the two known site identifiers', () => {
     expect(normalizeRegistrationSite('novelos')).toBe('novelos');
-    expect(normalizeRegistrationSite('demo_story')).toBe(
-      'demo_story',
-    );
+    expect(normalizeRegistrationSite('demo_story')).toBe('demo_story');
     expect(normalizeRegistrationSite('admin')).toBeNull();
   });
 
@@ -19,8 +17,6 @@ describe('registration site attribution', () => {
 
   it('normalizes a valid source header without changing its identity', () => {
     expect(resolveRegistrationSite('  novelos  ')).toBe('novelos');
-    expect(resolveRegistrationSite('DEMO_STORY')).toBe(
-      'demo_story',
-    );
+    expect(resolveRegistrationSite('DEMO_STORY')).toBe('demo_story');
   });
 });

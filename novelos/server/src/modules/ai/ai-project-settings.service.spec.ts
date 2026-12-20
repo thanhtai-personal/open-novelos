@@ -1,6 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import { AiProjectSettingsService } from '@server/root/modules/ai/ai-project-settings.service';
-import { encryptAiCredential, decryptAiCredential } from '@server/root/modules/ai/ai-credentials-crypto.util';
+import {
+  encryptAiCredential,
+  decryptAiCredential,
+} from '@server/root/modules/ai/ai-credentials-crypto.util';
 
 jest.mock('@server/root/modules/ai/ai-credentials-crypto.util', () => ({
   encryptAiCredential: jest.fn(),
@@ -48,20 +51,30 @@ describe('AiProjectSettingsService SelfHosted credential routing', () => {
   }
 
   it('checks project ownership in SelfHosted and rejects a different owner', async () => {
-    const authRepository = { getProjectOwner: jest.fn().mockResolvedValue(project) };
+    const authRepository = {
+      getProjectOwner: jest.fn().mockResolvedValue(project),
+    };
     const { service, supabase } = createService(authRepository);
 
-    await expect(service.assertProjectAccess(request, 'project-1')).resolves.toEqual({ user });
+    await expect(
+      service.assertProjectAccess(request, 'project-1'),
+    ).resolves.toEqual({ user });
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
 
-    const otherAuth = { requireAuthor: jest.fn().mockResolvedValue({ id: 'other-user', role: 'editor' }) };
+    const otherAuth = {
+      requireAuthor: jest
+        .fn()
+        .mockResolvedValue({ id: 'other-user', role: 'editor' }),
+    };
     const denied = new AiProjectSettingsService(
       otherAuth as never,
       { selfhostedProjectsEnabled: true } as never,
       supabase as never,
       authRepository as never,
     );
-    await expect(denied.assertProjectAccess(request, 'project-1')).rejects.toThrow('Project access denied');
+    await expect(
+      denied.assertProjectAccess(request, 'project-1'),
+    ).rejects.toThrow('Project access denied');
   });
 
   it('reads provider status from SelfHosted after checking project ownership', async () => {
@@ -71,11 +84,15 @@ describe('AiProjectSettingsService SelfHosted credential routing', () => {
     };
     const { service, supabase } = createService(authRepository);
 
-    await expect(service.getProjectCredentialStatus(request, 'project-1')).resolves.toEqual({
+    await expect(
+      service.getProjectCredentialStatus(request, 'project-1'),
+    ).resolves.toEqual({
       projectId: 'project-1',
       configured: { openai: true, anthropic: false },
     });
-    expect(authRepository.listAiProjectCredentialProviders).toHaveBeenCalledWith('project-1');
+    expect(
+      authRepository.listAiProjectCredentialProviders,
+    ).toHaveBeenCalledWith('project-1');
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
@@ -87,20 +104,33 @@ describe('AiProjectSettingsService SelfHosted credential routing', () => {
     const { service, supabase } = createService(authRepository);
 
     await expect(
-      service.upsertProjectCredential(request, 'project-1', 'openai', { apiKey: '  sk-provider-secret  ' } as never),
-    ).resolves.toEqual({ projectId: 'project-1', provider: 'openai', configured: true });
-
-    expect(encryptAiCredential).toHaveBeenCalledWith('sk-provider-secret', 'test-encryption-key');
-    expect(authRepository.upsertAiProjectCredential).toHaveBeenCalledWith(expect.objectContaining({
+      service.upsertProjectCredential(request, 'project-1', 'openai', {
+        apiKey: '  sk-provider-secret  ',
+      } as never),
+    ).resolves.toEqual({
       projectId: 'project-1',
       provider: 'openai',
-      ciphertext: encrypted.ciphertext,
-      nonce: encrypted.nonce,
-      authTag: encrypted.authTag,
-      keyVersion: 1,
-      updatedByUserId: 'owner-1',
-    }));
-    expect(JSON.stringify(authRepository.upsertAiProjectCredential.mock.calls)).not.toContain('sk-provider-secret');
+      configured: true,
+    });
+
+    expect(encryptAiCredential).toHaveBeenCalledWith(
+      'sk-provider-secret',
+      'test-encryption-key',
+    );
+    expect(authRepository.upsertAiProjectCredential).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectId: 'project-1',
+        provider: 'openai',
+        ciphertext: encrypted.ciphertext,
+        nonce: encrypted.nonce,
+        authTag: encrypted.authTag,
+        keyVersion: 1,
+        updatedByUserId: 'owner-1',
+      }),
+    );
+    expect(
+      JSON.stringify(authRepository.upsertAiProjectCredential.mock.calls),
+    ).not.toContain('sk-provider-secret');
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
@@ -111,12 +141,17 @@ describe('AiProjectSettingsService SelfHosted credential routing', () => {
     };
     const { service, supabase } = createService(authRepository);
 
-    await expect(service.deleteProjectCredential(request, 'project-1', 'anthropic')).resolves.toEqual({
+    await expect(
+      service.deleteProjectCredential(request, 'project-1', 'anthropic'),
+    ).resolves.toEqual({
       projectId: 'project-1',
       provider: 'anthropic',
       deleted: true,
     });
-    expect(authRepository.deleteAiProjectCredential).toHaveBeenCalledWith('project-1', 'anthropic');
+    expect(authRepository.deleteAiProjectCredential).toHaveBeenCalledWith(
+      'project-1',
+      'anthropic',
+    );
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
@@ -135,24 +170,31 @@ describe('AiProjectSettingsService SelfHosted credential routing', () => {
     };
     const { service, supabase } = createService(authRepository);
 
-    await expect(service.getSavedProjectCredential('project-1', 'openai')).resolves.toBe('sk-provider-secret');
-    expect(decryptAiCredential).toHaveBeenCalledWith({
-      ciphertext: 'ciphertext',
-      nonce: 'nonce',
-      authTag: 'tag',
-      keyVersion: 1,
-    }, 'test-encryption-key');
+    await expect(
+      service.getSavedProjectCredential('project-1', 'openai'),
+    ).resolves.toBe('sk-provider-secret');
+    expect(decryptAiCredential).toHaveBeenCalledWith(
+      {
+        ciphertext: 'ciphertext',
+        nonce: 'nonce',
+        authTag: 'tag',
+        keyVersion: 1,
+      },
+      'test-encryption-key',
+    );
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
   });
 
   it('returns a safe status error when SelfHosted credential lookup fails', async () => {
     const authRepository = {
       getProjectOwner: jest.fn().mockResolvedValue(project),
-      listAiProjectCredentialProviders: jest.fn().mockRejectedValue(new Error('database internals')),
+      listAiProjectCredentialProviders: jest
+        .fn()
+        .mockRejectedValue(new Error('database internals')),
     };
     const { service } = createService(authRepository);
-    await expect(service.getProjectCredentialStatus(request, 'project-1')).rejects.toThrow(
-      new BadRequestException('AI_CREDENTIAL_STATUS_FAILED'),
-    );
+    await expect(
+      service.getProjectCredentialStatus(request, 'project-1'),
+    ).rejects.toThrow(new BadRequestException('AI_CREDENTIAL_STATUS_FAILED'));
   });
 });

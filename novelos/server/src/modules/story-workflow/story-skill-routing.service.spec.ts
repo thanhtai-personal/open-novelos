@@ -11,6 +11,7 @@ type Routed = {
     requiredSteps: string[];
   };
   skillRoutingWarnings?: unknown[];
+  warnings?: unknown[];
 };
 
 const SKILLS = {
@@ -95,7 +96,9 @@ function createService(skills: unknown[] = globalCatalog) {
   return {
     service: new StorySkillRoutingService({
       listSkillCatalog,
-      restoreMissingBuiltInGlobalChapterSkill: jest.fn().mockResolvedValue(false),
+      restoreMissingBuiltInGlobalChapterSkill: jest
+        .fn()
+        .mockResolvedValue(false),
     } as never),
     listSkillCatalog,
   };
@@ -361,7 +364,8 @@ describe('StorySkillRoutingService — GLOBAL skills, every AI client', () => {
     for (const scenario of scenarios) {
       const { service } = createService(scenario.skills);
       const result = await req(service, 'getRecentManuscript');
-      expect(result.warnings).toEqual(expect.arrayContaining([
+      expect(result.warnings).toEqual(
+        expect.arrayContaining([
           expect.objectContaining({
             code: 'SKILL_NOT_FOUND',
             severity: 'WARNING',
@@ -371,7 +375,8 @@ describe('StorySkillRoutingService — GLOBAL skills, every AI client', () => {
               requiredNextAction: expect.any(String),
             }),
           }),
-        ]));
+        ]),
+      );
     }
   });
 
@@ -432,21 +437,26 @@ describe('StorySkillRoutingService — GLOBAL skills, every AI client', () => {
   });
 });
 
-describe('Plan 02 S2 applied evidence and final skill order',()=>{
-  it('does not mistake skill routing/read receipts for output application',async()=>{
-    const native={
-      id:'cc05dd5c-8f05-5dce-bdc7-186034e5dae4',
-      name:'novelos-vietnamese-native-prose',
-      source_ref:'@novelos/skills/vietnamese-native-prose/SKILL.md',
-      version:4,status:'ACTIVE',resource_scope:'GLOBAL',
+describe('Plan 02 S2 applied evidence and final skill order', () => {
+  it('does not mistake skill routing/read receipts for output application', async () => {
+    const native = {
+      id: 'cc05dd5c-8f05-5dce-bdc7-186034e5dae4',
+      name: 'novelos-vietnamese-native-prose',
+      source_ref: '@novelos/skills/vietnamese-native-prose/SKILL.md',
+      version: 4,
+      status: 'ACTIVE',
+      resource_scope: 'GLOBAL',
     };
-    const {service}=createService([...globalCatalog,native]);
-    const response=await req(service,'createChapterDraft',{
-      outputLanguage:'vi',contentMd:'Lâm bước đi.',
-    }) as Routed & {skillOrchestration?:Record<string,unknown>};
+    const { service } = createService([...globalCatalog, native]);
+    const response = (await req(service, 'createChapterDraft', {
+      outputLanguage: 'vi',
+      contentMd: 'Lâm bước đi.',
+    })) as Routed & { skillOrchestration?: Record<string, unknown> };
     expect(response.skillRouting.at(-1)?.skillId).toBe(native.id);
     expect(response.skillOrchestration).toMatchObject({
-      selectedSkills:[],appliedSkills:[],lastContentMutatingStage:'VIETNAMESE_FINAL',
+      selectedSkills: [],
+      appliedSkills: [],
+      lastContentMutatingStage: 'VIETNAMESE_FINAL',
     });
   });
 });

@@ -139,7 +139,12 @@ describe('ChapterConceptBankService', () => {
     const { service, records } = setup();
     records.getDocument.mockResolvedValueOnce({
       document: { id: chapterId, document_type: 'CHAPTER', sync_revision: 9 },
-      version: { id: 'raw-v1', version_kind: 'RAW', status: 'RAW', content_md: 'Draft' },
+      version: {
+        id: 'raw-v1',
+        version_kind: 'RAW',
+        status: 'RAW',
+        content_md: 'Draft',
+      },
       source: { branch: 'RAW', provisional: true },
     });
     await expect(

@@ -46,11 +46,14 @@ describe('provisional chapter world-state replay', () => {
       ],
       threadHistory: [
         { chapter: 1, thread: { status: 'open' } },
-        { chapter: 2, thread: {
-          status: 'unverified',
-          claimedStatus: 'resolved',
-          evidenceStatus: 'MISSING_PROSE_EVIDENCE',
-        } },
+        {
+          chapter: 2,
+          thread: {
+            status: 'unverified',
+            claimedStatus: 'resolved',
+            evidenceStatus: 'MISSING_PROSE_EVIDENCE',
+          },
+        },
       ],
       sourceVersions: [
         { chapter: 1, branch: 'RAW', versionId: 'version-1' },
@@ -104,6 +107,7 @@ describe('provisional chapter world-state replay', () => {
         threads: [],
         worldChangeHistory: [{ chapter: 1, change: { place: 'North pass' } }],
         threadHistory: [],
+        snapshotKind: 'SETTLED_CHAPTER_END' as const,
       },
     );
 

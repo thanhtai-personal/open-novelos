@@ -40,7 +40,11 @@ describe('WorkspaceSyncService project metadata lookup', () => {
       knowledgeVersion: 7,
       revision: 12,
     });
-    expect(projects.resolveAccessible).toHaveBeenCalledWith('author-id', 'my-story', false);
+    expect(projects.resolveAccessible).toHaveBeenCalledWith(
+      'author-id',
+      'my-story',
+      false,
+    );
     expect(records.listDocuments).not.toHaveBeenCalled();
     expect(records.listEntities).not.toHaveBeenCalled();
     expect(resources.listIdeas).not.toHaveBeenCalled();
@@ -50,10 +54,18 @@ describe('WorkspaceSyncService project metadata lookup', () => {
 
   it('propagates project-access denial and never falls back to a broader lookup', async () => {
     const { service, projects, records } = setup();
-    projects.resolveAccessible.mockRejectedValueOnce(new Error('CLOUD_WORKSPACE_NOT_FOUND'));
-    await expect(service.projectForUser('other-user', 'project-id')).rejects.toThrow('CLOUD_WORKSPACE_NOT_FOUND');
+    projects.resolveAccessible.mockRejectedValueOnce(
+      new Error('CLOUD_WORKSPACE_NOT_FOUND'),
+    );
+    await expect(
+      service.projectForUser('other-user', 'project-id'),
+    ).rejects.toThrow('CLOUD_WORKSPACE_NOT_FOUND');
     expect(projects.resolveAccessible).toHaveBeenCalledTimes(1);
-    expect(projects.resolveAccessible).toHaveBeenCalledWith('other-user', 'project-id', false);
+    expect(projects.resolveAccessible).toHaveBeenCalledWith(
+      'other-user',
+      'project-id',
+      false,
+    );
     expect(records.listDocuments).not.toHaveBeenCalled();
   });
 });

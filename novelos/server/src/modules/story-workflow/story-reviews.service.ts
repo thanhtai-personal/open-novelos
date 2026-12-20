@@ -164,8 +164,7 @@ export class StoryReviewsService {
         ...(['DOCUMENT', 'ENTITY'].includes(row.target_type)
           ? {
               tags: metadataTags(
-                (pendingVersions[index] as Record<string, unknown> | null)
-                  ?.proposal_metadata_json,
+                pendingVersions[index]?.proposal_metadata_json,
               ),
             }
           : {}),
@@ -469,18 +468,30 @@ export class StoryReviewsService {
     const [documentPointers, entityPointers] = await Promise.all([
       this.reviews.getActivePointers(
         'DOCUMENT',
-        rows.filter((row) => row.target_type === 'DOCUMENT').map((row) => row.target_id),
+        rows
+          .filter((row) => row.target_type === 'DOCUMENT')
+          .map((row) => row.target_id),
       ),
       this.reviews.getActivePointers(
         'ENTITY',
-        rows.filter((row) => row.target_type === 'ENTITY').map((row) => row.target_id),
+        rows
+          .filter((row) => row.target_type === 'ENTITY')
+          .map((row) => row.target_id),
       ),
     ]);
     const pending = await Promise.all(
       rows.map(async (row) => {
         if (row.target_type === 'STYLE') {
-          const current = await this.resources.getStyle(projectId, row.target_id);
-          if (!current || row.base_target_revision === null || row.base_target_revision === undefined) return null;
+          const current = await this.resources.getStyle(
+            projectId,
+            row.target_id,
+          );
+          if (
+            !current ||
+            row.base_target_revision === null ||
+            row.base_target_revision === undefined
+          )
+            return null;
           return {
             reviewId: row.id,
             targetType: row.target_type,
@@ -492,22 +503,27 @@ export class StoryReviewsService {
             expectedBaseTargetRevision: row.base_target_revision,
             currentTargetRevision: Number(current.sync_revision),
             proposedStyle: row.proposal_json ?? {},
-            stale: Number(current.sync_revision) !== Number(row.base_target_revision),
+            stale:
+              Number(current.sync_revision) !==
+              Number(row.base_target_revision),
             createdAt: row.created_at,
           };
         }
-        const proposed = row.target_type === 'DOCUMENT'
-          ? await this.reviews.getDocumentVersion(row.target_version_id!)
-          : await this.reviews.getEntityVersion(row.target_version_id!);
+        const proposed =
+          row.target_type === 'DOCUMENT'
+            ? await this.reviews.getDocumentVersion(row.target_version_id!)
+            : await this.reviews.getEntityVersion(row.target_version_id!);
         if (!proposed) return null;
         const baseVersionId =
           typeof proposed.base_version_id === 'string'
             ? proposed.base_version_id
             : null;
-        const pointers = row.target_type === 'DOCUMENT'
-          ? documentPointers
-          : entityPointers;
-        const base = reviewBasePointer(pointers.get(row.target_id) ?? null, proposed);
+        const pointers =
+          row.target_type === 'DOCUMENT' ? documentPointers : entityPointers;
+        const base = reviewBasePointer(
+          pointers.get(row.target_id) ?? null,
+          proposed,
+        );
         return {
           reviewId: row.id,
           targetType: row.target_type,
@@ -541,12 +557,28 @@ export class StoryReviewsService {
       throw storyError('NOT_FOUND', 'Pending review was not found');
     }
     if (review.target_type === 'STYLE') {
-      if (review.review_type !== 'STYLE_PROFILE_UPDATE' || review.target_version_id) {
-        throw storyError('NOT_FOUND', 'Pending Style Profile review was not found');
+      if (
+        review.review_type !== 'STYLE_PROFILE_UPDATE' ||
+        review.target_version_id
+      ) {
+        throw storyError(
+          'NOT_FOUND',
+          'Pending Style Profile review was not found',
+        );
       }
-      const current = await this.resources.getStyle(projectId, review.target_id);
-      if (!current || review.base_target_revision === null || review.base_target_revision === undefined) {
-        throw storyError('NOT_FOUND', 'Pending Style Profile review was not found');
+      const current = await this.resources.getStyle(
+        projectId,
+        review.target_id,
+      );
+      if (
+        !current ||
+        review.base_target_revision === null ||
+        review.base_target_revision === undefined
+      ) {
+        throw storyError(
+          'NOT_FOUND',
+          'Pending Style Profile review was not found',
+        );
       }
       return {
         reviewId: review.id,
@@ -559,7 +591,8 @@ export class StoryReviewsService {
         status: review.status,
         expectedBaseTargetRevision: review.base_target_revision,
         currentTargetRevision: Number(current.sync_revision),
-        stale: Number(current.sync_revision) !== Number(review.base_target_revision),
+        stale:
+          Number(current.sync_revision) !== Number(review.base_target_revision),
         currentStyle: {
           name: current.name,
           summary: current.summary,
@@ -569,7 +602,10 @@ export class StoryReviewsService {
         proposedStyle: review.proposal_json ?? {},
       };
     }
-    if (!['DOCUMENT', 'ENTITY'].includes(review.target_type) || !review.target_version_id) {
+    if (
+      !['DOCUMENT', 'ENTITY'].includes(review.target_type) ||
+      !review.target_version_id
+    ) {
       throw storyError('NOT_FOUND', 'Pending review was not found');
     }
     const isDocument = review.target_type === 'DOCUMENT';
@@ -606,7 +642,7 @@ export class StoryReviewsService {
     };
   }
 
-    private async includeChapterSettlement(
+  private async includeChapterSettlement(
     approval: Record<string, unknown>,
     review: Awaited<ReturnType<StoryReviewsDataAccess['get']>>,
     projectId: string,

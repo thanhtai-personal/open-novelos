@@ -5,7 +5,14 @@ import {
   OnModuleInit,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { CustomTypesConfig, Pool, PoolClient, QueryResult, QueryResultRow, types } from 'pg';
+import {
+  CustomTypesConfig,
+  Pool,
+  PoolClient,
+  QueryResult,
+  QueryResultRow,
+  types,
+} from 'pg';
 import { AppConfigService } from '@server/root/common/config/app-config.service';
 
 const TIMESTAMP_OID = 1114;
@@ -24,7 +31,8 @@ const isoTimestampTypes: CustomTypesConfig = {
         return Number.isNaN(time) ? value : new Date(time).toISOString();
       };
     }
-    if (oid === TIMESTAMP_OID) return (value: string) => value.replace(' ', 'T');
+    if (oid === TIMESTAMP_OID)
+      return (value: string) => value.replace(' ', 'T');
     return types.getTypeParser(oid, format as 'text' | 'binary');
   }) as CustomTypesConfig['getTypeParser'],
 };
@@ -57,7 +65,10 @@ export class PostgresService implements OnModuleInit, OnModuleDestroy {
     });
 
     pool.on('error', (error: Error) => {
-      this.logger.error('Unexpected error from an idle PostgreSQL client', error.stack);
+      this.logger.error(
+        'Unexpected error from an idle PostgreSQL client',
+        error.stack,
+      );
     });
 
     try {
@@ -104,7 +115,9 @@ export class PostgresService implements OnModuleInit, OnModuleDestroy {
       } catch (rollbackError) {
         this.logger.error(
           'PostgreSQL transaction rollback failed',
-          rollbackError instanceof Error ? rollbackError.stack : String(rollbackError),
+          rollbackError instanceof Error
+            ? rollbackError.stack
+            : String(rollbackError),
         );
       }
       throw error;

@@ -62,7 +62,13 @@ export type TimelinePoint = {
   sourceStatus: string;
   provisional: boolean;
   isCurrent: boolean;
-  projectionStatus: 'missing' | 'current' | 'partial' | 'unresolved' | 'stale' | 'failed';
+  projectionStatus:
+    | 'missing'
+    | 'current'
+    | 'partial'
+    | 'unresolved'
+    | 'stale'
+    | 'failed';
   projections: TimelineProjection[];
   unresolvedCharacters: string[];
   unresolvedCorrections: string[];
@@ -109,15 +115,17 @@ export function selectTimelineVersion(
         current_approved_version_id: owner.current_approved_version_id,
       },
       [...versions.values()]
-        .filter((version) =>
-          version.document_id === owner.id ||
-          (!version.document_id && [
-            owner.current_public_version_id,
-            owner.current_edit_version_id,
-            owner.current_raw_version_id,
-            owner.current_active_version_id,
-            owner.current_approved_version_id,
-          ].includes(version.id)),
+        .filter(
+          (version) =>
+            version.document_id === owner.id ||
+            (!version.document_id &&
+              [
+                owner.current_public_version_id,
+                owner.current_edit_version_id,
+                owner.current_raw_version_id,
+                owner.current_active_version_id,
+                owner.current_approved_version_id,
+              ].includes(version.id)),
         )
         .map((version) => ({
           ...version,
@@ -125,13 +133,18 @@ export function selectTimelineVersion(
           created_by_type: version.created_by_type ?? '',
         })),
     );
-    return selected ? versions.get(selected.versionId) ?? null : null;
+    return selected ? (versions.get(selected.versionId) ?? null) : null;
   }
   // Planned chapter outlines retain their existing owner-selection behavior.
-  return (owner.current_active_version_id && versions.get(owner.current_active_version_id)) ||
-    (owner.current_approved_version_id && versions.get(owner.current_approved_version_id)) ||
-    (owner.current_raw_version_id && versions.get(owner.current_raw_version_id)) ||
-    null;
+  return (
+    (owner.current_active_version_id &&
+      versions.get(owner.current_active_version_id)) ||
+    (owner.current_approved_version_id &&
+      versions.get(owner.current_approved_version_id)) ||
+    (owner.current_raw_version_id &&
+      versions.get(owner.current_raw_version_id)) ||
+    null
+  );
 }
 
 export function selectTimelineOwner(
@@ -146,9 +159,9 @@ export function selectTimelineOwner(
         ? 'raw'
         : version.version_kind === 'EDIT'
           ? 'edit'
-        : typeof owner.metadata_json?.sourceLifecycle === 'string'
-          ? owner.metadata_json.sourceLifecycle.toLowerCase()
-          : version.status.toLowerCase();
+          : typeof owner.metadata_json?.sourceLifecycle === 'string'
+            ? owner.metadata_json.sourceLifecycle.toLowerCase()
+            : version.status.toLowerCase();
     return [{ owner, version, status }];
   });
   const written = candidates.filter(
@@ -193,19 +206,21 @@ export function timelineFirstInvalidChapter(
       ? point.projections
       : [];
     const sourceVersionDiffers = Boolean(
-      version && point.chapterVersionId && point.chapterVersionId !== version.id,
+      version &&
+      point.chapterVersionId &&
+      point.chapterVersionId !== version.id,
     );
-    const invalidatedByAuthorRefresh = point.invalidatedByAuthorRefresh === true;
+    const invalidatedByAuthorRefresh =
+      point.invalidatedByAuthorRefresh === true;
     if (
       !version ||
       !point.chapterVersionId ||
       point.projectionStatus === 'failed' ||
       invalidatedByAuthorRefresh ||
-      (!sourceVersionDiffers && (
-        point.projectionStatus !== 'current' ||
-        point.hasStaleProjections === true ||
-        projections.some((value) => object(value)?.stale === true)
-      ))
+      (!sourceVersionDiffers &&
+        (point.projectionStatus !== 'current' ||
+          point.hasStaleProjections === true ||
+          projections.some((value) => object(value)?.stale === true)))
     ) {
       earliest = Math.min(earliest, chapter);
     }
@@ -240,7 +255,8 @@ export function projectTimelinePoint(input: {
   const stored = checkpoint.get(chapter);
   // Stored checkpoints can outlive an owner replacement/reset. Never expose
   // obsolete events or character state under a newly selected chapter source.
-  const checkpointMatchesSource = !planned &&
+  const checkpointMatchesSource =
+    !planned &&
     stored?.chapterId === owner.id &&
     typeof stored?.chapterVersionId === 'string' &&
     stored.chapterVersionId.length > 0;
@@ -250,20 +266,22 @@ export function projectTimelinePoint(input: {
   const sourceVersionDiffers = Boolean(
     stored?.chapterVersionId && stored.chapterVersionId !== version.id,
   );
-  const legacyStaleFromManuscriptEdit = sourceVersionDiffers &&
-    stored?.invalidatedByAuthorRefresh !== true;
+  const legacyStaleFromManuscriptEdit =
+    sourceVersionDiffers && stored?.invalidatedByAuthorRefresh !== true;
   const projections = (
     Array.isArray(stored?.projections) ? stored.projections : []
-  ).filter(
-    (row): row is TimelineProjection =>
-      Boolean(object(row)) &&
-      typeof object(row)?.id === 'string' &&
-      typeof object(row)?.characterId === 'string',
-  ).map((projection) =>
-    legacyStaleFromManuscriptEdit
-      ? { ...projection, stale: false }
-      : projection,
-  );
+  )
+    .filter(
+      (row): row is TimelineProjection =>
+        Boolean(object(row)) &&
+        typeof object(row)?.id === 'string' &&
+        typeof object(row)?.characterId === 'string',
+    )
+    .map((projection) =>
+      legacyStaleFromManuscriptEdit
+        ? { ...projection, stale: false }
+        : projection,
+    );
   const correctionGroups = groupAuthorProjectionCorrectionsByChapter(
     input.corrections
       ? {
@@ -305,25 +323,31 @@ export function projectTimelinePoint(input: {
       : brokenLinks || stored.projectionStatus === 'failed'
         ? 'failed'
         : chapter >= firstInvalidChapter ||
-            (!legacyStaleFromManuscriptEdit && (
-              stored.hasStaleProjections === true ||
-              projections.some((projection) => projection.stale) ||
-              applied.projectionStatus === 'stale'
-            ))
+            (!legacyStaleFromManuscriptEdit &&
+              (stored.hasStaleProjections === true ||
+                projections.some((projection) => projection.stale) ||
+                applied.projectionStatus === 'stale'))
           ? 'stale'
-          : ['current', 'partial', 'unresolved'].includes(applied.projectionStatus)
-            ? applied.projectionStatus as TimelinePoint['projectionStatus']
+          : ['current', 'partial', 'unresolved'].includes(
+                applied.projectionStatus,
+              )
+            ? (applied.projectionStatus as TimelinePoint['projectionStatus'])
             : 'missing';
   return {
     chapter,
     chapterId: owner.id,
     chapterVersionId: planned ? null : version.id,
     timelineSourceVersionId,
-    timelineSourceHash: typeof stored?.sourceHash === 'string' ? stored.sourceHash : null,
+    timelineSourceHash:
+      typeof stored?.sourceHash === 'string' ? stored.sourceHash : null,
     manuscriptSourceHash: input.sourceHash ?? null,
-    sourceVersionDiffers: Boolean(timelineSourceVersionId && timelineSourceVersionId !== version.id),
+    sourceVersionDiffers: Boolean(
+      timelineSourceVersionId && timelineSourceVersionId !== version.id,
+    ),
     sourceHashDiffers: Boolean(
-      stored?.sourceHash && input.sourceHash && stored.sourceHash !== input.sourceHash,
+      stored?.sourceHash &&
+      input.sourceHash &&
+      stored.sourceHash !== input.sourceHash,
     ),
     title: owner.title,
     sourceStatus: planned ? 'planned' : status,
@@ -334,17 +358,21 @@ export function projectTimelinePoint(input: {
       input.includeProjections && !planned
         ? applied.projections.map((projection: TimelineProjection) => ({
             ...projection,
-            stale: projection.stale === true || !['current', 'partial'].includes(projectionStatus),
+            stale:
+              projection.stale === true ||
+              !['current', 'partial'].includes(projectionStatus),
           }))
         : [],
-    unresolvedCharacters: checkpointMatchesSource && Array.isArray(stored?.unresolvedCharacters)
-      ? stored.unresolvedCharacters.filter(
-          (value): value is string => typeof value === 'string',
-        )
-      : [],
-    unresolvedCorrections: input.includeProjections && !planned
-      ? applied.unresolvedCorrections
-      : [],
+    unresolvedCharacters:
+      checkpointMatchesSource &&
+      stored?.invalidatedByAuthorRefresh !== true &&
+      Array.isArray(stored?.unresolvedCharacters)
+        ? stored.unresolvedCharacters.filter(
+            (value): value is string => typeof value === 'string',
+          )
+        : [],
+    unresolvedCorrections:
+      input.includeProjections && !planned ? applied.unresolvedCorrections : [],
     manuscriptSyncId: planned ? null : owner.sync_id,
   };
 }

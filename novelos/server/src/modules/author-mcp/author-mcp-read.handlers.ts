@@ -13,11 +13,25 @@ import { classifyStoryGap } from '@server/root/modules/story-workflow/story-gap-
 import { isOutlineRelatedTask } from '@server/root/modules/story-workflow/outline-language-routing.policy';
 import { resolveAuthorConversation } from '@server/root/modules/story-workflow/author-conversation.policy';
 import { storyError } from '@server/root/modules/story-workflow/story-error.util';
-import { outlineCapabilities, path, queryInteger, queryString, readSession, requiredUuid } from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
-import type { AuthorMcpHandlerContext, AuthorMcpHandler } from '@server/root/modules/author-mcp/author-mcp-operation.types';
+import {
+  outlineCapabilities,
+  path,
+  queryInteger,
+  queryString,
+  readSession,
+  requiredUuid,
+} from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
+import type {
+  AuthorMcpHandlerContext,
+  AuthorMcpHandler,
+} from '@server/root/modules/author-mcp/author-mcp-operation.types';
 import type { AuthorMcpOperation } from '@server/root/modules/author-mcp/author-mcp-operation.policy';
 
-export function createReadHandlers(deps: { context: StoryContextService; chapters: StoryChaptersReadService; resources: StoryResourcesService }) {
+export function createReadHandlers(deps: {
+  context: StoryContextService;
+  chapters: StoryChaptersReadService;
+  resources: StoryResourcesService;
+}) {
   return {
     prepareStoryContext: async ({
       user,
@@ -36,7 +50,10 @@ export function createReadHandlers(deps: { context: StoryContextService; chapter
         projectDefaultLanguage: dto.projectDefaultLanguage,
       });
       const outlineTask = isOutlineRelatedTask(dto);
-      const proseTask = /write|chapter|scene|prose|rewrite|revision|critique|dialogue/iu.test(dto.taskType.trim());
+      const proseTask =
+        /write|chapter|scene|prose|rewrite|revision|critique|dialogue/iu.test(
+          dto.taskType.trim(),
+        );
       if (!outlineTask && !proseTask) return { ...context, authorConversation };
       const toolset = await deps.resources.prepareToolset(projectId, {
         taskType: dto.taskType,
@@ -49,7 +66,9 @@ export function createReadHandlers(deps: { context: StoryContextService; chapter
         ...context,
         authorConversation,
         styleProfile: toolset.projectStyleOverrides?.[0] ?? null,
-        ...(outlineTask ? { outlineCapabilities: outlineCapabilities(toolset) } : {}),
+        ...(outlineTask
+          ? { outlineCapabilities: outlineCapabilities(toolset) }
+          : {}),
       };
     },
     prepareOutlineContext: async ({
@@ -148,7 +167,11 @@ export function createReadHandlers(deps: { context: StoryContextService; chapter
         queryInteger(query, 'contentJsonOffset'),
       );
     },
-    getStoryEntity: async ({ input, projectId, query }: AuthorMcpHandlerContext) => {
+    getStoryEntity: async ({
+      input,
+      projectId,
+      query,
+    }: AuthorMcpHandlerContext) => {
       return deps.context.getEntity(
         projectId,
         path(input, 'entityId'),

@@ -269,19 +269,23 @@ export class StoryPublicationService {
    * versions history, Canon or other workspace records are fetched here.
    * The existing publish RPC loads/validates the explicitly selected version.
    */
-  async listApprovedChapterPage(request: Request, projectKey: string, pageText?: string) {
+  async listApprovedChapterPage(
+    request: Request,
+    projectKey: string,
+    pageText?: string,
+  ) {
     const page = pageText === undefined ? 1 : Number(pageText);
     if (!Number.isSafeInteger(page) || page < 1 || page > 100_000) {
       throw new BadRequestException('APPROVED_CHAPTER_PAGE_INVALID');
     }
     const project = await this.requireProjectAccess(request, projectKey);
     const pageSize = 30;
-    const { data, count, error } = await this.supabase.createServiceRoleClient()
+    const { data, count, error } = await this.supabase
+      .createServiceRoleClient()
       .from('story_documents')
-      .select(
-        'id,title,metadata_json,current_approved_version_id',
-        { count: 'exact' },
-      )
+      .select('id,title,metadata_json,current_approved_version_id', {
+        count: 'exact',
+      })
       .eq('project_id', project.id)
       .eq('document_type', 'CHAPTER')
       .is('sync_deleted_at', null)
@@ -298,14 +302,20 @@ export class StoryPublicationService {
         const chapterNumber = Number(row.metadata_json?.chapterNumber);
         // The legacy publishing RPC requires a stable positive chapter number.
         // Do not invent one from row position or title.
-        if (!Number.isSafeInteger(chapterNumber) || chapterNumber < 1 ||
-          !row.current_approved_version_id) return [];
-        return [{
-          documentId: row.id,
-          approvedVersionId: row.current_approved_version_id,
-          number: chapterNumber,
-          title: row.title,
-        }];
+        if (
+          !Number.isSafeInteger(chapterNumber) ||
+          chapterNumber < 1 ||
+          !row.current_approved_version_id
+        )
+          return [];
+        return [
+          {
+            documentId: row.id,
+            approvedVersionId: row.current_approved_version_id,
+            number: chapterNumber,
+            title: row.title,
+          },
+        ];
       }),
     };
   }
@@ -398,14 +408,16 @@ export class StoryPublicationService {
     if (error) throw new BadRequestException(error.message);
     // The author edit is saved regardless of whether projection extraction is ready.
     try {
-      const chapter = await this.supabase.createServiceRoleClient()
+      const chapter = await this.supabase
+        .createServiceRoleClient()
         .from('story_document_versions')
         .select('document_id')
         .eq('id', versionId)
         .maybeSingle<{ document_id: string }>();
       if (chapter.error) throw chapter.error;
       if (chapter.data?.document_id) {
-        const owner = await this.supabase.createServiceRoleClient()
+        const owner = await this.supabase
+          .createServiceRoleClient()
           .from('story_documents')
           .select('metadata_json')
           .eq('id', chapter.data.document_id)
@@ -450,14 +462,20 @@ export class StoryPublicationService {
   }
 
   async activateChapterAuthorView(
-    request: Request, projectKey: string, documentId: string, dto: ActivateChapterAuthorViewDto,
+    request: Request,
+    projectKey: string,
+    documentId: string,
+    dto: ActivateChapterAuthorViewDto,
   ) {
     const project = await this.requireProjectAccess(request, projectKey);
     const actor = await this.auth.requireAuthor(request);
-    const { data, error } = await this.supabase.createServiceRoleClient()
+    const { data, error } = await this.supabase
+      .createServiceRoleClient()
       .rpc('select_author_chapter_view_version', {
-        p_project_id: project.id, p_document_id: documentId,
-        p_version_id: dto.versionId, p_author_id: actor.id,
+        p_project_id: project.id,
+        p_document_id: documentId,
+        p_version_id: dto.versionId,
+        p_author_id: actor.id,
       });
     if (error) throw new BadRequestException(error.message);
     return data;
@@ -744,15 +762,23 @@ export class StoryPublicationService {
         includeSyncId: false,
       });
       if (!rows.length) throw new NotFoundException('Project not found');
-      if (rows.length > 1) throw new ConflictException('Project reference is ambiguous');
+      if (rows.length > 1)
+        throw new ConflictException('Project reference is ambiguous');
       const project = rows[0];
       if (user.role !== 'admin' && project.owner_user_id !== user.id) {
         throw new ForbiddenException('Project access denied');
       }
       return project;
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof ConflictException || error instanceof ForbiddenException) throw error;
-      throw new BadRequestException(error instanceof Error ? error.message : 'PROJECT_ACCESS_CHECK_FAILED');
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException ||
+        error instanceof ForbiddenException
+      )
+        throw error;
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'PROJECT_ACCESS_CHECK_FAILED',
+      );
     }
   }
   private async findStoryForProject(

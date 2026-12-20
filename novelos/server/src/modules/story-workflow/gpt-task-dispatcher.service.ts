@@ -112,7 +112,10 @@ export class GptTaskDispatcherService {
         });
       }
       const contentMd = row.instruction_md.slice(offset, offset + maxChars);
-      const nextOffset = Math.min(offset + contentMd.length, row.instruction_md.length);
+      const nextOffset = Math.min(
+        offset + contentMd.length,
+        row.instruction_md.length,
+      );
       return {
         id: row.id,
         offset,

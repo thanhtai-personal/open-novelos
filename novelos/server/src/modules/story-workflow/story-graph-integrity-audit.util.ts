@@ -124,8 +124,7 @@ function expectedReferences(
         ...(typeof ref.ownerVersionId === 'string'
           ? { sourceVersion: ref.ownerVersionId }
           : {}),
-        unverified:
-          ref.resolutionState === 'UNVERIFIED' || !to || !relation,
+        unverified: ref.resolutionState === 'UNVERIFIED' || !to || !relation,
       });
     }
   }
@@ -148,7 +147,8 @@ export function auditOutlineGraphReferences(input: {
   const issues: StoryGraphIntegrityAudit['issues'] = [];
   const legacyIssues: LegacyIssue[] = [];
   const sourceKnowledgeVersion = input.sourceKnowledgeVersion ?? null;
-  const graphKnowledgeVersion = graph?.snapshot.source_knowledge_version ?? null;
+  const graphKnowledgeVersion =
+    graph?.snapshot.source_knowledge_version ?? null;
   const graphStale =
     graph !== null &&
     sourceKnowledgeVersion !== null &&
@@ -192,29 +192,31 @@ export function auditOutlineGraphReferences(input: {
     const from = nodes.get(ref.from);
     const to = nodes.get(ref.to!);
     let code: string | null = null;
-    const targetProject = to && (
-      typeof to.data_json?.projectId === 'string'
+    const targetProject =
+      to &&
+      (typeof to.data_json?.projectId === 'string'
         ? to.data_json.projectId
-        : to.provenance_json?.projectId
-    );
-    const targetScope = to && (
-      typeof to.data_json?.resourceScope === 'string'
+        : to.provenance_json?.projectId);
+    const targetScope =
+      to &&
+      (typeof to.data_json?.resourceScope === 'string'
         ? to.data_json.resourceScope
-        : to.provenance_json?.resourceScope
-    );
+        : to.provenance_json?.resourceScope);
     if (
       input.projectId &&
       typeof targetProject === 'string' &&
       targetProject !== input.projectId &&
       targetScope !== 'GLOBAL'
-    ) code = 'CROSS_PROJECT_EDGE';
+    )
+      code = 'CROSS_PROJECT_EDGE';
     else if (from?.provenance_json?.versionId !== versionId)
       code = 'OWNER_OR_VERSION_MISMATCH';
     else if (
       ref.sourceVersion &&
       typeof to?.provenance_json?.versionId === 'string' &&
       ref.sourceVersion !== to.provenance_json.versionId
-    ) code = 'OWNER_OR_VERSION_MISMATCH';
+    )
+      code = 'OWNER_OR_VERSION_MISMATCH';
     else if (
       !to ||
       INACTIVE.has(to.status?.trim().toUpperCase()) ||
@@ -225,9 +227,7 @@ export function auditOutlineGraphReferences(input: {
       metric.issues++;
       legacyIssues.push({
         code:
-          code === 'OWNER_OR_VERSION_MISMATCH'
-            ? 'OUTLINE_GRAPH_STALE'
-            : code,
+          code === 'OWNER_OR_VERSION_MISMATCH' ? 'OUTLINE_GRAPH_STALE' : code,
         stableId: ref.stableId,
         referenceIndex: ref.referenceIndex,
         targetId: ref.to,
@@ -270,7 +270,8 @@ export function auditOutlineGraphReferences(input: {
       code: 'SOURCE_KNOWLEDGE_VERSION_UNKNOWN',
       relation: 'snapshot',
       from: documentId,
-      evidence: 'Snapshot freshness cannot be proven without a source knowledge version.',
+      evidence:
+        'Snapshot freshness cannot be proven without a source knowledge version.',
     });
   }
   if (graph) {

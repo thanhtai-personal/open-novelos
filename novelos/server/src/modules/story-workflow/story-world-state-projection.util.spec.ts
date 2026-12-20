@@ -13,6 +13,10 @@ import {
   chapterWorldStateBeforeChapter,
   type ActiveDocuments,
 } from '@server/root/modules/story-workflow/story-world-state-projection.util';
+import {
+  documentRowFixture,
+  documentVersionRowFixture,
+} from '@server/root/modules/story-workflow/test-fixtures/document-row.fixture';
 
 function chapter(input: {
   id: string;
@@ -23,7 +27,7 @@ function chapter(input: {
   content?: string;
 }): ActiveDocuments[number] {
   return {
-    document: {
+    document: documentRowFixture({
       id: input.id,
       document_type: 'CHAPTER',
       slug: input.slug ?? `chapter-${input.number}`,
@@ -35,8 +39,8 @@ function chapter(input: {
         chapterNumber: input.number,
         ...(input.externalId ? { externalId: input.externalId } : {}),
       },
-    },
-    version: {
+    }),
+    version: documentVersionRowFixture({
       id: `${input.id}-version`,
       document_id: input.id,
       version_number: 1,
@@ -52,11 +56,13 @@ function chapter(input: {
       created_at: '2026-09-19T00:00:00.000Z',
       reviewed_by: null,
       reviewed_at: null,
-    },
+    }),
   };
 }
 
-function settledChapter(input: Parameters<typeof chapter>[0]): ActiveDocuments[number] {
+function settledChapter(
+  input: Parameters<typeof chapter>[0],
+): ActiveDocuments[number] {
   const row = chapter(input);
   row.document.current_approved_version_id = null;
   row.document.current_author_view_version_id = row.version.id;
@@ -315,12 +321,14 @@ describe('mergeChapterTimeline projections', () => {
   it('drops legacy event arrays when rebuilding chapter-end checkpoints', () => {
     const previous = {
       timelineEvents: [{ id: 'legacy-ledger-event' }],
-      chapters: [{
-        chapter: 1,
-        timelineEvents: [{ id: 'legacy-chapter-event' }],
-        projections: [],
-        characters: [],
-      }],
+      chapters: [
+        {
+          chapter: 1,
+          timelineEvents: [{ id: 'legacy-chapter-event' }],
+          projections: [],
+          characters: [],
+        },
+      ],
     };
     const result = mergeChapterTimeline(
       previous,
@@ -341,19 +349,51 @@ describe('mergeChapterTimeline projections', () => {
 
   it('resolves a uniquely named entity profile and its Hư-life qualifier without merging an unknown character', () => {
     const prose = 'Lạc Tam Sơn crossed the gate. Long Giáp followed.';
-    const entities = [{
-      entity: { id: 'tam-son-entity', entity_type: 'CHARACTER', canonical_name: 'Lạc Tam Sơn', metadata_json: { sourcePath: 'characters/001_Lac_Tam_Son.md', aliases: ['Tam Sơn'] } },
-      version: { id: 'tam-son-v1', data_json: {} },
-    }] as any;
-    const result = mergeChapterTimeline(null, chapter({ id: 'chapter-2', number: 2, content: prose }), 2, {
-      summary: prose,
-      characters: [
-        { name: 'Lạc Tam Sơn (đời Hư)', evidence: ['Lạc Tam Sơn crossed the gate.'] },
-        { name: 'Long Giáp', evidence: ['Long Giáp followed.'] },
-      ], worldChanges: [], threads: [],
-    }, [], 'GPT_BACKFILL', 'provisional', '2026-10-17T00:00:00Z', [], 'project-1', entities);
+    const entities = [
+      {
+        entity: {
+          id: 'tam-son-entity',
+          entity_type: 'CHARACTER',
+          canonical_name: 'Lạc Tam Sơn',
+          metadata_json: {
+            sourcePath: 'characters/001_Lac_Tam_Son.md',
+            aliases: ['Tam Sơn'],
+          },
+        },
+        version: { id: 'tam-son-v1', data_json: {} },
+      },
+    ] as any;
+    const result = mergeChapterTimeline(
+      null,
+      chapter({ id: 'chapter-2', number: 2, content: prose }),
+      2,
+      {
+        summary: prose,
+        characters: [
+          {
+            name: 'Lạc Tam Sơn (đời Hư)',
+            evidence: ['Lạc Tam Sơn crossed the gate.'],
+          },
+          { name: 'Long Giáp', evidence: ['Long Giáp followed.'] },
+        ],
+        worldChanges: [],
+        threads: [],
+      },
+      [],
+      'GPT_BACKFILL',
+      'provisional',
+      '2026-10-17T00:00:00Z',
+      [],
+      'project-1',
+      entities,
+    );
     const point = (result.chapters as Record<string, unknown>[])[0];
-    expect(point.projections).toEqual([expect.objectContaining({ characterId: 'tam-son-entity', chapterVersionId: 'chapter-2-version' })]);
+    expect(point.projections).toEqual([
+      expect.objectContaining({
+        characterId: 'tam-son-entity',
+        chapterVersionId: 'chapter-2-version',
+      }),
+    ]);
     expect(point.unresolvedCharacters).toEqual(['Long Giáp']);
   });
 
@@ -372,17 +412,21 @@ describe('mergeChapterTimeline projections', () => {
     expect(state[0].currentActivity).toBeUndefined();
   });
   it('merges an alias into the same profile state before producing a chapter projection', () => {
-    const profiles = [
+    const profiles: ActiveDocuments = [
       {
-        document: {
+        document: documentRowFixture({
           id: 'profile-linh',
           document_type: 'CHARACTER_REFERENCE',
           title: 'Linh',
           metadata_json: { aliases: ['Tiểu Linh'] },
-        },
-        version: { id: 'profile-linh-v1', content_json: {} },
+        }),
+        version: documentVersionRowFixture({
+          id: 'profile-linh-v1',
+          document_id: 'profile-linh',
+          content_json: {},
+        }),
       },
-    ] as ActiveDocuments;
+    ];
     const delta = {
       summary: 'Linh travels.',
       characters: [
@@ -496,17 +540,21 @@ describe('mergeChapterTimeline projections', () => {
       .update(sourcePath)
       .digest('hex')
       .slice(0, 12);
-    const profiles = [
+    const profiles: ActiveDocuments = [
       {
-        document: {
+        document: documentRowFixture({
           id: 'cloud-profile-a',
           document_type: 'CHARACTER_REFERENCE',
           title: 'A',
           metadata_json: { sourcePath },
-        },
-        version: { id: 'profile-a-v1', content_json: {} },
+        }),
+        version: documentVersionRowFixture({
+          id: 'profile-a-v1',
+          document_id: 'cloud-profile-a',
+          content_json: {},
+        }),
       },
-    ] as ActiveDocuments;
+    ];
     const result = mergeChapterTimeline(
       null,
       chapter({ id: 'cloud-chapter', number: 1, content: 'A stays home.' }),
@@ -725,37 +773,143 @@ describe('foreshadow payoff uses selected prose, never outline intent', () => {
     const thread = {
       id: 'thread-A',
       status: 'resolved',
-      evidence: [{chapterVersionId:'public-v1',excerptOrRange:'The bronze bell fell silent.'}],
+      evidence: [
+        {
+          chapterVersionId: 'public-v1',
+          excerptOrRange: 'The bronze bell fell silent.',
+        },
+      ],
     };
-    expect(verifyThreadPayoffEvidence(thread,'The bronze bell fell silent.','public-v1'))
-      .toMatchObject({status:'resolved',evidenceStatus:'VERIFIED'});
-    expect(verifyThreadPayoffEvidence(thread,'The bronze bell fell silent.','public-v2'))
-      .toMatchObject({status:'unverified',claimedStatus:'resolved'});
+    expect(
+      verifyThreadPayoffEvidence(
+        thread,
+        'The bronze bell fell silent.',
+        'public-v1',
+      ),
+    ).toMatchObject({ status: 'resolved', evidenceStatus: 'VERIFIED' });
+    expect(
+      verifyThreadPayoffEvidence(
+        thread,
+        'The bronze bell fell silent.',
+        'public-v2',
+      ),
+    ).toMatchObject({ status: 'unverified', claimedStatus: 'resolved' });
   });
 });
 
 describe('projectTimelineProjectionNodes', () => {
   const section91Points = (): Record<string, unknown>[] => [
     {
-      chapter: 1, chapterId: 'chapter-1-doc', chapterVersionId: 'chapter-1-version',
-      title: 'Chapter 1', sourceStatus: 'approved', projectionStatus: 'current', sourceHash: 'hash-1',
+      chapter: 1,
+      chapterId: 'chapter-1-doc',
+      chapterVersionId: 'chapter-1-version',
+      title: 'Chapter 1',
+      sourceStatus: 'approved',
+      projectionStatus: 'current',
+      sourceHash: 'hash-1',
       projections: [
-        { id: 'chapter-0001::aaa111', chapterId: 'chapter-1-doc', characterId: 'profile-a', characterSourcePath: 'characters/a.md', name: 'A', relevance: 'appears', stateAfterChapter: { location: 'home' }, changedFields: ['location'], evidence: [{ sourceRef: 'chapter-1-doc', chapterVersionId: 'chapter-1-version', excerptOrRange: 'A stays home.' }], derivedFrom: 'settled_narrative_snapshot', reviewStatus: 'derived', stale: false },
-        { id: 'chapter-0001::bbb222', chapterId: 'chapter-1-doc', characterId: 'profile-b', characterSourcePath: 'characters/b.md', name: 'B', relevance: 'appears', stateAfterChapter: { location: 'home' }, changedFields: ['location'], evidence: [{ sourceRef: 'chapter-1-doc', chapterVersionId: 'chapter-1-version', excerptOrRange: 'B stays home.' }], derivedFrom: 'settled_narrative_snapshot', reviewStatus: 'derived', stale: false },
+        {
+          id: 'chapter-0001::aaa111',
+          chapterId: 'chapter-1-doc',
+          characterId: 'profile-a',
+          characterSourcePath: 'characters/a.md',
+          name: 'A',
+          relevance: 'appears',
+          stateAfterChapter: { location: 'home' },
+          changedFields: ['location'],
+          evidence: [
+            {
+              sourceRef: 'chapter-1-doc',
+              chapterVersionId: 'chapter-1-version',
+              excerptOrRange: 'A stays home.',
+            },
+          ],
+          derivedFrom: 'settled_narrative_snapshot',
+          reviewStatus: 'derived',
+          stale: false,
+        },
+        {
+          id: 'chapter-0001::bbb222',
+          chapterId: 'chapter-1-doc',
+          characterId: 'profile-b',
+          characterSourcePath: 'characters/b.md',
+          name: 'B',
+          relevance: 'appears',
+          stateAfterChapter: { location: 'home' },
+          changedFields: ['location'],
+          evidence: [
+            {
+              sourceRef: 'chapter-1-doc',
+              chapterVersionId: 'chapter-1-version',
+              excerptOrRange: 'B stays home.',
+            },
+          ],
+          derivedFrom: 'settled_narrative_snapshot',
+          reviewStatus: 'derived',
+          stale: false,
+        },
       ],
     },
     {
-      chapter: 2, chapterId: 'chapter-2-doc', chapterVersionId: 'chapter-2-version',
-      title: 'Chapter 2', sourceStatus: 'approved', projectionStatus: 'current', sourceHash: 'hash-2',
+      chapter: 2,
+      chapterId: 'chapter-2-doc',
+      chapterVersionId: 'chapter-2-version',
+      title: 'Chapter 2',
+      sourceStatus: 'approved',
+      projectionStatus: 'current',
+      sourceHash: 'hash-2',
       projections: [
-        { id: 'chapter-0002::bbb222', chapterId: 'chapter-2-doc', characterId: 'profile-b', characterSourcePath: 'characters/b.md', name: 'B', relevance: 'state_changed_off_page', stateAfterChapter: { location: 'road' }, changedFields: ['location'], evidence: [{ sourceRef: 'chapter-2-doc', chapterVersionId: 'chapter-2-version', excerptOrRange: 'B travels.' }], derivedFrom: 'settled_narrative_snapshot', reviewStatus: 'derived', stale: false },
+        {
+          id: 'chapter-0002::bbb222',
+          chapterId: 'chapter-2-doc',
+          characterId: 'profile-b',
+          characterSourcePath: 'characters/b.md',
+          name: 'B',
+          relevance: 'state_changed_off_page',
+          stateAfterChapter: { location: 'road' },
+          changedFields: ['location'],
+          evidence: [
+            {
+              sourceRef: 'chapter-2-doc',
+              chapterVersionId: 'chapter-2-version',
+              excerptOrRange: 'B travels.',
+            },
+          ],
+          derivedFrom: 'settled_narrative_snapshot',
+          reviewStatus: 'derived',
+          stale: false,
+        },
       ],
     },
     {
-      chapter: 3, chapterId: 'chapter-3-doc', chapterVersionId: 'chapter-3-version',
-      title: 'Chapter 3', sourceStatus: 'approved', projectionStatus: 'current', sourceHash: 'hash-3',
+      chapter: 3,
+      chapterId: 'chapter-3-doc',
+      chapterVersionId: 'chapter-3-version',
+      title: 'Chapter 3',
+      sourceStatus: 'approved',
+      projectionStatus: 'current',
+      sourceHash: 'hash-3',
       projections: [
-        { id: 'chapter-0003::aaa111', chapterId: 'chapter-3-doc', characterId: 'profile-a', characterSourcePath: 'characters/a.md', name: 'A', relevance: 'appears', stateAfterChapter: { location: 'home' }, changedFields: [], evidence: [{ sourceRef: 'chapter-3-doc', chapterVersionId: 'chapter-3-version', excerptOrRange: 'A returns.' }], derivedFrom: 'settled_narrative_snapshot', reviewStatus: 'derived', stale: false },
+        {
+          id: 'chapter-0003::aaa111',
+          chapterId: 'chapter-3-doc',
+          characterId: 'profile-a',
+          characterSourcePath: 'characters/a.md',
+          name: 'A',
+          relevance: 'appears',
+          stateAfterChapter: { location: 'home' },
+          changedFields: [],
+          evidence: [
+            {
+              sourceRef: 'chapter-3-doc',
+              chapterVersionId: 'chapter-3-version',
+              excerptOrRange: 'A returns.',
+            },
+          ],
+          derivedFrom: 'settled_narrative_snapshot',
+          reviewStatus: 'derived',
+          stale: false,
+        },
       ],
     },
   ];
@@ -766,55 +920,114 @@ describe('projectTimelineProjectionNodes', () => {
 
   it('§9.1: derives A@1, B@1, B@2, A@3 — no A@2', () => {
     const { nodes, edges } = projectTimelineProjectionNodes(section91Points(), {
-      generation: { timelineGeneratedAt: '2026-11-25T00:00:00.000Z', sourceKnowledgeVersion: 'pending' },
+      generation: {
+        timelineGeneratedAt: '2026-11-25T00:00:00.000Z',
+        sourceKnowledgeVersion: 'pending',
+      },
       profiles,
     });
-    const projections = nodes.filter((node) => node.kind === 'character-projection');
+    const projections = nodes.filter(
+      (node) => node.kind === 'character-projection',
+    );
     expect(projections).toHaveLength(4);
-    expect(projections.map((node) => `${node.data.chapter}:${node.data.characterId}`).sort()).toEqual([
-      '1:profile-a', '1:profile-b', '2:profile-b', '3:profile-a',
-    ]);
-    expect(projections.filter((node) => node.data.chapter === 2 && node.data.characterId === 'profile-a')).toEqual([]);
+    expect(
+      projections
+        .map(
+          (node) =>
+            `${typeof node.data.chapter === 'number' ? node.data.chapter : ''}:${typeof node.data.characterId === 'string' ? node.data.characterId : ''}`,
+        )
+        .sort(),
+    ).toEqual(['1:profile-a', '1:profile-b', '2:profile-b', '3:profile-a']);
+    expect(
+      projections.filter(
+        (node) =>
+          node.data.chapter === 2 && node.data.characterId === 'profile-a',
+      ),
+    ).toEqual([]);
     for (const node of projections) {
-      expect(node.id).toBe(`projection:${node.data.chapter === 1 ? 'chapter-0001' : node.data.chapter === 2 ? 'chapter-0002' : 'chapter-0003'}::${node.data.characterId === 'profile-a' ? 'aaa111' : 'bbb222'}`);
+      expect(node.id).toBe(
+        `projection:${node.data.chapter === 1 ? 'chapter-0001' : node.data.chapter === 2 ? 'chapter-0002' : 'chapter-0003'}::${node.data.characterId === 'profile-a' ? 'aaa111' : 'bbb222'}`,
+      );
       expect(node.subtype).toBe('chapter-character-state');
       expect(node.provenance.source).toBe('chapter-state-timeline');
-      expect(node.data.generation).toEqual({ timelineGeneratedAt: '2026-11-25T00:00:00.000Z', sourceKnowledgeVersion: 'pending' });
+      expect(node.data.generation).toEqual({
+        timelineGeneratedAt: '2026-11-25T00:00:00.000Z',
+        sourceKnowledgeVersion: 'pending',
+      });
     }
-    expect(edges.filter((edge) => edge.kind === 'projection_at_chapter')).toHaveLength(4);
-    expect(edges.filter((edge) => edge.kind === 'projection_of_character')).toHaveLength(4);
-    expect(edges).toContainEqual(expect.objectContaining({
-      kind: 'projection_of_character',
-      from: 'projection:chapter-0001::aaa111',
-      to: 'profile:profile-a',
-    }));
+    expect(
+      edges.filter((edge) => edge.kind === 'projection_at_chapter'),
+    ).toHaveLength(4);
+    expect(
+      edges.filter((edge) => edge.kind === 'projection_of_character'),
+    ).toHaveLength(4);
+    expect(edges).toContainEqual(
+      expect.objectContaining({
+        kind: 'projection_of_character',
+        from: 'projection:chapter-0001::aaa111',
+        to: 'profile:profile-a',
+      }),
+    );
   });
 
   it('skips planned points and projections without identity', () => {
-    expect(projectTimelineProjectionNodes([
-      { chapter: 4, sourceStatus: 'planned', projectionStatus: 'missing', projections: [{ id: 'chapter-0004::aaa111', characterId: 'profile-a', name: 'A', evidence: ['x'] }] },
-      { chapter: 5, sourceStatus: 'approved', projectionStatus: 'current', projections: [{ name: 'Nameless', evidence: ['x'] }] },
-    ])).toEqual({ nodes: [], edges: [] });
+    expect(
+      projectTimelineProjectionNodes([
+        {
+          chapter: 4,
+          sourceStatus: 'planned',
+          projectionStatus: 'missing',
+          projections: [
+            {
+              id: 'chapter-0004::aaa111',
+              characterId: 'profile-a',
+              name: 'A',
+              evidence: ['x'],
+            },
+          ],
+        },
+        {
+          chapter: 5,
+          sourceStatus: 'approved',
+          projectionStatus: 'current',
+          projections: [{ name: 'Nameless', evidence: ['x'] }],
+        },
+      ]),
+    ).toEqual({ nodes: [], edges: [] });
   });
 
   it('marks nodes stale when the point is stale and links only resolved profiles', () => {
     const points = section91Points();
-    (points[1] as Record<string, unknown>).projectionStatus = 'stale';
-    (points[1] as Record<string, unknown>).projections = (
-      (points[1] as Record<string, unknown>).projections as Record<string, unknown>[]
+    points[1].projectionStatus = 'stale';
+    points[1].projections = (
+      points[1].projections as Record<string, unknown>[]
     ).map((projection) => ({ ...projection, stale: true }));
-    const { nodes, edges } = projectTimelineProjectionNodes(points, { profiles: [profiles[0]] });
-    const bAt2 = nodes.find((node) => node.id === 'projection:chapter-0002::bbb222');
+    const { nodes, edges } = projectTimelineProjectionNodes(points, {
+      profiles: [profiles[0]],
+    });
+    const bAt2 = nodes.find(
+      (node) => node.id === 'projection:chapter-0002::bbb222',
+    );
     expect(bAt2?.status).toBe('stale');
     expect(bAt2?.data.stale).toBe(true);
-    expect(edges.filter((edge) => edge.kind === 'projection_of_character' && edge.from === 'projection:chapter-0002::bbb222')).toEqual([]);
-    const aAt1 = nodes.find((node) => node.id === 'projection:chapter-0001::aaa111');
+    expect(
+      edges.filter(
+        (edge) =>
+          edge.kind === 'projection_of_character' &&
+          edge.from === 'projection:chapter-0002::bbb222',
+      ),
+    ).toEqual([]);
+    const aAt1 = nodes.find(
+      (node) => node.id === 'projection:chapter-0001::aaa111',
+    );
     expect(aAt1?.status).toBe('current');
   });
 
   it('normalizes derivedFrom and string evidence', () => {
     expect(normalizeProjectionDerivedFrom('ai-projection')).toBe('ai');
-    expect(normalizeProjectionDerivedFrom('settled-narrative-snapshot')).toBe('settled_narrative_snapshot');
+    expect(normalizeProjectionDerivedFrom('settled-narrative-snapshot')).toBe(
+      'settled_narrative_snapshot',
+    );
     expect(normalizeProjectionDerivedFrom('author')).toBe('author');
     expect(normalizeProjectionEvidence(['A stays home.'], 'hash-1')).toEqual([
       { sourceHash: 'hash-1', excerptOrRange: 'A stays home.' },
@@ -825,20 +1038,82 @@ describe('projectTimelineProjectionNodes', () => {
 describe('latestProjectionNodesBeforeChapter', () => {
   it('§9.1: latest projection of A before chapter 2 is A@1, and lookup creates nothing', () => {
     const points = [
-      { chapter: 1, chapterId: 'chapter-1-doc', sourceStatus: 'approved', projectionStatus: 'current', projections: [{ id: 'chapter-0001::aaa111', chapterId: 'chapter-1-doc', characterId: 'profile-a', name: 'A', stateAfterChapter: { location: 'home' }, evidence: [{ excerptOrRange: 'A stays home.' }], stale: false }] },
-      { chapter: 2, chapterId: 'chapter-2-doc', sourceStatus: 'approved', projectionStatus: 'current', projections: [{ id: 'chapter-0002::bbb222', chapterId: 'chapter-2-doc', characterId: 'profile-b', name: 'B', stateAfterChapter: { location: 'road' }, evidence: [{ excerptOrRange: 'B travels.' }], stale: false }] },
-      { chapter: 3, chapterId: 'chapter-3-doc', sourceStatus: 'approved', projectionStatus: 'current', projections: [{ id: 'chapter-0003::aaa111', chapterId: 'chapter-3-doc', characterId: 'profile-a', name: 'A', stateAfterChapter: { location: 'home' }, evidence: [{ excerptOrRange: 'A returns.' }], stale: false }] },
+      {
+        chapter: 1,
+        chapterId: 'chapter-1-doc',
+        sourceStatus: 'approved',
+        projectionStatus: 'current',
+        projections: [
+          {
+            id: 'chapter-0001::aaa111',
+            chapterId: 'chapter-1-doc',
+            characterId: 'profile-a',
+            name: 'A',
+            stateAfterChapter: { location: 'home' },
+            evidence: [{ excerptOrRange: 'A stays home.' }],
+            stale: false,
+          },
+        ],
+      },
+      {
+        chapter: 2,
+        chapterId: 'chapter-2-doc',
+        sourceStatus: 'approved',
+        projectionStatus: 'current',
+        projections: [
+          {
+            id: 'chapter-0002::bbb222',
+            chapterId: 'chapter-2-doc',
+            characterId: 'profile-b',
+            name: 'B',
+            stateAfterChapter: { location: 'road' },
+            evidence: [{ excerptOrRange: 'B travels.' }],
+            stale: false,
+          },
+        ],
+      },
+      {
+        chapter: 3,
+        chapterId: 'chapter-3-doc',
+        sourceStatus: 'approved',
+        projectionStatus: 'current',
+        projections: [
+          {
+            id: 'chapter-0003::aaa111',
+            chapterId: 'chapter-3-doc',
+            characterId: 'profile-a',
+            name: 'A',
+            stateAfterChapter: { location: 'home' },
+            evidence: [{ excerptOrRange: 'A returns.' }],
+            stale: false,
+          },
+        ],
+      },
     ];
     const { nodes, edges } = projectTimelineProjectionNodes(points, {
       profiles: [{ id: 'profile-a' }, { id: 'profile-b' }],
     });
     const nodeCount = nodes.length;
     const edgeCount = edges.length;
-    const latestA = latestProjectionNodesBeforeChapter(nodes, 2, { characterIds: ['profile-a'] });
+    const latestA = latestProjectionNodesBeforeChapter(nodes, 2, {
+      characterIds: ['profile-a'],
+    });
     expect(latestA).toHaveLength(1);
-    expect(latestA[0]).toMatchObject({ sourceChapter: 1, characterId: 'profile-a', nodeId: 'projection:chapter-0001::aaa111' });
-    expect(latestProjectionNodesBeforeChapter(nodes, 3, { characterIds: ['profile-b'] })[0]).toMatchObject({ sourceChapter: 2 });
-    expect(latestProjectionNodesBeforeChapter(nodes, 4, { characterIds: ['profile-a'] })[0]).toMatchObject({ sourceChapter: 3 });
+    expect(latestA[0]).toMatchObject({
+      sourceChapter: 1,
+      characterId: 'profile-a',
+      nodeId: 'projection:chapter-0001::aaa111',
+    });
+    expect(
+      latestProjectionNodesBeforeChapter(nodes, 3, {
+        characterIds: ['profile-b'],
+      })[0],
+    ).toMatchObject({ sourceChapter: 2 });
+    expect(
+      latestProjectionNodesBeforeChapter(nodes, 4, {
+        characterIds: ['profile-a'],
+      })[0],
+    ).toMatchObject({ sourceChapter: 3 });
     expect(nodes).toHaveLength(nodeCount);
     expect(edges).toHaveLength(edgeCount);
   });

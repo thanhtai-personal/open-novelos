@@ -58,4 +58,7 @@ export type AdminGptOperationsAction =
   | 'update-workspace-idea'
   | 'archive-workspace-idea';
 
-export type AdminGptHandler = (request: Request, command: AdminGptCommand) => unknown;
+export type AdminGptHandler = (
+  request: Request,
+  command: AdminGptCommand,
+) => unknown;

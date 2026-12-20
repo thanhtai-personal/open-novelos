@@ -37,6 +37,7 @@ novelos/config/workspace.local.json
 /chatgpt-app-submission.json
 /novelos/web/public/chatgpt-app-submission.json
 /novelos/web/public/novelos-author-openai-plugin.zip
+/novelos/server/src/modules/admin/private-artifacts/*.zip
 
 # Local databases, dumps and backups
 *.dump

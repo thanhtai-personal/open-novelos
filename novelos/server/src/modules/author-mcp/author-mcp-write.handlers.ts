@@ -16,10 +16,18 @@ import { StoryWorldStateService } from '@server/root/modules/story-workflow/stor
 import { WorkspaceSyncService } from '@server/root/modules/workspace-sync/workspace-sync.service';
 import { readSession } from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
 import { storyError } from '@server/root/modules/story-workflow/story-error.util';
-import type { AuthorMcpHandlerContext, AuthorMcpHandler } from '@server/root/modules/author-mcp/author-mcp-operation.types';
+import type {
+  AuthorMcpHandlerContext,
+  AuthorMcpHandler,
+} from '@server/root/modules/author-mcp/author-mcp-operation.types';
 import type { AuthorMcpOperation } from '@server/root/modules/author-mcp/author-mcp-operation.policy';
 
-export function createWriteHandlers(deps: { chapterImport: StoryChapterImportService; proposals: StoryProposalsService; worldState: StoryWorldStateService; workspaces: WorkspaceSyncService }) {
+export function createWriteHandlers(deps: {
+  chapterImport: StoryChapterImportService;
+  proposals: StoryProposalsService;
+  worldState: StoryWorldStateService;
+  workspaces: WorkspaceSyncService;
+}) {
   return {
     importStoryChapters: async ({
       user,
@@ -38,11 +46,16 @@ export function createWriteHandlers(deps: { chapterImport: StoryChapterImportSer
       projectId,
       payload,
     }: AuthorMcpHandlerContext) => {
-      const targetId = typeof payload.targetId === 'string' ? payload.targetId : '';
+      const targetId =
+        typeof payload.targetId === 'string' ? payload.targetId : '';
       const chapterNumber = Number(payload.chapterNumber);
       if (
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(targetId) ||
-        !Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > 999999 ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(
+          targetId,
+        ) ||
+        !Number.isInteger(chapterNumber) ||
+        chapterNumber < 1 ||
+        chapterNumber > 999999 ||
         (payload.dryRun !== undefined && typeof payload.dryRun !== 'boolean')
       ) {
         throw storyError(
@@ -88,13 +101,21 @@ export function createWriteHandlers(deps: { chapterImport: StoryChapterImportSer
       // result; a replayed pre-change idempotent response without it keeps
       // the old shape instead of failing the settled response.
       const chapter =
-        settled !== null && typeof settled === 'object' && !Array.isArray(settled)
+        settled !== null &&
+        typeof settled === 'object' &&
+        !Array.isArray(settled)
           ? Number((settled as Record<string, unknown>).chapter)
           : NaN;
       if (!Number.isSafeInteger(chapter) || chapter < 1) return settled;
-      const detail = await deps.workspaces.chapterTimelineDetailForUser(user.id, projectId, chapter);
+      const detail = await deps.workspaces.chapterTimelineDetailForUser(
+        user.id,
+        projectId,
+        chapter,
+      );
       const { nodes, edges } = projectTimelineProjectionNodes(
-        detail.point ? [detail.point as unknown as Record<string, unknown>] : [],
+        detail.point
+          ? [detail.point as unknown as Record<string, unknown>]
+          : [],
         { profiles: detail.profiles },
       );
       return {

@@ -20,11 +20,6 @@ function publicationService() {
     ai_usage_percent: 0,
     public_published_at: null,
   };
-  const projectQuery = {
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    maybeSingle: jest.fn().mockResolvedValue({ data: project, error: null }),
-  };
   const storyQuery = {
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
@@ -38,31 +33,42 @@ function publicationService() {
   const rpc = jest.fn().mockResolvedValue({ data: {}, error: null });
   const client = {
     from: jest.fn((table: string) =>
-      table === 'projects'
-        ? projectQuery
-        : table === 'stories'
-          ? storyQuery
-          : chapterQuery,
+      table === 'stories' ? storyQuery : chapterQuery,
     ),
     rpc,
   };
+  const findWorkspaceProjectsByRef = jest.fn(
+    ({ ownerUserId }: { ownerUserId?: string }) =>
+      Promise.resolve(
+        !ownerUserId || ownerUserId === project.owner_user_id ? [project] : [],
+      ),
+  );
   const service = new StoryPublicationService(
     {
       requireAuthor: jest.fn().mockResolvedValue({
         id: 'author-1',
-        role: 'author',
+        role: 'editor',
       }),
     } as never,
     { createServiceRoleClient: () => client } as never,
+    {} as never,
+    {} as never,
+    { findWorkspaceProjectsByRef } as never,
   );
-  return { service, rpc };
+  return { service, rpc, findWorkspaceProjectsByRef };
 }
 
 describe('chapter publication reader source', () => {
   it('publishes a local author chapter through EDIT and PUBLIC in one RPC', async () => {
-    const { service, rpc } = publicationService();
+    const { service, rpc, findWorkspaceProjectsByRef } = publicationService();
     await service.publishChapters({} as never, 'story', {
       chapters: [{ number: 1, title: 'Chapter 1', content: 'Author prose' }],
+    });
+
+    expect(findWorkspaceProjectsByRef).toHaveBeenCalledWith({
+      projectRef: 'story',
+      ownerUserId: 'author-1',
+      includeSyncId: false,
     });
 
     expect(rpc).toHaveBeenCalledWith(

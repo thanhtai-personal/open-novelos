@@ -1,3 +1,4 @@
+import { Script } from 'node:vm';
 import {
   AUTHOR_HUB_ACTION_GROUPS,
   AUTHOR_HUB_ACTION_PERMISSIONS,
@@ -44,6 +45,6 @@ describe('Author Hub rule waiver and revoke controls', () => {
   });
 
   it('emits runtime JavaScript that parses', () => {
-    expect(() => new Function(buildAuthorHubRuntime())).not.toThrow();
+    expect(() => new Script(buildAuthorHubRuntime())).not.toThrow();
   });
 });

@@ -132,10 +132,11 @@ export class WorkspaceRecordVersionsDataAccess {
     // is the highest-numbered RAW in the owner's complete version group. Do
     // not rely on a nullable/stale current_raw_version_id pointer here.
     const rawFallbackOwners = documents
-      .filter((document) =>
-        document.document_type === 'CHAPTER' &&
-        !document.current_author_view_version_id &&
-        !document.current_public_version_id,
+      .filter(
+        (document) =>
+          document.document_type === 'CHAPTER' &&
+          !document.current_author_view_version_id &&
+          !document.current_public_version_id,
       )
       .map((document) => document.id);
     for (let start = 0; start < rawFallbackOwners.length; start += 100) {
@@ -154,7 +155,12 @@ export class WorkspaceRecordVersionsDataAccess {
       for (const row of (result.data ?? []) as DocumentSyncVersionRow[]) {
         if (seen.has(row.document_id)) continue;
         seen.add(row.document_id);
-        if (byDocument.get(row.document_id)?.some((existing) => existing.id === row.id)) continue;
+        if (
+          byDocument
+            .get(row.document_id)
+            ?.some((existing) => existing.id === row.id)
+        )
+          continue;
         appendBy([row], byDocument, (item) => item.document_id);
       }
     }
@@ -237,7 +243,8 @@ export class WorkspaceRecordVersionsDataAccess {
     const isChapter = isDocument && owner.document_type === 'CHAPTER';
     const activeVersionId = isChapter
       ? (owner.current_author_view_version_id ?? null)
-      : isDocument ? (owner.current_active_version_id ?? null)
+      : isDocument
+        ? (owner.current_active_version_id ?? null)
         : (owner.active_version_id ?? null);
     return {
       ownerId: owner.id,
@@ -283,9 +290,11 @@ export class WorkspaceRecordVersionsDataAccess {
       : 'story_entity_versions';
     const ownerResult = await client
       .from(ownerTable)
-      .select(isDocument
-        ? 'id,document_type,current_active_version_id,current_author_view_version_id'
-        : `id,${activeVersionColumn}`)
+      .select(
+        isDocument
+          ? 'id,document_type,current_active_version_id,current_author_view_version_id'
+          : `id,${activeVersionColumn}`,
+      )
       .eq('project_id', input.projectId)
       .eq('sync_id', input.syncId)
       .maybeSingle();
@@ -319,10 +328,12 @@ export class WorkspaceRecordVersionsDataAccess {
     };
     return {
       ownerId: owner.id,
-      activeVersionId: isDocument && owner.document_type === 'CHAPTER'
-        ? (owner.current_author_view_version_id ?? null)
-        : isDocument ? (owner.current_active_version_id ?? null)
-          : (owner.active_version_id ?? null),
+      activeVersionId:
+        isDocument && owner.document_type === 'CHAPTER'
+          ? (owner.current_author_view_version_id ?? null)
+          : isDocument
+            ? (owner.current_active_version_id ?? null)
+            : (owner.active_version_id ?? null),
       version: {
         ...row,
         content_json: isDocument

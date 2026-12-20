@@ -56,7 +56,11 @@ async function withClient<T>(
 }
 
 // Measured core toolset size plus 10%; see docs/technical/TOKEN_BUDGET.md.
-const CORE_TOOLS_LIST_MAX_BYTES = 98_500;
+// Raised from 98,500: the core list measured 102,122 bytes after four new
+// always-listed tools were added. Destructive and app-only tools must stay
+// listed in the core toolset (hosts need their annotations / app visibility
+// to confirm), so they are not deferred to fit the old cap.
+const CORE_TOOLS_LIST_MAX_BYTES = 112_500;
 
 const report = (value: unknown) => {
   if (process.env.NOVELOS_TOKEN_BUDGET_REPORT) {

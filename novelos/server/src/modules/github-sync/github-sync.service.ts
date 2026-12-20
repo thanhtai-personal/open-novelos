@@ -168,8 +168,12 @@ export class GithubSyncService {
   }
 
   async pluginStatus(user: AuthUser, projectRef: string) {
-    const { project, binding } = await this.getBindingForUser(user.id, projectRef);
-    if (!binding) throw new NotFoundException('GITHUB_PROJECT_BINDING_REQUIRED');
+    const { project, binding } = await this.getBindingForUser(
+      user.id,
+      projectRef,
+    );
+    if (!binding)
+      throw new NotFoundException('GITHUB_PROJECT_BINDING_REQUIRED');
     return {
       project,
       binding,
@@ -227,7 +231,9 @@ export class GithubSyncService {
     // pending pull. This avoids enumerating all chapters for push receipts.
     const metadata = await this.projectBindingContext(user.id, projectRef);
     return this.pluginHandoffs.complete(
-      user, { ...metadata, records: [] }, input,
+      user,
+      { ...metadata, records: [] },
+      input,
     );
   }
 
@@ -242,7 +248,8 @@ export class GithubSyncService {
   private async bindingContext(userId: string, projectRef: string) {
     const base = await this.projectBindingContext(userId, projectRef);
     const snapshot = await this.workspace.snapshotForUser(
-      userId, base.project.id,
+      userId,
+      base.project.id,
     );
     return { ...base, project: snapshot.project, records: snapshot.records };
   }

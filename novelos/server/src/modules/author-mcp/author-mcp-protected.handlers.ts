@@ -1,13 +1,19 @@
 import { BadRequestException } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { GithubSyncService } from '@server/root/modules/github-sync/github-sync.service';
-import { AuthorMcpSessionPermissionDataAccess, hashChatSessionId } from '@server/root/modules/author-mcp/author-mcp-session-permission.data-access';
+import {
+  AuthorMcpSessionPermissionDataAccess,
+  hashChatSessionId,
+} from '@server/root/modules/author-mcp/author-mcp-session-permission.data-access';
 import { StoryReviewsService } from '@server/root/modules/story-workflow/story-reviews.service';
 import { StoryTrashDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-trash.data-access';
 import { RejectReviewDto } from '@server/root/modules/story-workflow/dto/reject-review.dto';
 import { SoftDeleteStoryRecordDto } from '@server/root/modules/story-workflow/dto/soft-delete-story-record.dto';
 import { requiredUuid } from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
-import type { AuthorMcpHandlerContext, AuthorMcpHandler } from '@server/root/modules/author-mcp/author-mcp-operation.types';
+import type {
+  AuthorMcpHandlerContext,
+  AuthorMcpHandler,
+} from '@server/root/modules/author-mcp/author-mcp-operation.types';
 import type { AuthorMcpOperation } from '@server/root/modules/author-mcp/author-mcp-operation.policy';
 
 // Session grants requested through grant_author_action_permission. Approval has
@@ -20,7 +26,12 @@ const ACTION_PERMISSIONS = [
 ] as const;
 type ActionPermission = (typeof ACTION_PERMISSIONS)[number];
 
-export function createProtectedHandlers(deps: { githubSync: GithubSyncService; sessionPermissions: AuthorMcpSessionPermissionDataAccess; reviews: StoryReviewsService; trash: StoryTrashDataAccess }) {
+export function createProtectedHandlers(deps: {
+  githubSync: GithubSyncService;
+  sessionPermissions: AuthorMcpSessionPermissionDataAccess;
+  reviews: StoryReviewsService;
+  trash: StoryTrashDataAccess;
+}) {
   return {
     githubSync: async ({
       user,

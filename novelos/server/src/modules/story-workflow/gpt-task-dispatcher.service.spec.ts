@@ -10,8 +10,16 @@ describe('GptTaskDispatcherService', () => {
       searchStyles: jest.fn().mockResolvedValue({ styles: ['search'] }),
       listStyles: jest.fn().mockResolvedValue({ styles: ['list'] }),
       getStyle: jest.fn().mockResolvedValue({ id: 'style-1' }),
-      getIdea: jest.fn().mockResolvedValue({ id: 'idea-1', contentMd: 'part', nextContentOffset: 4 }),
-      getMotif: jest.fn().mockResolvedValue({ id: 'motif-1', descriptionMd: 'part', nextContentOffset: 4 }),
+      getIdea: jest.fn().mockResolvedValue({
+        id: 'idea-1',
+        contentMd: 'part',
+        nextContentOffset: 4,
+      }),
+      getMotif: jest.fn().mockResolvedValue({
+        id: 'motif-1',
+        descriptionMd: 'part',
+        nextContentOffset: 4,
+      }),
     };
     const referenceRetrieval = {
       retrieve: jest.fn().mockResolvedValue({ references: [] }),
@@ -20,8 +28,17 @@ describe('GptTaskDispatcherService', () => {
       review: jest.fn().mockResolvedValue({ candidates: ['packet'] }),
     };
     const styleData = {
-      createProjectStyle: jest.fn().mockResolvedValue({ id: 'style-2', project_id: projectId, name: 'Phong cách viết Phàm Nhân Tu Tiên', resource_scope: 'PROJECT', metadata_json: { referenceOnly: true } }),
-      getStyle: jest.fn().mockResolvedValue({ id: 'd0ad992f-0699-5ca5-8576-82b777d32583', instruction_md: 'a'.repeat(28_132) }),
+      createProjectStyle: jest.fn().mockResolvedValue({
+        id: 'style-2',
+        project_id: projectId,
+        name: 'Phong cách viết Phàm Nhân Tu Tiên',
+        resource_scope: 'PROJECT',
+        metadata_json: { referenceOnly: true },
+      }),
+      getStyle: jest.fn().mockResolvedValue({
+        id: 'd0ad992f-0699-5ca5-8576-82b777d32583',
+        instruction_md: 'a'.repeat(28_132),
+      }),
     };
     return {
       resources,
@@ -102,16 +119,28 @@ describe('GptTaskDispatcherService', () => {
 
   it('dispatches paged idea and motif reads to their project-scoped services', async () => {
     const { service, resources } = setup();
-    await expect(service.dispatch(projectId, {
-      type: 'GET_STORY_IDEA_PAGE',
-      payload: { id: 'idea-1', contentOffset: 16000, maxChars: 8000 },
-    })).resolves.toMatchObject({ nextContentOffset: 4 });
-    await expect(service.dispatch(projectId, {
-      type: 'GET_STORY_MOTIF_PAGE',
-      payload: { id: 'motif-1', contentOffset: 12000, maxChars: 6000 },
-    })).resolves.toMatchObject({ nextContentOffset: 4 });
-    expect(resources.getIdea).toHaveBeenCalledWith(projectId, 'idea-1', { contentOffset: 16000, maxChars: 8000, expectedRevision: undefined });
-    expect(resources.getMotif).toHaveBeenCalledWith(projectId, 'motif-1', { contentOffset: 12000, maxChars: 6000, expectedRevision: undefined });
+    await expect(
+      service.dispatch(projectId, {
+        type: 'GET_STORY_IDEA_PAGE',
+        payload: { id: 'idea-1', contentOffset: 16000, maxChars: 8000 },
+      }),
+    ).resolves.toMatchObject({ nextContentOffset: 4 });
+    await expect(
+      service.dispatch(projectId, {
+        type: 'GET_STORY_MOTIF_PAGE',
+        payload: { id: 'motif-1', contentOffset: 12000, maxChars: 6000 },
+      }),
+    ).resolves.toMatchObject({ nextContentOffset: 4 });
+    expect(resources.getIdea).toHaveBeenCalledWith(projectId, 'idea-1', {
+      contentOffset: 16000,
+      maxChars: 8000,
+      expectedRevision: undefined,
+    });
+    expect(resources.getMotif).toHaveBeenCalledWith(projectId, 'motif-1', {
+      contentOffset: 12000,
+      maxChars: 6000,
+      expectedRevision: undefined,
+    });
   });
 
   it('creates a reference-only PROJECT style via the compatible task route', async () => {
@@ -122,20 +151,26 @@ describe('GptTaskDispatcherService', () => {
       instructionMd: 'Phân tích đặc điểm kể chuyện để tham khảo.',
       tags: ['tham-khao', 'tien-hiep'],
     };
-    await expect(service.dispatch(projectId, {
-      type: 'CREATE_PROJECT_STYLE',
-      payload,
-    })).resolves.toMatchObject({
+    await expect(
+      service.dispatch(projectId, {
+        type: 'CREATE_PROJECT_STYLE',
+        payload,
+      }),
+    ).resolves.toMatchObject({
       name: payload.name,
       resource_scope: 'PROJECT',
       metadata_json: { referenceOnly: true },
     });
-    expect(styleData.createProjectStyle).toHaveBeenCalledWith(projectId, payload);
+    expect(styleData.createProjectStyle).toHaveBeenCalledWith(
+      projectId,
+      payload,
+    );
   });
 
   it('accepts reference writing profiles substantially longer than the old 32768-character limit', async () => {
     const { service, styleData } = setup();
-    const longInstructionMd = '# Example\\n' + 'Tài liệu tham khảo.\\n'.repeat(6_000);
+    const longInstructionMd =
+      '# Example\\n' + 'Tài liệu tham khảo.\\n'.repeat(6_000);
     expect(longInstructionMd.length).toBeGreaterThan(32_768);
     const payload = {
       name: 'Phong cách viết Tru Tiên',
@@ -143,19 +178,26 @@ describe('GptTaskDispatcherService', () => {
       instructionMd: longInstructionMd,
       tags: ['tham-khao'],
     };
-    await expect(service.dispatch(projectId, {
-      type: 'CREATE_PROJECT_STYLE',
+    await expect(
+      service.dispatch(projectId, {
+        type: 'CREATE_PROJECT_STYLE',
+        payload,
+      }),
+    ).resolves.toMatchObject({ resource_scope: 'PROJECT' });
+    expect(styleData.createProjectStyle).toHaveBeenCalledWith(
+      projectId,
       payload,
-    })).resolves.toMatchObject({ resource_scope: 'PROJECT' });
-    expect(styleData.createProjectStyle).toHaveBeenCalledWith(projectId, payload);
+    );
   });
 
   it('rejects invalid create-style requests without writing data', async () => {
     const { service, styleData } = setup();
-    await expect(service.dispatch(projectId, {
-      type: 'CREATE_PROJECT_STYLE',
-      payload: { name: '', summary: '', instructionMd: '', tags: [] },
-    })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.dispatch(projectId, {
+        type: 'CREATE_PROJECT_STYLE',
+        payload: { name: '', summary: '', instructionMd: '', tags: [] },
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(styleData.createProjectStyle).not.toHaveBeenCalled();
   });
 
@@ -170,18 +212,29 @@ describe('GptTaskDispatcherService', () => {
       type: 'GET_STORY_STYLE_CHUNK',
       payload: { id, offset: 20_000, maxChars: 10_000 },
     });
-    expect(first).toMatchObject({ totalChars: 28_132, nextOffset: 10_000, hasMore: true });
-    expect(last).toMatchObject({ totalChars: 28_132, offset: 20_000, nextOffset: 28_132, hasMore: false });
+    expect(first).toMatchObject({
+      totalChars: 28_132,
+      nextOffset: 10_000,
+      hasMore: true,
+    });
+    expect(last).toMatchObject({
+      totalChars: 28_132,
+      offset: 20_000,
+      nextOffset: 28_132,
+      hasMore: false,
+    });
     expect((last as { contentMd: string }).contentMd).toHaveLength(8_132);
     expect(styleData.getStyle).toHaveBeenCalledWith(projectId, id);
   });
 
   it('rejects invalid style text ranges before loading any data', async () => {
     const { service, styleData } = setup();
-    await expect(service.dispatch(projectId, {
-      type: 'GET_STORY_STYLE_CHUNK',
-      payload: { id: 'd0ad992f-0699-5ca5-8576-82b777d32583', offset: -1 },
-    })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.dispatch(projectId, {
+        type: 'GET_STORY_STYLE_CHUNK',
+        payload: { id: 'd0ad992f-0699-5ca5-8576-82b777d32583', offset: -1 },
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(styleData.getStyle).not.toHaveBeenCalled();
   });
 

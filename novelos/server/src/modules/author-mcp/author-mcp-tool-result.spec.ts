@@ -183,7 +183,10 @@ describe('author MCP tool results mirror structuredContent in content', () => {
             [
               name,
               name === 'getStoryEntity'
-                ? { projectId: 'project-id', pathParams: { entityId: 'entity-id' } }
+                ? {
+                    projectId: 'project-id',
+                    pathParams: { entityId: 'entity-id' },
+                  }
                 : { projectId: 'project-id' },
             ] as [string, Record<string, unknown>],
         ),

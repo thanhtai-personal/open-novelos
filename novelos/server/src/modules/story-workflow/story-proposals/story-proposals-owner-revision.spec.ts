@@ -1,4 +1,7 @@
-import { createService, baseDto } from './story-proposals-test-helpers';
+import {
+  createService,
+  baseDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService owner revision guards', () => {
   it('ties reconstructed outline evidence to an imported original chapter', async () => {

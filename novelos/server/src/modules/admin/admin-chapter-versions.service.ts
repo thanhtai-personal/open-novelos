@@ -217,9 +217,17 @@ export class AdminChapterVersionsService {
     metadata: unknown,
   ) {
     try {
-      await this.authRepository.recordAuditLog(actorId, action, entityType, entityId, metadata);
+      await this.authRepository.recordAuditLog(
+        actorId,
+        action,
+        entityType,
+        entityId,
+        metadata,
+      );
     } catch {
-      throw new BadRequestException('Could not record chapter version audit event');
+      throw new BadRequestException(
+        'Could not record chapter version audit event',
+      );
     }
     return;
   }

@@ -32,7 +32,14 @@ import type { UpsertSyndicationDto } from '@server/root/modules/admin/dto/upsert
 import type { UpsertSyndicationProgressDto } from '@server/root/modules/admin/dto/upsert-syndication-progress.dto';
 import type { WalletAdjustmentDto } from '@server/root/modules/admin/dto/wallet-adjustment.dto';
 import type { CreateProjectSkillDto } from '@server/root/modules/story-workflow/dto/create-project-skill.dto';
-import type { AdminGptAccessAction, AdminGptContentAction, AdminGptFinanceAction, AdminGptHandler, AdminGptOperationsAction, AdminGptReadAction } from '@server/root/modules/admin/admin-gpt-action.types';
+import type {
+  AdminGptAccessAction,
+  AdminGptContentAction,
+  AdminGptFinanceAction,
+  AdminGptHandler,
+  AdminGptOperationsAction,
+  AdminGptReadAction,
+} from '@server/root/modules/admin/admin-gpt-action.types';
 
 @Injectable()
 export class AdminGptService {

@@ -2,6 +2,7 @@ import { ForbiddenException } from '@nestjs/common';
 import { validate } from 'class-validator';
 import { AdminCorrectionLearningService } from '@server/root/modules/admin/admin-correction-learning.service';
 import { AdminCorrectionExperienceQueryDto } from '@server/root/modules/admin/dto/admin-correction-experience-query.dto';
+import { CorrectionCaptureStatus } from '@server/root/modules/story-workflow/dto/capture-correction-experience.dto';
 
 function createSubject() {
   const auth = {
@@ -26,7 +27,7 @@ describe('AdminCorrectionLearningService', () => {
     const filters = {
       projectId: '8245f313-3792-5f62-b2dd-6cd1e3b595ec',
       authorUserId: '4b79455a-4b53-544c-aec3-2455fea0bfe0',
-      captureStatus: 'CAPTURED' as const,
+      captureStatus: CorrectionCaptureStatus.CAPTURED,
       issueType: 'VOICE',
       provider: 'ollama',
       model: 'qwen3',

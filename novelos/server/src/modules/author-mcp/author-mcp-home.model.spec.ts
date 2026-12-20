@@ -23,7 +23,7 @@ describe('deriveAuthorHomeActions', () => {
         activities: [
           {
             id: 'run-1',
-            status: 'RUNNING',
+            status: 'RUNNING' as const,
             title: 'Revise chapter 12',
             targetId: 'chapter-12',
           },
@@ -39,8 +39,8 @@ describe('deriveAuthorHomeActions', () => {
         activities: [
           {
             id: 'run-1',
-            kind: 'OUTLINE',
-            status: 'INTERRUPTED',
+            kind: 'OUTLINE' as const,
+            status: 'INTERRUPTED' as const,
             title: 'Refine outline',
             targetId: 'outline-1',
           },
@@ -115,7 +115,7 @@ describe('deriveAuthorHomeActions', () => {
         {
           id: 'run-1',
           kind: 'REVIEW',
-          status: 'RUNNING',
+          status: 'RUNNING' as const,
           title: 'Approve proposal',
           targetId: 'review-1',
         },
@@ -183,7 +183,7 @@ describe('deriveAuthorHomePresentation', () => {
         activities: [
           {
             id: 'activity-1',
-            status: 'RUNNING',
+            status: 'RUNNING' as const,
             title: 'Draft chapter 9',
             targetId: 'chapter-9',
           },
@@ -200,7 +200,7 @@ describe('deriveAuthorHomePresentation', () => {
         activities: [
           {
             id: 'activity-2',
-            status: 'INTERRUPTED',
+            status: 'INTERRUPTED' as const,
             title: 'Refine outline',
             targetId: 'outline-1',
           },

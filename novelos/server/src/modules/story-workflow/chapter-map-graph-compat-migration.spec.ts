@@ -3,24 +3,34 @@ import { resolve } from 'node:path';
 
 describe('approved chapter-map graph reconciliation', () => {
   const earlier = readFileSync(
-    resolve(process.cwd(), 'database/migrations/140_retire_story_graph_edge_table.sql'),
+    resolve(
+      process.cwd(),
+      'database/migrations/140_retire_story_graph_edge_table.sql',
+    ),
     'utf8',
   );
   const compatibility = readFileSync(
-    resolve(process.cwd(), 'database/migrations/159_chapter_map_graph_chapter_id_compat.sql'),
+    resolve(
+      process.cwd(),
+      'database/migrations/159_chapter_map_graph_chapter_id_compat.sql',
+    ),
     'utf8',
   );
 
-  const legacy = earlier.split(
-    'create or replace function public.reconcile_ai_chapter_graph_from_current_outline_legacy_edges(',
-  )[1].split(
-    'create or replace function public.reconcile_ai_chapter_graph_from_draft_before_unique_owner(',
-  )[0];
-  const current = earlier.split(
-    'create or replace function public.reconcile_ai_chapter_graph_from_current_outline(',
-  )[1].split(
-    'create or replace function public.reconcile_ai_chapter_graph_from_draft(',
-  )[0];
+  const legacy = earlier
+    .split(
+      'create or replace function public.reconcile_ai_chapter_graph_from_current_outline_legacy_edges(',
+    )[1]
+    .split(
+      'create or replace function public.reconcile_ai_chapter_graph_from_draft_before_unique_owner(',
+    )[0];
+  const current = earlier
+    .split(
+      'create or replace function public.reconcile_ai_chapter_graph_from_current_outline(',
+    )[1]
+    .split(
+      'create or replace function public.reconcile_ai_chapter_graph_from_draft(',
+    )[0];
 
   it('recognizes the current approved Cloud chapter map before legacy Draft fallback', () => {
     const currentFirst = earlier.split(

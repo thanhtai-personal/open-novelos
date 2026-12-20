@@ -67,9 +67,10 @@ describe('normalizeStoryTags', () => {
 
 describe('metadataTags', () => {
   it('reads tags from proposal/owner metadata', () => {
-    expect(
-      metadataTags({ tags: ['vung:thien-nam', 'phe:lac-hong'] }),
-    ).toEqual(['vung:thien-nam', 'phe:lac-hong']);
+    expect(metadataTags({ tags: ['vung:thien-nam', 'phe:lac-hong'] })).toEqual([
+      'vung:thien-nam',
+      'phe:lac-hong',
+    ]);
     expect(metadataTags({})).toEqual([]);
     expect(metadataTags(null)).toEqual([]);
   });
@@ -98,9 +99,7 @@ describe('IsStoryTags', () => {
 
   it('rejects more than 100 tags', async () => {
     expect(
-      await validateTags(
-        Array.from({ length: 101 }, (_, i) => `chang:U${i}`),
-      ),
+      await validateTags(Array.from({ length: 101 }, (_, i) => `chang:U${i}`)),
     ).toHaveLength(1);
   });
 });

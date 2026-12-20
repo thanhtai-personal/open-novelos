@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, HttpException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  Injectable,
+} from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate, type ValidationError } from 'class-validator';
 import type { AuthUser } from '@server/root/modules/auth/types/AuthUser.type';
@@ -79,12 +84,17 @@ export class AuthorMcpOperationService {
     private readonly workspaces: WorkspaceSyncService,
   ) {
     this.handlers = {
-      reconcileStoryGraph: async ({ user, input, projectId }: AuthorMcpHandlerContext) => {
+      reconcileStoryGraph: async ({
+        user,
+        input,
+        projectId,
+      }: AuthorMcpHandlerContext) => {
         const session = input.session;
         if (!session?.oauthClientId || !session.chatSessionId) {
           throw new BadRequestException({
             code: 'MCP_CHAT_SESSION_REQUIRED',
-            message: 'Story Graph reconciliation requires a ChatGPT conversation session.',
+            message:
+              'Story Graph reconciliation requires a ChatGPT conversation session.',
             details: {},
           });
         }
@@ -94,35 +104,56 @@ export class AuthorMcpOperationService {
           oauthClientId: session.oauthClientId,
           chatSessionId: session.chatSessionId,
         });
-        if (!permissionStatus.permissions?.some(
-          row => row.permission === 'story.graph.reconcile',
-        )) {
+        if (
+          !permissionStatus.permissions?.some(
+            (row) => row.permission === 'story.graph.reconcile',
+          )
+        ) {
           throw new BadRequestException({
             code: 'STORY_GRAPH_RECONCILE_PERMISSION_REQUIRED',
-            message: 'Request story.graph.reconcile before rebuilding the ACTIVE Story Graph.',
+            message:
+              'Request story.graph.reconcile before rebuilding the ACTIVE Story Graph.',
             details: { permission: 'story.graph.reconcile' },
           });
         }
-        return this.storyGraphProjection.reconcileActiveFromCloud(projectId, user.id);
+        return this.storyGraphProjection.reconcileActiveFromCloud(
+          projectId,
+          user.id,
+        );
       },
-      completeStoryGraphLinks: async ({ user, projectId, payload }: AuthorMcpHandlerContext) => {
-        if (payload.dryRun !== undefined && typeof payload.dryRun !== 'boolean') {
+      completeStoryGraphLinks: async ({
+        user,
+        projectId,
+        payload,
+      }: AuthorMcpHandlerContext) => {
+        if (
+          payload.dryRun !== undefined &&
+          typeof payload.dryRun !== 'boolean'
+        ) {
           throw new BadRequestException('STORY_GRAPH_DRY_RUN_MUST_BE_BOOLEAN');
         }
         const dryRun = payload.dryRun === true;
         const completed = await this.storyGraphProjection.completeExistingLinks(
-          projectId, user.id, dryRun,
+          projectId,
+          user.id,
+          dryRun,
         );
         const active = await this.storyGraphProjection.readActive(projectId);
         if (!active || active.snapshot.id !== completed.snapshotId) {
           throw new ConflictException('STORY_GRAPH_ACTIVE_SNAPSHOT_CHANGED');
         }
-        const observed = new Set(active.edges.map((edge) =>
-          JSON.stringify([edge.from_node_id, edge.to_node_id, edge.kind])));
+        const observed = new Set(
+          active.edges.map((edge) =>
+            JSON.stringify([edge.from_node_id, edge.to_node_id, edge.kind]),
+          ),
+        );
         const verifiedCount = completed.sample.filter((edge) =>
-          observed.has(JSON.stringify([edge.from, edge.to, edge.relation]))).length;
+          observed.has(JSON.stringify([edge.from, edge.to, edge.relation])),
+        ).length;
         if (!dryRun && verifiedCount !== completed.sample.length) {
-          throw new ConflictException('STORY_GRAPH_LINK_COMPLETION_NOT_VERIFIED');
+          throw new ConflictException(
+            'STORY_GRAPH_LINK_COMPLETION_NOT_VERIFIED',
+          );
         }
         return {
           ...completed,
@@ -147,13 +178,27 @@ export class AuthorMcpOperationService {
         projectSkills: this.projectSkills,
         skillRouting: this.skillRouting,
       }),
-      listProjectStyles: async ({ projectId, payload }: AuthorMcpHandlerContext) =>
+      listProjectStyles: async ({
+        projectId,
+        payload,
+      }: AuthorMcpHandlerContext) =>
         this.resources.listProjectStyles(projectId, payload),
       getProjectStyle: async ({ projectId, input }: AuthorMcpHandlerContext) =>
         this.resources.getStyle(projectId, uuidPath(input, 'styleId')),
-      selectProjectStyle: async ({ projectId, input }: AuthorMcpHandlerContext) =>
-        this.resources.selectProjectStyle(projectId, uuidPath(input, 'styleId')),
-      proposeProjectStyleUpdate: async ({ user, projectId, input, payload }: AuthorMcpHandlerContext) => {
+      selectProjectStyle: async ({
+        projectId,
+        input,
+      }: AuthorMcpHandlerContext) =>
+        this.resources.selectProjectStyle(
+          projectId,
+          uuidPath(input, 'styleId'),
+        ),
+      proposeProjectStyleUpdate: async ({
+        user,
+        projectId,
+        input,
+        payload,
+      }: AuthorMcpHandlerContext) => {
         const styleId = uuidPath(input, 'styleId');
         if (
           typeof payload.name !== 'string' ||
@@ -162,14 +207,21 @@ export class AuthorMcpOperationService {
           !Array.isArray(payload.tags) ||
           !payload.tags.every((tag) => typeof tag === 'string')
         ) {
-          throw new BadRequestException('Style Profile proposal fields are invalid');
+          throw new BadRequestException(
+            'Style Profile proposal fields are invalid',
+          );
         }
-        return this.resources.proposeProjectStyleUpdate(projectId, styleId, user.id, {
-          name: payload.name,
-          summary: payload.summary,
-          instructionMd: payload.instructionMd,
-          tags: payload.tags as string[],
-        });
+        return this.resources.proposeProjectStyleUpdate(
+          projectId,
+          styleId,
+          user.id,
+          {
+            name: payload.name,
+            summary: payload.summary,
+            instructionMd: payload.instructionMd,
+            tags: payload.tags,
+          },
+        );
       },
       ...createResourceHandlers({
         dispatcher: this.dispatcher,
@@ -320,7 +372,11 @@ export class AuthorMcpOperationService {
           const waiver = await this.ruleWaiverStatus(user, input);
           if (!waiver.active)
             throw authorConfirmationRequired(
-              [skillReadRuleIssue('details' in payload ? payload.details : null)],
+              [
+                skillReadRuleIssue(
+                  'details' in payload ? payload.details : null,
+                ),
+              ],
               waiver,
             );
         }

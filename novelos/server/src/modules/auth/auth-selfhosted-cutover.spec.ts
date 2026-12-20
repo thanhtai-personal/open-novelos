@@ -28,8 +28,12 @@ function createFixture() {
       email: 'author@example.com',
     }),
     consumeLoginAttempt: jest.fn().mockResolvedValue(true),
-    findAppUser: jest.fn().mockResolvedValue(profile),
-    bootstrapAppUser: jest.fn().mockResolvedValue(profile),
+    resolveAppUserForAuth: jest.fn((authUserId: string) =>
+      Promise.resolve({
+        ...profile,
+        id: authUserId,
+      }),
+    ),
     updateRegistrationSiteIfUnknown: jest.fn(),
     recordLoginEvent: jest.fn().mockResolvedValue(undefined),
     revokeSession: jest.fn().mockResolvedValue(undefined),
@@ -66,7 +70,6 @@ function createFixture() {
     }),
   };
   const config = {
-    selfhostedAuthDataEnabled: true,
     supabaseUrl: 'https://auth.example.test',
   };
   const service = new AuthService(
@@ -91,8 +94,8 @@ function createFixture() {
   };
 }
 
-describe('AuthService SelfHosted cutover', () => {
-  it('uses SelfHosted for test-account lookup and rate limits while retaining Supabase Auth password verification', async () => {
+describe('AuthService business-repository routing', () => {
+  it('uses the business repository for test-account lookup and rate limits while retaining Supabase Auth password verification', async () => {
     const { service, repository, signInWithPassword } = createFixture();
 
     const result = await service.signIn(
@@ -117,21 +120,23 @@ describe('AuthService SelfHosted cutover', () => {
     expect(result.session.access_token).toBe('signed-in-token');
   });
 
-  it('fails closed when the SelfHosted login limiter is unavailable', async () => {
+  it('fails closed when the login limiter is unavailable', async () => {
     const { service, repository, signInWithPassword } = createFixture();
-    repository.consumeLoginAttempt.mockRejectedValue(new Error('database down'));
+    repository.consumeLoginAttempt.mockRejectedValue(
+      new Error('database down'),
+    );
 
     await expect(
-      service.signIn(
-        { identifier: 'reviewer_01', password: 'test-password' },
-        { ip: '192.0.2.10', headers: {} } as Request,
-      ),
+      service.signIn({ identifier: 'reviewer_01', password: 'test-password' }, {
+        ip: '192.0.2.10',
+        headers: {},
+      } as Request),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
 
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
 
-  it('checks SelfHosted revocation after verifying the JWT with Supabase Auth', async () => {
+  it('checks session revocation after verifying the JWT with Supabase Auth', async () => {
     const { service, repository, getUser, request } = createFixture();
     repository.isSessionRevoked.mockResolvedValue(true);
 
@@ -142,7 +147,7 @@ describe('AuthService SelfHosted cutover', () => {
     expect(repository.isSessionRevoked).toHaveBeenCalledWith(
       sessionFingerprint(accessToken),
     );
-    expect(repository.findAppUser).not.toHaveBeenCalled();
+    expect(repository.resolveAppUserForAuth).not.toHaveBeenCalled();
   });
 
   it('writes the revocation fingerprint before asking Auth Cloud to revoke refresh credentials', async () => {
@@ -158,7 +163,7 @@ describe('AuthService SelfHosted cutover', () => {
     );
   });
 
-  it('does not call Supabase PostgREST for profile changes after cutover', async () => {
+  it('does not call Supabase PostgREST for profile changes', async () => {
     const { service, repository, request } = createFixture();
     jest.spyOn(service, 'requireUser').mockResolvedValue({
       id: 'user-1',
@@ -178,22 +183,25 @@ describe('AuthService SelfHosted cutover', () => {
     });
   });
 
-  it('provisions an app profile and wallet idempotently when the Auth identity has no profile yet', async () => {
+  it('resolves (provisioning if needed) the app profile for the Auth identity', async () => {
     const { service, repository, request } = createFixture();
-    repository.findAppUser.mockResolvedValue(null);
 
-    await service.requireUser(request);
+    const user = await service.requireUser(request);
 
-    expect(repository.bootstrapAppUser).toHaveBeenCalledWith(
+    expect(repository.resolveAppUserForAuth).toHaveBeenCalledWith(
       'user-1',
       'author@example.com',
+      false,
       'unknown',
     );
+    expect(user.id).toBe('user-1');
   });
 
   it('reports a database outage as 503 rather than an invalid-user 401', async () => {
     const { service, repository, request } = createFixture();
-    repository.findAppUser.mockRejectedValue(new Error('database down'));
+    repository.resolveAppUserForAuth.mockRejectedValue(
+      new Error('database down'),
+    );
 
     await expect(service.requireUser(request)).rejects.toBeInstanceOf(
       ServiceUnavailableException,

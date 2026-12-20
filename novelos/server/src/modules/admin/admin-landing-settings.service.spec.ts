@@ -7,7 +7,7 @@ import type { SupabaseService } from '@server/root/common/supabase/supabase.serv
 describe('AdminLandingSettingsService', () => {
   const request = {} as Request;
 
-  it('reads and writes landing settings through SelfHosted when profile routing is enabled', async () => {
+  it('reads and writes landing settings through the business repository', async () => {
     const row = {
       setting_key: 'landing',
       landing_music_url: 'https://cdn.example.test/selfhosted.mp3',
@@ -25,7 +25,7 @@ describe('AdminLandingSettingsService', () => {
     const service = new AdminLandingSettingsService(
       auth as unknown as AuthService,
       supabase as unknown as SupabaseService,
-      { selfhostedAuthDataEnabled: true } as never,
+      {} as never,
       authRepository as never,
     );
 
@@ -35,9 +35,11 @@ describe('AdminLandingSettingsService', () => {
     await expect(service.getAdminLandingSettings(request)).resolves.toEqual({
       musicUrl: row.landing_music_url,
     });
-    await expect(service.updateLandingSettings(request, {
-      musicUrl: row.landing_music_url,
-    })).resolves.toEqual({ musicUrl: row.landing_music_url });
+    await expect(
+      service.updateLandingSettings(request, {
+        musicUrl: ` ${row.landing_music_url} `,
+      }),
+    ).resolves.toEqual({ musicUrl: row.landing_music_url });
 
     expect(authRepository.getLandingSettings).toHaveBeenCalledTimes(2);
     expect(authRepository.updateLandingSettings).toHaveBeenCalledWith(
@@ -55,7 +57,7 @@ describe('AdminLandingSettingsService', () => {
     const service = new AdminLandingSettingsService(
       auth as unknown as AuthService,
       supabase as unknown as SupabaseService,
-      { selfhostedAuthDataEnabled: false } as never,
+      {} as never,
       {} as never,
     );
 
@@ -78,7 +80,7 @@ describe('AdminLandingSettingsService', () => {
     const service = new AdminLandingSettingsService(
       auth as unknown as AuthService,
       supabase as unknown as SupabaseService,
-      { selfhostedAuthDataEnabled: false } as never,
+      {} as never,
       {} as never,
     );
 
@@ -93,55 +95,5 @@ describe('AdminLandingSettingsService', () => {
       }),
     ).rejects.toThrow('LANDING_MUSIC_URL_INVALID');
     expect(supabase.createServiceRoleClient).not.toHaveBeenCalled();
-  });
-
-  it('stores an HTTPS URL and writes an admin audit event', async () => {
-    const row = {
-      setting_key: 'landing',
-      landing_music_url: 'https://cdn.example.test/music.mp3',
-      updated_by: 'admin-id',
-      updated_at: '2026-09-13T00:00:00.000Z',
-    };
-    const single = jest.fn().mockResolvedValue({ data: row, error: null });
-    const select = jest.fn().mockReturnValue({ single });
-    const upsert = jest.fn().mockReturnValue({ select });
-    const insert = jest.fn().mockResolvedValue({ error: null });
-    const client = {
-      from: jest.fn((table: string) =>
-        table === 'site_settings' ? { upsert } : { insert },
-      ),
-    };
-    const auth = {
-      requireAdmin: jest.fn().mockResolvedValue({ id: 'admin-id' }),
-    };
-    const supabase = {
-      createServiceRoleClient: jest.fn().mockReturnValue(client),
-    };
-    const service = new AdminLandingSettingsService(
-      auth as unknown as AuthService,
-      supabase as unknown as SupabaseService,
-      { selfhostedAuthDataEnabled: false } as never,
-      {} as never,
-    );
-
-    await expect(
-      service.updateLandingSettings(request, {
-        musicUrl: ' https://cdn.example.test/music.mp3 ',
-      }),
-    ).resolves.toEqual({ musicUrl: row.landing_music_url });
-    expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        setting_key: 'landing',
-        landing_music_url: row.landing_music_url,
-        updated_by: 'admin-id',
-      }),
-      { onConflict: 'setting_key' },
-    );
-    expect(insert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        actor_id: 'admin-id',
-        action: 'admin.site_settings.landing_music.update',
-      }),
-    );
   });
 });

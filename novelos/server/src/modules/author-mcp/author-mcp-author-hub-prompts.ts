@@ -41,14 +41,20 @@ type HubPromptSpec = {
 };
 
 function buildAuthorHubPrompt(spec: HubPromptSpec): string {
-  const numbered = spec.steps.map((step, index) => `${index + 1}. ${step}`).join('\n');
+  const numbered = spec.steps
+    .map((step, index) => `${index + 1}. ${step}`)
+    .join('\n');
   const parts = [
     `# NovelOS — ${spec.title}`,
     `## Mục tiêu\n${spec.goal}`,
-    spec.routing ? `## Quy trình NovelOS bắt buộc\n${HUB_WORKFLOW_ROUTING}` : null,
+    spec.routing
+      ? `## Quy trình NovelOS bắt buộc\n${HUB_WORKFLOW_ROUTING}`
+      : null,
     spec.creative ? `## Chuẩn sáng tác\n${HUB_CREATIVE_STANDARD}` : null,
     `## Các bước\n${numbered}`,
-    spec.limits?.length ? `## Giới hạn\n${spec.limits.map((line) => `- ${line}`).join('\n')}` : null,
+    spec.limits?.length
+      ? `## Giới hạn\n${spec.limits.map((line) => `- ${line}`).join('\n')}`
+      : null,
     `## Báo cáo\n${spec.report}`,
   ];
   return parts.filter((part): part is string => part !== null).join('\n\n');
@@ -83,14 +89,16 @@ export const AUTHOR_HUB_ACTIONS = [
         HUB_CHAPTER_SAVE,
       ],
       limits: [HUB_HARD_GATE],
-      report: 'Toàn văn Chương 1; version RAW đã lưu và trạng thái World State; dàn ý/canon đã đề xuất hay đã duyệt; các bước đã bỏ qua; quyết định tác giả cần đưa ra.',
+      report:
+        'Toàn văn Chương 1; version RAW đã lưu và trạng thái World State; dàn ý/canon đã đề xuất hay đã duyệt; các bước đã bỏ qua; quyết định tác giả cần đưa ra.',
     }),
   },
   {
     id: 'continue-chapter',
     version: 14,
     label: 'Viết chương tiếp',
-    description: 'Scrum dọc một chương: tự hoàn thiện Dàn ý · Story Graph · Canon · World Timeline rồi viết.',
+    description:
+      'Scrum dọc một chương: tự hoàn thiện Dàn ý · Story Graph · Canon · World Timeline rồi viết.',
     prompt: buildAuthorHubPrompt({
       title: 'Viết chương tiếp',
       goal: 'Viết đúng MỘT chương kế tiếp hợp lệ của project đã chọn, lưu thành RAW và trả toàn văn cho tác giả.',
@@ -105,14 +113,16 @@ export const AUTHOR_HUB_ACTIONS = [
         HUB_CHAPTER_SAVE,
       ],
       limits: [HUB_HARD_GATE],
-      report: 'Toàn văn chương; version RAW đã lưu; World State settled hay provisional; nguồn và liên kết đã đọc/tạo; bước đã bỏ qua; rủi ro còn mở và quyết định cần tác giả.',
+      report:
+        'Toàn văn chương; version RAW đã lưu; World State settled hay provisional; nguồn và liên kết đã đọc/tạo; bước đã bỏ qua; rủi ro còn mở và quyết định cần tác giả.',
     }),
   },
   {
     id: 'rewrite-vietnamese',
     version: 8,
     label: 'Chỉnh lại chương với kỹ năng tiếng Việt',
-    description: 'Biên tập chương được chọn hoặc vừa viết; giữ nguyên diễn biến.',
+    description:
+      'Biên tập chương được chọn hoặc vừa viết; giữ nguyên diễn biến.',
     prompt: buildAuthorHubPrompt({
       title: 'Biên tập văn tiếng Việt cho chương',
       goal: 'Nâng độ tự nhiên, giọng kể, thoại và nhịp của một chương mà giữ nguyên diễn biến. Target: chương tác giả chỉ định; nếu không có, chương vừa viết gần nhất trong cuộc trò chuyện; còn mơ hồ thì hỏi đúng một câu.',
@@ -125,7 +135,8 @@ export const AUTHOR_HUB_ACTIONS = [
         'Giữ nguyên canon, sự kiện, động cơ, POV, cấp độ sức mạnh, tài nguyên và timeline. Nếu buộc phải đổi dữ kiện thì dừng và hỏi tác giả.',
         'So sánh bản gốc với ứng viên. Chỉ lưu RAW mới bằng `createRevision` (đúng base version) khi ứng viên thực sự tốt hơn; nếu không, giữ bản gốc và không tạo RAW.',
       ],
-      report: 'Toàn văn sau biên tập (hoặc lý do giữ bản gốc); ba nhóm thay đổi quan trọng nhất; version đã lưu.',
+      report:
+        'Toàn văn sau biên tập (hoặc lý do giữ bản gốc); ba nhóm thay đổi quan trọng nhất; version đã lưu.',
     }),
   },
   {
@@ -143,15 +154,19 @@ export const AUTHOR_HUB_ACTIONS = [
         'Kiểm tra logic nhân quả, động cơ và agency nhân vật, timeline, nhịp, setup/payoff, lineage, khả năng triển khai thành chương; đặc biệt L2/L3 bị biến thành danh sách chương trá hình hoặc nhảy cóc tu luyện.',
         'Phân loại P0 (mâu thuẫn, đứt lineage), P1 (đứt động cơ/nhân quả, nhịp, payoff), P2 (cơ hội nâng chất lượng). Mỗi mục: vị trí/stableId, bằng chứng, tác động tới độc giả, sửa tối thiểu. Gộp lỗi cùng căn nguyên; tách lỗi kiểm chứng được khỏi gu thẩm mỹ.',
       ],
-      limits: ['Thiếu dữ liệu không phải lỗi tác phẩm. Không bịa lỗi cho đủ danh sách; nếu không thấy lỗi, nêu phạm vi đã đọc.'],
-      report: 'Danh sách P0/P1/P2, phạm vi đã đọc và các quyết định tác giả cần đưa ra.',
+      limits: [
+        'Thiếu dữ liệu không phải lỗi tác phẩm. Không bịa lỗi cho đủ danh sách; nếu không thấy lỗi, nêu phạm vi đã đọc.',
+      ],
+      report:
+        'Danh sách P0/P1/P2, phạm vi đã đọc và các quyết định tác giả cần đưa ra.',
     }),
   },
   {
     id: 'audit-story-graph',
     version: 7,
     label: 'Kiểm tra & hoàn thiện Story Graph',
-    description: 'Hoàn thiện cạnh nối của node hiện có tới đúng dàn ý, canon, nhân vật và tài nguyên được dùng.',
+    description:
+      'Hoàn thiện cạnh nối của node hiện có tới đúng dàn ý, canon, nhân vật và tài nguyên được dùng.',
     prompt: buildAuthorHubPrompt({
       title: 'Hoàn thiện Story Graph',
       goal: 'Bổ sung các cạnh còn thiếu cho node đã tồn tại trong ACTIVE Story Graph, khớp với nguồn CURRENT/APPROVED. Thành phẩm là cạnh đã ghi và đọc lại được, không phải báo cáo lỗi.',
@@ -166,14 +181,16 @@ export const AUTHOR_HUB_ACTIONS = [
         'Không rebuild Graph, không tạo node/ID/cạnh giả, không xóa cạnh hay node, không sửa canon hay viết chương.',
         'Nếu thiếu quyền hoặc API ghi, nêu một lần thao tác còn thiếu rồi dừng; không lặp lại kiểm toán hay chuyển sang PR.',
       ],
-      report: 'projectId; số node đã xét; số cạnh ALREADY_CORRECT/ADDED/REPAIRED/UNVERIFIED; vài cặp node → đích tiêu biểu; trạng thái COMPLETE/PARTIAL/BLOCKED.',
+      report:
+        'projectId; số node đã xét; số cạnh ALREADY_CORRECT/ADDED/REPAIRED/UNVERIFIED; vài cặp node → đích tiêu biểu; trạng thái COMPLETE/PARTIAL/BLOCKED.',
     }),
   },
   {
     id: 'build-world-timeline',
-    version: 8,
+    version: 9,
     label: 'Xây World Timeline đến chương đã viết',
-    description: 'Đối chiếu trạng thái theo chương từ chính văn; hoàn thiện Character Projections sau khi có đúng hồ sơ nhân vật gốc.',
+    description:
+      'Đối chiếu trạng thái theo chương từ chính văn; hoàn thiện Character Projections sau khi có đúng hồ sơ nhân vật gốc.',
     prompt: buildAuthorHubPrompt({
       title: 'Đối chiếu World Timeline và Character Projections',
       goal: 'Dựa trên CHÍNH VĂN của các chương đã viết, hoàn thiện lớp trạng thái thế giới theo từng mốc chương: Chapter Point/Active Node, Character Projections của đúng các nhân vật liên quan, provenance theo chapterVersionId và các liên kết định danh cần thiết. Đây là timeline theo chương của narrative state, KHÔNG phải biên niên sử đại kỷ nguyên, không phải timeline sự kiện vĩ mô, cũng không phải timeline dự kiến trong outline.',
@@ -194,16 +211,18 @@ export const AUTHOR_HUB_ACTIONS = [
         'Không sửa chính văn, không tạo EDIT/PUBLIC, không publish, không approve RAW. Không ghi đè checkpoint settled đã tồn tại; không suy diễn sự kiện từ dàn ý, canon, ý tưởng hay motif.',
         'Không tạo projection cho nhân vật không liên quan; không tạo Canon nhân vật thứ hai; không materialize projection thành Graph node độc lập nếu contract hiện hành không yêu cầu.',
         'Không cập nhật lại Timeline đã xác nhận chỉ vì version/hash đổi. Nếu version hiện hành khác version checkpoint, báo chênh lệch và giữ checkpoint; chỉ cập nhật checkpoint cũ khi tác giả ra lệnh rõ cho đúng chương.',
-        'Không tạo projection khi Character Profile owner chưa được approve và đọc lại; không gắn projection vào entity proposal pending. Nếu nhiều lỗ hổng độc lập hoặc cần quyết định identity/continuity của tác giả, không sửa hàng loạt; báo các trường hợp để tác giả quyết định.',
+        'Không tạo projection khi Character Profile owner chưa được approve và đọc lại; không gắn projection vào entity proposal pending. Phân loại lỗ hổng trước khi sửa: Nếu không có lỗ hổng: không thay đổi dữ liệu và báo COMPLETE. Nếu có đúng một lỗ hổng: chạy dryRun trước, chỉ sửa đúng lỗ hổng đó, rồi đọc lại owner/projection/Graph để xác minh. Nếu có từ hai lỗ hổng độc lập trở lên: KHÔNG tự sửa hàng loạt; trình tác giả duyệt từng task và không tự approve hoặc publish. Nếu cần quyết định identity/continuity của tác giả, báo các trường hợp để tác giả quyết định.',
       ],
-      report: 'Số chương đã xét; chương mới nhất có chính văn; checkpoint settled/provisional; số Character Projection current/missing/stale/unresolved; Chapter Point và liên kết đã kiểm tra/sửa; cặp chương → nhân vật tiêu biểu; version nguồn; việc đã ghi và đã đọc lại; trạng thái COMPLETE/PARTIAL/BLOCKED.',
+      report:
+        'Số chương đã xét; chương mới nhất có chính văn; checkpoint settled/provisional; số Character Projection current/missing/stale/unresolved; Chapter Point và liên kết đã kiểm tra/sửa; cặp chương → nhân vật tiêu biểu; version nguồn; việc đã ghi và đã đọc lại; trạng thái COMPLETE/PARTIAL/BLOCKED.',
     }),
   },
   {
     id: 'grant-approve',
     version: 6,
     label: 'Cấp quyền duyệt',
-    description: 'Cho phép AI duyệt các nội dung đang chờ của dự án trong cuộc trò chuyện này.',
+    description:
+      'Cho phép AI duyệt các nội dung đang chờ của dự án trong cuộc trò chuyện này.',
     prompt: buildAuthorHubPrompt({
       title: 'Cấp quyền duyệt',
       goal: 'Tác giả vừa bấm “Cấp quyền duyệt”: đây là chỉ thị cấp ngay quyền duyệt nội dung cho project đã chọn trong cuộc trò chuyện này. Không hỏi xác nhận lần hai trong chat.',
@@ -215,14 +234,16 @@ export const AUTHOR_HUB_ACTIONS = [
         'Cấp quyền không phải là duyệt: không tự gọi `approveReview` cho review nào chỉ vì vừa cấp quyền.',
         'Phạm vi chỉ quyền duyệt trên project này; không gồm từ chối, xóa, xuất bản hay project khác.',
       ],
-      report: 'GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
+      report:
+        'GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
     }),
   },
   {
     id: 'grant-soft-delete',
     version: 5,
     label: 'Cấp quyền xóa',
-    description: 'Cho phép AI xóa nội dung của dự án trong cuộc trò chuyện này. Nội dung bị xóa vẫn khôi phục được.',
+    description:
+      'Cho phép AI xóa nội dung của dự án trong cuộc trò chuyện này. Nội dung bị xóa vẫn khôi phục được.',
     prompt: buildAuthorHubPrompt({
       title: 'Cấp quyền xóa',
       goal: 'Tác giả vừa bấm “Cấp quyền xóa”: đây là chỉ thị cấp ngay quyền xóa (xóa mềm, khôi phục được) cho project đã chọn trong cuộc trò chuyện này. Không hỏi xác nhận lần hai trong chat.',
@@ -234,14 +255,16 @@ export const AUTHOR_HUB_ACTIONS = [
         'Cấp quyền không phải là xóa: không gọi `softDeleteStoryRecord`, không tự chọn bản ghi.',
         'Phạm vi chỉ quyền xóa trên project này; không gồm duyệt, từ chối, xuất bản, xóa vĩnh viễn hay project khác.',
       ],
-      report: 'GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
+      report:
+        'GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
     }),
   },
   {
     id: 'grant-rule-waiver',
     version: 1,
     label: 'Cấp quyền Bỏ qua luật',
-    description: 'Cho phép AI bỏ qua các luật NovelOS có thể bỏ qua trong cuộc trò chuyện hiện tại; mọi luật bị bỏ qua đều được ghi lại.',
+    description:
+      'Cho phép AI bỏ qua các luật NovelOS có thể bỏ qua trong cuộc trò chuyện hiện tại; mọi luật bị bỏ qua đều được ghi lại.',
     prompt: buildAuthorHubPrompt({
       title: 'Cấp quyền Bỏ qua luật',
       goal: 'Tác giả vừa bấm “Cấp quyền Bỏ qua luật”: đây là chỉ thị cấp ngay quyền `workflow.rule_waiver` cho project đã chọn trong cuộc trò chuyện này. Không hỏi xác nhận lần hai trong chat.',
@@ -253,7 +276,8 @@ export const AUTHOR_HUB_ACTIONS = [
         'Quyền này chỉ cho phép lưu kèm cảnh báo khi một luật có thể bỏ qua chưa đạt; vẫn phải cố gắng đáp ứng luật trước, và báo rõ mọi luật đã bỏ qua.',
         'Không bao giờ bỏ qua: quyền duyệt/xóa/từ chối, kiểm tra version, bằng chứng trích nguyên văn, quyền truy cập project, bảo vệ thông tin nội bộ và `finalize_author_response`.',
       ],
-      report: 'GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
+      report:
+        'GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
     }),
   },
 ] as const;
@@ -335,5 +359,6 @@ export const AUTHOR_HUB_COMBINED_PERMISSION_PROMPT = buildAuthorHubPrompt({
     'Không tự gọi `approveReview` hay `softDeleteStoryRecord`.',
     'Không gồm từ chối, xuất bản, xóa vĩnh viễn hay project khác. Thành công một quyền không có nghĩa quyền kia đã thành công.',
   ],
-  report: 'Từng quyền: GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
+  report:
+    'Từng quyền: GRANTED, DENIED hoặc NOT_VERIFIED kèm thời hạn do server trả về.',
 });

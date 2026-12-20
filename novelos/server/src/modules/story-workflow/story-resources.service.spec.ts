@@ -32,6 +32,7 @@ describe('StoryResourcesService.searchSkills', () => {
         ]),
         usageForSkillIds: jest.fn().mockResolvedValue([]),
         feedbackForSkillIds: jest.fn().mockResolvedValue([]),
+        loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
         recordEvents: jest.fn().mockResolvedValue(undefined),
       } as never,
     );
@@ -311,12 +312,14 @@ describe('StoryResourcesService.prepareToolset', () => {
       referenceOnly: false,
     };
     const styles = {
-      search: jest.fn().mockImplementation(
-        (_project: string, _query: string, kinds: string[]) =>
-          Promise.resolve({
-            styles: kinds.includes('STYLE_PROFILE') ? [unselectedStyle] : [],
-          }),
-      ),
+      search: jest
+        .fn()
+        .mockImplementation(
+          (_project: string, _query: string, kinds: string[]) =>
+            Promise.resolve({
+              styles: kinds.includes('STYLE_PROFILE') ? [unselectedStyle] : [],
+            }),
+        ),
       get: jest.fn(),
     };
     const service = new StoryResourcesService(
@@ -465,6 +468,7 @@ describe('StoryResourcesService.prepareToolset', () => {
         searchSkillCatalog: jest.fn().mockResolvedValue([]),
         usageForSkillIds: jest.fn().mockResolvedValue([]),
         feedbackForSkillIds: jest.fn().mockResolvedValue([]),
+        loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
         searchIdeaCatalog: jest.fn().mockResolvedValue([
           ideaRow({
             id: 'generic',
@@ -584,11 +588,15 @@ describe('StoryResourcesService.prepareToolset', () => {
       id: 'style-id',
       name: 'house-style',
       resourceKind: 'STYLE_PROFILE',
+      scope: 'PROJECT',
+      activeForProject: true,
     };
     const scenery = {
       id: 'scenery-id',
       name: 'mountain scenery',
       resourceKind: 'SCENE_DESCRIPTION',
+      scope: 'PROJECT',
+      activeForProject: true,
     };
     const skills = {
       search: jest.fn().mockResolvedValue({ skills: [craft] }),
@@ -662,6 +670,7 @@ describe('StoryResourcesService.prepareToolset', () => {
       name: 'approved house voice',
       resourceKind: 'STYLE_PROFILE',
       scope: 'PROJECT',
+      activeForProject: true,
       referenceOnly: false,
     };
     const reference = {
@@ -669,6 +678,7 @@ describe('StoryResourcesService.prepareToolset', () => {
       name: 'reference novel style',
       resourceKind: 'STYLE_PROFILE',
       scope: 'PROJECT',
+      activeForProject: true,
       referenceOnly: true,
     };
     const excluded = {
@@ -676,6 +686,7 @@ describe('StoryResourcesService.prepareToolset', () => {
       name: 'draft profile',
       resourceKind: 'STYLE_PROFILE',
       scope: 'PROJECT',
+      activeForProject: true,
       referenceOnly: false,
       avoidContexts: ['AUTOMATIC_APPLICATION'],
     };
@@ -683,6 +694,8 @@ describe('StoryResourcesService.prepareToolset', () => {
       id: 'scene-pack',
       name: 'scene description',
       resourceKind: 'SCENE_DESCRIPTION',
+      scope: 'PROJECT',
+      activeForProject: true,
       referenceOnly: false,
     };
     const styles = {
@@ -693,7 +706,10 @@ describe('StoryResourcesService.prepareToolset', () => {
             Promise.resolve({
               styles: kinds.includes('STYLE_PROFILE')
                 ? [reference, excluded, profile]
-                : [{ ...pack, id: 'reference-scene', referenceOnly: true }, pack],
+                : [
+                    { ...pack, id: 'reference-scene', referenceOnly: true },
+                    pack,
+                  ],
             }),
         ),
       get: jest.fn().mockImplementation((_project: string, id: string) =>

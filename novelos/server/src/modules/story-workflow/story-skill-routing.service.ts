@@ -122,10 +122,9 @@ export class StorySkillRoutingService {
     const workflowPolicies = skipSkills
       ? []
       : requiredSkillPoliciesForWorkflowSteps(steps);
-    const policies = finalCraftLast(deduplicatePolicies([
-      ...operationPolicies,
-      ...workflowPolicies,
-    ]));
+    const policies = finalCraftLast(
+      deduplicatePolicies([...operationPolicies, ...workflowPolicies]),
+    );
     if (!policies.length) {
       const catalog = projectTaskType(
         input.operation,
@@ -538,18 +537,27 @@ function routingEvidence(skills: SkillRoutingMetadata[]) {
       version: row.version,
       sourceRef: row.sourceRef,
       stage: /\/vietnamese-native-prose\/SKILL\.md$/u.test(row.sourceRef)
-        ? 'VIETNAMESE_FINAL' : 'TASK_SKILL',
+        ? 'VIETNAMESE_FINAL'
+        : 'TASK_SKILL',
     })),
     selectedSkills: [] as string[],
     appliedSkills: [] as string[],
     lastContentMutatingStage: skills.some((row) =>
-      /\/vietnamese-native-prose\/SKILL\.md$/u.test(row.sourceRef))
-      ? 'VIETNAMESE_FINAL' : null,
+      /\/vietnamese-native-prose\/SKILL\.md$/u.test(row.sourceRef),
+    )
+      ? 'VIETNAMESE_FINAL'
+      : null,
   };
 }
-function finalCraftLast(policies: RequiredSkillPolicy[]): RequiredSkillPolicy[] {
-  return [...policies.filter((row) =>
-    row.canonicalName !== 'novelos-vietnamese-native-prose'),
-    ...policies.filter((row) =>
-      row.canonicalName === 'novelos-vietnamese-native-prose')];
+function finalCraftLast(
+  policies: RequiredSkillPolicy[],
+): RequiredSkillPolicy[] {
+  return [
+    ...policies.filter(
+      (row) => row.canonicalName !== 'novelos-vietnamese-native-prose',
+    ),
+    ...policies.filter(
+      (row) => row.canonicalName === 'novelos-vietnamese-native-prose',
+    ),
+  ];
 }

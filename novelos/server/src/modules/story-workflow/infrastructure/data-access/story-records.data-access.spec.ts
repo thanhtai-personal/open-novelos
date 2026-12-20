@@ -3,6 +3,21 @@ import {
   StoryRecordsDataAccess,
 } from '@server/root/modules/story-workflow/infrastructure/data-access/story-records.data-access';
 
+/** Chainable Supabase query-builder mock; only the methods a test uses. */
+interface SupabaseQueryMock {
+  select?: jest.Mock;
+  eq: jest.Mock;
+  is?: jest.Mock;
+  not?: jest.Mock;
+  neq?: jest.Mock;
+  or?: jest.Mock;
+  order?: jest.Mock;
+  in?: jest.Mock;
+  limit?: jest.Mock;
+  range?: jest.Mock;
+  maybeSingle?: jest.Mock;
+}
+
 describe('StoryRecordsDataAccess chapter branches', () => {
   it('reads only the exact ACTIVE PUBLIC chapter snapshot', async () => {
     const owner = {
@@ -198,7 +213,7 @@ describe('StoryRecordsDataAccess chapter branches', () => {
     };
     const from = jest.fn((table: string) => {
       const filters = new Map<string, string>();
-      const query = {
+      const query: SupabaseQueryMock = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn((column: string, value: string) => {
           filters.set(column, value);
@@ -249,19 +264,32 @@ describe('StoryRecordsDataAccess chapter branches', () => {
       metadata_json: { chapterNumber: 8 },
     };
     const raw = {
-      id: 'raw-v17', document_id: owner.id, version_kind: 'RAW',
-      status: 'RAW', version_number: 17, content_md: 'Correct RAW source.',
-      content_json: null, base_version_id: null, knowledge_version: 17,
-      created_by_type: 'AI', created_by_id: 'ai', change_summary: null,
-      created_at: '2026-11-04T00:00:00Z', reviewed_by: null, reviewed_at: null,
+      id: 'raw-v17',
+      document_id: owner.id,
+      version_kind: 'RAW',
+      status: 'RAW',
+      version_number: 17,
+      content_md: 'Correct RAW source.',
+      content_json: null,
+      base_version_id: null,
+      knowledge_version: 17,
+      created_by_type: 'AI',
+      created_by_id: 'ai',
+      change_summary: null,
+      created_at: '2026-11-04T00:00:00Z',
+      reviewed_by: null,
+      reviewed_at: null,
     };
     const edit = {
-      id: 'edit-v19', document_id: owner.id, version_kind: 'EDIT',
-      status: 'DRAFT', version_number: 19,
+      id: 'edit-v19',
+      document_id: owner.id,
+      version_kind: 'EDIT',
+      status: 'DRAFT',
+      version_number: 19,
     };
     const from = jest.fn((table: string) => {
       const filters = new Map<string, unknown>();
-      const query = {
+      const query: SupabaseQueryMock = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn((field: string, value: unknown) => {
           filters.set(field, value);
@@ -270,16 +298,23 @@ describe('StoryRecordsDataAccess chapter branches', () => {
         is: jest.fn().mockReturnThis(),
         order: jest.fn().mockReturnThis(),
         in: jest.fn().mockResolvedValue({ data: [], error: null }),
-        limit: jest.fn(async () => ({
-          data: filters.get('version_kind') === 'RAW' ? [raw] : [edit],
-          error: null,
-        })),
-        maybeSingle: jest.fn(async () => ({
-          data: table === 'story_documents'
-            ? owner
-            : filters.get('id') === raw.id ? raw : null,
-          error: null,
-        })),
+        limit: jest.fn(() =>
+          Promise.resolve({
+            data: filters.get('version_kind') === 'RAW' ? [raw] : [edit],
+            error: null,
+          }),
+        ),
+        maybeSingle: jest.fn(() =>
+          Promise.resolve({
+            data:
+              table === 'story_documents'
+                ? owner
+                : filters.get('id') === raw.id
+                  ? raw
+                  : null,
+            error: null,
+          }),
+        ),
       };
       return query;
     });
@@ -296,10 +331,12 @@ describe('StoryRecordsDataAccess chapter branches', () => {
     });
     const rawQuery = from.mock.results
       .map((call) => call.value)
-      .find((query) => query.limit.mock.calls.length > 0);
+      .find((query) => (query.limit?.mock.calls.length ?? 0) > 0);
     expect(rawQuery?.eq).toHaveBeenCalledWith('version_kind', 'RAW');
     expect(rawQuery?.eq).toHaveBeenCalledWith('status', 'RAW');
-    expect(rawQuery?.order).toHaveBeenCalledWith('version_number', { ascending: false });
+    expect(rawQuery?.order).toHaveBeenCalledWith('version_number', {
+      ascending: false,
+    });
   });
 
   it('resolves a fresh RAW owner by chapter number when a deleted slug is reserved', async () => {
@@ -326,7 +363,7 @@ describe('StoryRecordsDataAccess chapter branches', () => {
     };
     const from = jest.fn((table: string) => {
       const filters = new Map<string, string>();
-      const query = {
+      const query: SupabaseQueryMock = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn((field: string, value: string) => {
           filters.set(field, value);
@@ -335,19 +372,33 @@ describe('StoryRecordsDataAccess chapter branches', () => {
         is: jest.fn().mockReturnThis(),
         order: jest.fn().mockReturnThis(),
         range: jest.fn().mockResolvedValue({
-          data: table === 'story_documents'
-            ? [{ id: owner.id, slug: owner.slug, metadata_json: owner.metadata_json }]
-            : [],
+          data:
+            table === 'story_documents'
+              ? [
+                  {
+                    id: owner.id,
+                    slug: owner.slug,
+                    metadata_json: owner.metadata_json,
+                  },
+                ]
+              : [],
           error: null,
         }),
         in: jest.fn().mockResolvedValue({ data: [raw], error: null }),
         limit: jest.fn().mockResolvedValue({ data: [], error: null }),
-        maybeSingle: jest.fn().mockImplementation(async () => ({
-          data: table === 'story_documents'
-            ? filters.get('id') === owner.id ? owner : null
-            : filters.get('id') === raw.id ? raw : null,
-          error: null,
-        })),
+        maybeSingle: jest.fn().mockImplementation(() =>
+          Promise.resolve({
+            data:
+              table === 'story_documents'
+                ? filters.get('id') === owner.id
+                  ? owner
+                  : null
+                : filters.get('id') === raw.id
+                  ? raw
+                  : null,
+            error: null,
+          }),
+        ),
       };
       return query;
     });
@@ -383,8 +434,16 @@ describe('StoryRecordsDataAccess chapter branches', () => {
         maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
         range: jest.fn().mockResolvedValue({
           data: [
-            { id: 'owner-a', slug: '1-raw-a', metadata_json: { chapterNumber: 1 } },
-            { id: 'owner-b', slug: '1-raw-b', metadata_json: { chapterNumber: 1 } },
+            {
+              id: 'owner-a',
+              slug: '1-raw-a',
+              metadata_json: { chapterNumber: 1 },
+            },
+            {
+              id: 'owner-b',
+              slug: '1-raw-b',
+              metadata_json: { chapterNumber: 1 },
+            },
           ],
           error: null,
         }),
@@ -395,7 +454,9 @@ describe('StoryRecordsDataAccess chapter branches', () => {
       createServiceRoleClient: () => ({ from }),
     } as never);
 
-    await expect(access.getCreativeChapter('project-1', '1')).rejects.toMatchObject({
+    await expect(
+      access.getCreativeChapter('project-1', '1'),
+    ).rejects.toMatchObject({
       response: { code: 'VERSION_CONFLICT' },
     });
   });
@@ -414,9 +475,7 @@ describe('StoryRecordsDataAccess chapter branches', () => {
       title: 'Chapter 4',
       contentMd: 'Revised prose.',
       baseVersionId: 'approved-version',
-      baseOwnerRevision: 3,
       knowledgeVersion: 7,
-      reviewType: 'REVISION',
       summary: 'Update prose.',
     });
 
@@ -443,11 +502,8 @@ describe('StoryRecordsDataAccess chapter branches', () => {
       title: 'Chapter 4',
       contentMd: 'Revised Approved prose.',
       baseVersionId: 'approved-version',
-      baseOwnerRevision: 3,
       knowledgeVersion: 7,
-      reviewType: 'REVISION',
       summary: 'Update prose.',
-      approvedBranchRevision: true,
     });
 
     expect(rpc).toHaveBeenCalledWith(
@@ -519,21 +575,29 @@ describe('StoryRecordsDataAccess chapter branches', () => {
       metadata_json: { chapterNumber: 4 },
     };
     const approved = {
-      id: 'approved-v4', document_id: owner.id, version_number: 4,
-      version_kind: 'APPROVED', status: 'APPROVED',
-      content_md: 'Explicit Approved prose', content_json: null,
+      id: 'approved-v4',
+      document_id: owner.id,
+      version_number: 4,
+      version_kind: 'APPROVED',
+      status: 'APPROVED',
+      content_md: 'Explicit Approved prose',
+      content_json: null,
     };
     const ownerQuery = {
-      select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(),
-      is: jest.fn().mockReturnThis(), not: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      is: jest.fn().mockReturnThis(),
+      not: jest.fn().mockReturnThis(),
       or: jest.fn().mockReturnThis(),
       maybeSingle: jest.fn().mockResolvedValue({ data: owner, error: null }),
     };
     const versionQuery = {
-      select: jest.fn().mockReturnThis(), eq: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
       maybeSingle: jest.fn().mockResolvedValue({ data: approved, error: null }),
     };
-    const from = jest.fn()
+    const from = jest
+      .fn()
       .mockReturnValueOnce(ownerQuery)
       .mockReturnValueOnce(versionQuery);
     const access = new StoryRecordsDataAccess({
@@ -541,11 +605,17 @@ describe('StoryRecordsDataAccess chapter branches', () => {
     } as never);
 
     const result = await access.getDocument(
-      'project-1', 'chapter-4', false, true, 'APPROVED',
+      'project-1',
+      'chapter-4',
+      false,
+      true,
+      'APPROVED',
     );
 
     expect(result?.version).toMatchObject({
-      id: 'approved-v4', version_kind: 'APPROVED', content_md: 'Explicit Approved prose',
+      id: 'approved-v4',
+      version_kind: 'APPROVED',
+      content_md: 'Explicit Approved prose',
     });
     expect(versionQuery.eq).toHaveBeenCalledWith('document_id', owner.id);
     expect(versionQuery.eq).toHaveBeenCalledWith('id', 'approved-v4');
@@ -770,7 +840,7 @@ describe('StoryRecordsDataAccess stable multi-page listing', () => {
               }),
           }),
         };
-      return {
+      const query: SupabaseQueryMock = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),
@@ -782,8 +852,8 @@ describe('StoryRecordsDataAccess stable multi-page listing', () => {
         order: jest.fn().mockReturnThis(),
         range: jest.fn().mockResolvedValue({ data: [owner], error: null }),
       };
+      return query;
     });
-    const query = from('story_documents');
     const access = new StoryRecordsDataAccess({
       createServiceRoleClient: () => ({ from }),
     } as never);
@@ -810,10 +880,22 @@ describe('StoryRecordsDataAccess stable multi-page listing', () => {
       metadata_json: { chapterNumber: 9 },
     };
     const rawVersions = [
-      { id: 'raw-v17', document_id: owner.id, version_number: 17,
-        version_kind: 'RAW', status: 'RAW', content_md: 'latest RAW' },
-      { id: 'raw-v12', document_id: owner.id, version_number: 12,
-        version_kind: 'RAW', status: 'RAW', content_md: 'older RAW' },
+      {
+        id: 'raw-v17',
+        document_id: owner.id,
+        version_number: 17,
+        version_kind: 'RAW',
+        status: 'RAW',
+        content_md: 'latest RAW',
+      },
+      {
+        id: 'raw-v12',
+        document_id: owner.id,
+        version_number: 12,
+        version_kind: 'RAW',
+        status: 'RAW',
+        content_md: 'older RAW',
+      },
     ];
     const selectedColumns: string[] = [];
     const from = jest.fn((table: string) => {
@@ -822,14 +904,19 @@ describe('StoryRecordsDataAccess stable multi-page listing', () => {
           select: (columns: string) => {
             selectedColumns.push(columns);
             const query = {
-              in: (field: string, ids: string[]) => field === 'document_id'
-                ? query
-                : Promise.resolve({
-                    error: null,
-                    data: rawVersions.filter((version) => ids.includes(version.id)),
-                  }),
+              in: (field: string, ids: string[]) =>
+                field === 'document_id'
+                  ? query
+                  : Promise.resolve({
+                      error: null,
+                      data: rawVersions.filter((version) =>
+                        ids.includes(version.id),
+                      ),
+                    }),
               eq: jest.fn().mockReturnThis(),
-              order: jest.fn().mockResolvedValue({ data: rawVersions, error: null }),
+              order: jest
+                .fn()
+                .mockResolvedValue({ data: rawVersions, error: null }),
             };
             return query;
           },
@@ -915,7 +1002,7 @@ describe('StoryRecordsDataAccess stable multi-page listing', () => {
         };
       }
       let ordered = false;
-      const query = {
+      const query: SupabaseQueryMock = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),

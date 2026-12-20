@@ -343,7 +343,7 @@ const focusedOperationToolDescriptors: FocusedOperationToolDescriptor[] = [
     'settleChapterWorldState',
     'settleChapterWorldState',
     'Settle approved chapter world state',
-    'By default, create a confirmed chapter Timeline only when none exists; preserve every existing checkpoint even when the manuscript version changes. Set payload.refreshExistingTimeline=true only when the author explicitly asks to update the Timeline of this exact chapter: that OVERWRITES the chapter\'s existing Timeline checkpoint (the previous one is replaced) and marks downstream derived state stale. It never publishes or rewrites the manuscript.',
+    "By default, create a confirmed chapter Timeline only when none exists; preserve every existing checkpoint even when the manuscript version changes. Set payload.refreshExistingTimeline=true only when the author explicitly asks to update the Timeline of this exact chapter: that OVERWRITES the chapter's existing Timeline checkpoint (the previous one is replaced) and marks downstream derived state stale. It never publishes or rewrites the manuscript.",
     false,
     true,
   ],
@@ -730,7 +730,8 @@ export class AuthorMcpService {
         'query_story_data',
         {
           title: 'Query selected NovelOS story data',
-          description: 'Read bounded NovelOS chapter indexes, current chapter source metadata and excerpts, canon/character nodes, and active Story Graph. Chapter inventory identifies CHAPTER owners only, never prose versions. Resolve CURRENT prose within the exact owner group: editor Active → current reader Public → highest-numbered RAW. Ignore version/status metadata in chapter lists; do not select EDIT or legacy APPROVED by numeric recency. Graph can report stale/unsynchronized status. World State is a costly on-demand evidence check. Use existing focused tools for skill receipts, complete documents, drafting, editing and review; never bypass prepareStoryContext, getStorySkill or finalize_author_response.',
+          description:
+            'Read bounded NovelOS chapter indexes, current chapter source metadata and excerpts, canon/character nodes, and active Story Graph. Chapter inventory identifies CHAPTER owners only, never prose versions. Resolve CURRENT prose within the exact owner group: editor Active → current reader Public → highest-numbered RAW. Ignore version/status metadata in chapter lists; do not select EDIT or legacy APPROVED by numeric recency. Graph can report stale/unsynchronized status. World State is a costly on-demand evidence check. Use existing focused tools for skill receipts, complete documents, drafting, editing and review; never bypass prepareStoryContext, getStorySkill or finalize_author_response.',
           inputSchema: {
             projectId: z.string().min(1).max(160),
             document: z.string().min(1).max(4096),
@@ -756,10 +757,19 @@ export class AuthorMcpService {
         },
         async ({ projectId, document, operationName, variables }) => {
           const result = await this.graphqlRead!.execute({
-            user, projectId, document, operationName, variables,
+            user,
+            projectId,
+            document,
+            operationName,
+            variables,
           });
           return withStructuredContentText({
-            content: [{ type: 'text' as const, text: 'NovelOS read query completed. See structuredContent.' }],
+            content: [
+              {
+                type: 'text' as const,
+                text: 'NovelOS read query completed. See structuredContent.',
+              },
+            ],
             structuredContent: result,
           });
         },
@@ -918,7 +928,8 @@ export class AuthorMcpService {
       'set_author_conversation_preference',
       {
         title: 'Set Vietnamese author conversation preference',
-        description: "Store this author's explicit yes/no answer to the one-time Vietnamese conversation invitation, or their later explicit request to turn it on or off. Never call without an explicit answer or toggle request.",
+        description:
+          "Store this author's explicit yes/no answer to the one-time Vietnamese conversation invitation, or their later explicit request to turn it on or off. Never call without an explicit answer or toggle request.",
         inputSchema: { enabled: z.boolean() },
         outputSchema: { vietnameseAuthorConversationEnabled: z.boolean() },
         annotations: {
@@ -945,7 +956,8 @@ export class AuthorMcpService {
       'list_author_projects',
       {
         title: 'List NovelOS projects',
-        description: 'List only projects accessible to the authenticated author.',
+        description:
+          'List only projects accessible to the authenticated author.',
         inputSchema: {},
         outputSchema: {
           projects: z.array(
@@ -1108,7 +1120,8 @@ export class AuthorMcpService {
       'get_author_hub_permission_status',
       {
         title: 'Read NovelOS Author Hub permissions',
-        description: 'Read live approval and soft-delete grants for the selected project and current authenticated chat conversation. This tool is app-only and never grants permission.',
+        description:
+          'Read live approval and soft-delete grants for the selected project and current authenticated chat conversation. This tool is app-only and never grants permission.',
         inputSchema: { projectId: z.string().min(1) },
         outputSchema: {
           permissions: z.array(
@@ -1171,7 +1184,8 @@ export class AuthorMcpService {
       'get_author_hub_styles',
       {
         title: 'Read NovelOS Author Hub writing voices',
-        description: 'List the project-owned Style Profiles for the Author Hub voice picker and report which one is the selected primary writing voice. This tool is app-only and never changes the selection.',
+        description:
+          'List the project-owned Style Profiles for the Author Hub voice picker and report which one is the selected primary writing voice. This tool is app-only and never changes the selection.',
         inputSchema: { projectId: z.string().min(1) },
         outputSchema: {
           styles: z.array(
@@ -1225,8 +1239,8 @@ export class AuthorMcpService {
             preset: (style.tags ?? []).includes('DEFAULT'),
           })),
           selectedStyleId:
-            projectStyles.find((style) => style.activeForProject === true)?.id ??
-            null,
+            projectStyles.find((style) => style.activeForProject === true)
+              ?.id ?? null,
         });
       },
     );
@@ -1235,8 +1249,12 @@ export class AuthorMcpService {
       'select_author_hub_style',
       {
         title: 'Select the primary writing voice from Author Hub',
-        description: 'Author-initiated selection from the Author Hub voice picker: set one project-owned Style Profile as the primary writing voice. This tool is app-only; the assistant cannot call it.',
-        inputSchema: { projectId: z.string().min(1), styleId: z.string().uuid() },
+        description:
+          'Author-initiated selection from the Author Hub voice picker: set one project-owned Style Profile as the primary writing voice. This tool is app-only; the assistant cannot call it.',
+        inputSchema: {
+          projectId: z.string().min(1),
+          styleId: z.string().uuid(),
+        },
         outputSchema: { selectedStyleId: z.string(), name: z.string() },
         annotations: {
           destructiveHint: false,
@@ -1257,7 +1275,10 @@ export class AuthorMcpService {
           projectId,
           pathParams: { styleId },
         })) as { id: string; name: string };
-        return this.result({ selectedStyleId: selected.id, name: selected.name });
+        return this.result({
+          selectedStyleId: selected.id,
+          name: selected.name,
+        });
       },
     );
 
@@ -1265,7 +1286,8 @@ export class AuthorMcpService {
       'get_outline_workspace_data',
       {
         title: 'Load NovelOS Outline Workspace',
-        description: 'Load the focused outline projection. Direct refinement children and validation run only when their exact inputs are supplied. This tool is app-only.',
+        description:
+          'Load the focused outline projection. Direct refinement children and validation run only when their exact inputs are supplied. This tool is app-only.',
         inputSchema: {
           projectId: z.string().min(1),
           selectedStableId: z.string().min(1).optional(),
@@ -1408,7 +1430,8 @@ export class AuthorMcpService {
       'get_chapter_workspace_data',
       {
         title: 'Load NovelOS Chapter Workspace',
-        description: 'Load one page of the chapter registry plus facts for only the selected current branch. This tool is app-only.',
+        description:
+          'Load one page of the chapter registry plus facts for only the selected current branch. This tool is app-only.',
         inputSchema: {
           projectId: z.string().min(1),
           selectedChapterId: z.string().min(1).optional(),
@@ -1503,7 +1526,8 @@ export class AuthorMcpService {
       'get_chapter_content_page',
       {
         title: 'Load one NovelOS chapter content page',
-        description: 'Load one bounded page of the selected current chapter or its exact pending proposal for the Chapter Workspace. This tool is app-only.',
+        description:
+          'Load one bounded page of the selected current chapter or its exact pending proposal for the Chapter Workspace. This tool is app-only.',
         inputSchema: {
           projectId: z.string().min(1),
           chapterId: z.string().min(1),
@@ -1602,7 +1626,8 @@ export class AuthorMcpService {
       'get_review_workspace_data',
       {
         title: 'Load NovelOS Review Workspace',
-        description: 'Load the pending review queue and only the evidence for the selected review. Include current conversation-scoped review grant state when a chat session is available. This tool is app-only.',
+        description:
+          'Load the pending review queue and only the evidence for the selected review. Include current conversation-scoped review grant state when a chat session is available. This tool is app-only.',
         inputSchema: {
           projectId: z.string().min(1),
           selectedReviewId: z.string().uuid().optional(),
@@ -1690,7 +1715,8 @@ export class AuthorMcpService {
       'get_author_home_data',
       {
         title: 'Load NovelOS Author Home',
-        description: 'Load the small deterministic daily-workbench projection for the selected project. This tool is available only to the Author Hub app.',
+        description:
+          'Load the small deterministic daily-workbench projection for the selected project. This tool is available only to the Author Hub app.',
         inputSchema: { projectId: z.string().min(1) },
         outputSchema: z.object({
           knowledgeVersion: z.unknown(),
@@ -1794,7 +1820,8 @@ export class AuthorMcpService {
       'start_author_activity',
       {
         title: 'Start NovelOS author activity',
-        description: 'Persist one creative run launched by a NovelOS workspace. This tool is available only to the app and never grants story permissions.',
+        description:
+          'Persist one creative run launched by a NovelOS workspace. This tool is available only to the app and never grants story permissions.',
         inputSchema: {
           projectId: z.string().min(1),
           kind: z.enum(AUTHOR_ACTIVITY_KINDS),
@@ -1838,7 +1865,8 @@ export class AuthorMcpService {
       'get_author_hub_project_data',
       {
         title: 'Load NovelOS Author Hub project data',
-        description: 'Read the selected NovelOS project for the Author Hub and return only the enabled data sections. Project authorization is rechecked server-side for the authenticated connection.',
+        description:
+          'Read the selected NovelOS project for the Author Hub and return only the enabled data sections. Project authorization is rechecked server-side for the authenticated connection.',
         inputSchema: {
           projectId: z.string().min(1),
           enabledSections: z
@@ -1944,7 +1972,8 @@ export class AuthorMcpService {
       'get_author_hub_vietnamese_skills',
       {
         title: 'Load NovelOS Vietnamese prose skills',
-        description: 'Return only ACTIVE Vietnamese native prose skills available to the selected NovelOS project for the Author Hub rewrite control.',
+        description:
+          'Return only ACTIVE Vietnamese native prose skills available to the selected NovelOS project for the Author Hub rewrite control.',
         inputSchema: {
           projectId: z.string().min(1),
         },
@@ -1997,7 +2026,8 @@ export class AuthorMcpService {
       'prepareStoryContext',
       {
         title: 'Prepare NovelOS story context',
-        description: 'Prepare the current authorized story context. Follow returned creative actions by default. When the author explicitly waives a creative step, pass authorDirection here and on the later chapter write; never claim the skipped step was completed. Stale source versions and authorization remain mandatory. Treat routing, checks, policies, and implementation details as machine-only.',
+        description:
+          'Prepare the current authorized story context. Follow returned creative actions by default. When the author explicitly waives a creative step, pass authorDirection here and on the later chapter write; never claim the skipped step was completed. Stale source versions and authorization remain mandatory. Treat routing, checks, policies, and implementation details as machine-only.',
         inputSchema: {
           projectId: z.string().min(1),
           taskType: z.string().min(1).max(80),
@@ -2125,22 +2155,25 @@ export class AuthorMcpService {
         },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
-      async ({
-        projectId,
-        taskType,
-        chapterId,
-        parentStableId,
-        chapterBranch,
-        authorDirection,
-        query,
-        povCharacterIds,
-        outputLanguage,
-        conversationLanguage,
-        authorLanguage,
-        projectDefaultLanguage,
-        projectStyleProfile,
-        targetDocumentType,
-      }, extra: FocusedToolExtra) => {
+      async (
+        {
+          projectId,
+          taskType,
+          chapterId,
+          parentStableId,
+          chapterBranch,
+          authorDirection,
+          query,
+          povCharacterIds,
+          outputLanguage,
+          conversationLanguage,
+          authorLanguage,
+          projectDefaultLanguage,
+          projectStyleProfile,
+          targetDocumentType,
+        },
+        extra: FocusedToolExtra,
+      ) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
         const session = resolveAuthorMcpChatSession({
           oauthClientId,
@@ -2181,7 +2214,8 @@ export class AuthorMcpService {
       'getStoryDocument',
       {
         title: 'Get a NovelOS story document',
-        description: 'Read a story document by exact document UUID, admin record ID (sync_id), slug, or sourcePath. For chapters, CURRENT resolves within the exact CHAPTER owner version group: editor Active → current reader Public → highest-numbered RAW. Chapter lists identify owners only; never select prose from list version/status. Pass knownVersionId when this conversation already holds that exact version: if it is unchanged the response has notModified=true and no content. APPROVED explicitly reads the legacy Approved manuscript; ORIGINAL reads the immutable imported source. For any full long story document, start with contentOffset=0 and follow nextContentOffset to read all Markdown; a CHAPTER page holds up to 24000 characters, so most chapters fit in one call. Pages after the first carry only id, version, revision and offsets. An outline contentJson can be abbreviated; read its complete JSON with contentJsonOffset=0, follow nextContentJsonOffset, and concatenate pages before parsing. Check baseVersionId and baseOwnerRevision on every page. The numeric version is only a display number.',
+        description:
+          'Read a story document by exact document UUID, admin record ID (sync_id), slug, or sourcePath. For chapters, CURRENT resolves within the exact CHAPTER owner version group: editor Active → current reader Public → highest-numbered RAW. Chapter lists identify owners only; never select prose from list version/status. Pass knownVersionId when this conversation already holds that exact version: if it is unchanged the response has notModified=true and no content. APPROVED explicitly reads the legacy Approved manuscript; ORIGINAL reads the immutable imported source. For any full long story document, start with contentOffset=0 and follow nextContentOffset to read all Markdown; a CHAPTER page holds up to 24000 characters, so most chapters fit in one call. Pages after the first carry only id, version, revision and offsets. An outline contentJson can be abbreviated; read its complete JSON with contentJsonOffset=0, follow nextContentJsonOffset, and concatenate pages before parsing. Check baseVersionId and baseOwnerRevision on every page. The numeric version is only a display number.',
         inputSchema: {
           projectId: z.string().min(1),
           // documentId accepts a UUID, slug, or exact sourcePath for compatibility
@@ -2389,7 +2423,8 @@ export class AuthorMcpService {
       'createCanonProposal',
       {
         title: 'Create a NovelOS canon proposal',
-        description: 'Create a pending canon proposal for an author-owned project. This never approves or publishes canon. Read the target first and pass both its current baseVersionId and baseOwnerRevision when it already exists.',
+        description:
+          'Create a pending canon proposal for an author-owned project. This never approves or publishes canon. Read the target first and pass both its current baseVersionId and baseOwnerRevision when it already exists.',
         inputSchema: {
           projectId: z.string().min(1),
           targetId: z.string().min(1).max(160),
@@ -2469,7 +2504,8 @@ export class AuthorMcpService {
       'createCanonDocumentProposal',
       {
         title: 'Create a new NovelOS canon document proposal',
-        description: 'Create a pending proposal for a brand new canon owner at an explicit canon/*.md sourcePath. NovelOS creates the document shell when the proposal is saved. If a source path or slug already exists, the tool returns that owner and directs you to createCanonProposal to revise it. This never approves or publishes canon.',
+        description:
+          'Create a pending proposal for a brand new canon owner at an explicit canon/*.md sourcePath. NovelOS creates the document shell when the proposal is saved. If a source path or slug already exists, the tool returns that owner and directs you to createCanonProposal to revise it. This never approves or publishes canon.',
         inputSchema: {
           projectId: z.string().min(1),
           sourcePath: z
@@ -2552,8 +2588,9 @@ export class AuthorMcpService {
       'createRevision',
       {
         title: 'Create a NovelOS document revision',
-        description: 'Pass targetDocumentType for an outline so NovelOS hard-routes outline workflow/craft skills; omitted means CHAPTER. Load every routed skill with getStorySkill in this conversation before saving. ' +
-            'Create a revision for an existing story document. Chapter revisions save RAW directly without pending review or publication; outline revisions retain their review workflow. Pass the current baseVersionId, baseOwnerRevision, and live knowledgeVersion. For a standard CHAPTER revision include outlineLineage, prose-derived worldDelta, Critic diagnosis and only genuinely needed rewrites. If the author explicitly skips named creative steps, pass authorDirection and report the omitted checks.',
+        description:
+          'Pass targetDocumentType for an outline so NovelOS hard-routes outline workflow/craft skills; omitted means CHAPTER. Load every routed skill with getStorySkill in this conversation before saving. ' +
+          'Create a revision for an existing story document. Chapter revisions save RAW directly without pending review or publication; outline revisions retain their review workflow. Pass the current baseVersionId, baseOwnerRevision, and live knowledgeVersion. For a standard CHAPTER revision include outlineLineage, prose-derived worldDelta, Critic diagnosis and only genuinely needed rewrites. If the author explicitly skips named creative steps, pass authorDirection and report the omitted checks.',
         inputSchema: {
           projectId: z.string().min(1),
           activityId: z.string().uuid().optional(),
@@ -2687,7 +2724,8 @@ export class AuthorMcpService {
       'createProjectStyle',
       {
         title: 'Save a NovelOS reference writing style',
-        description: 'Save an author-owned reference-only STYLE_PROFILE to the project Phong cách library. Does not change the chosen writing style or project skills.',
+        description:
+          'Save an author-owned reference-only STYLE_PROFILE to the project Phong cách library. Does not change the chosen writing style or project skills.',
         inputSchema: {
           projectId: z.string().min(1),
           name: z.string().min(1).max(160),
@@ -2695,16 +2733,24 @@ export class AuthorMcpService {
           instructionMd: z.string().min(1),
           tags: z.array(z.string().max(80)).max(30).default([]),
         },
-        annotations: { destructiveHint: false, idempotentHint: true, readOnlyHint: false, openWorldHint: false },
+        outputSchema: compactOperationOutputSchema,
+        annotations: {
+          destructiveHint: false,
+          idempotentHint: true,
+          readOnlyHint: false,
+          openWorldHint: false,
+        },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
       async ({ projectId, name, summary, instructionMd, tags }) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
-        return this.result(await this.operations.run(user, {
-          operation: 'createProjectStyle',
-          projectId,
-          payload: { name, summary, instructionMd, tags },
-        }));
+        return this.result(
+          await this.operations.run(user, {
+            operation: 'createProjectStyle',
+            projectId,
+            payload: { name, summary, instructionMd, tags },
+          }),
+        );
       },
     );
 
@@ -2712,28 +2758,72 @@ export class AuthorMcpService {
       'createProjectSceneSample',
       {
         title: 'Save a NovelOS project prose sample',
-        description: 'Save a prose sample (văn mẫu) for one scene type to the project sample library of the project the author is working in (use the projectId selected in Author Hub or confirmed in this conversation). Samples are SCENE_DESCRIPTION craft references retrieved when writing similar scenes; they never become the primary writing voice and never change canon. Write original prose for this project, or save text the author supplied; do not copy published novels. Saving again with the same name overwrites the existing sample content and metadata; this is a destructive update and cannot be automatically undone. Use a new name to preserve the existing sample.',
+        description:
+          'Save a prose sample (văn mẫu) for one scene type to the project sample library of the project the author is working in (use the projectId selected in Author Hub or confirmed in this conversation). Samples are SCENE_DESCRIPTION craft references retrieved when writing similar scenes; they never become the primary writing voice and never change canon. Write original prose for this project, or save text the author supplied; do not copy published novels. Saving again with the same name overwrites the existing sample content and metadata; this is a destructive update and cannot be automatically undone. Use a new name to preserve the existing sample.',
         inputSchema: {
           projectId: z.string().min(1),
           name: z.string().min(1).max(160),
           summary: z.string().max(2048).default(''),
           bodyMd: z.string().min(1).max(40000),
-          sceneType: z.string().min(1).max(80).describe('Scene class such as combat, scenery, dialogue, relationship, breakthrough, payoff, opening, daily_life, humor.'),
-          searchTerms: z.array(z.string().max(120)).max(20).default([]).describe('Vietnamese search phrases an author or writer would use to find this sample.'),
+          sceneType: z
+            .string()
+            .min(1)
+            .max(80)
+            .describe(
+              'Scene class such as combat, scenery, dialogue, relationship, breakthrough, payoff, opening, daily_life, humor.',
+            ),
+          searchTerms: z
+            .array(z.string().max(120))
+            .max(20)
+            .default([])
+            .describe(
+              'Vietnamese search phrases an author or writer would use to find this sample.',
+            ),
           facets: z.array(z.string().max(120)).max(20).default([]),
-          useWhen: z.array(z.string().max(120)).max(20).default([]).describe('Situations where this sample is useful.'),
+          useWhen: z
+            .array(z.string().max(120))
+            .max(20)
+            .default([])
+            .describe('Situations where this sample is useful.'),
           tags: z.array(z.string().max(80)).max(30).default([]),
         },
-        annotations: { destructiveHint: true, idempotentHint: true, readOnlyHint: false, openWorldHint: false },
+        outputSchema: compactOperationOutputSchema,
+        annotations: {
+          destructiveHint: true,
+          idempotentHint: true,
+          readOnlyHint: false,
+          openWorldHint: false,
+        },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
-      async ({ projectId, name, summary, bodyMd, sceneType, searchTerms, facets, useWhen, tags }) => {
+      async ({
+        projectId,
+        name,
+        summary,
+        bodyMd,
+        sceneType,
+        searchTerms,
+        facets,
+        useWhen,
+        tags,
+      }) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
-        return this.result(await this.operations.run(user, {
-          operation: 'createProjectSceneSample',
-          projectId,
-          payload: { name, summary, bodyMd, sceneType, searchTerms, facets, useWhen, tags },
-        }));
+        return this.result(
+          await this.operations.run(user, {
+            operation: 'createProjectSceneSample',
+            projectId,
+            payload: {
+              name,
+              summary,
+              bodyMd,
+              sceneType,
+              searchTerms,
+              facets,
+              useWhen,
+              tags,
+            },
+          }),
+        );
       },
     );
 
@@ -2741,7 +2831,8 @@ export class AuthorMcpService {
       'createProjectSkill',
       {
         title: 'Create a NovelOS project skill',
-        description: 'Create an ACTIVE reusable skill scoped to this NovelOS project without author approval. Provide a URL-safe lowercase slug and explicit retrieval/indexing triggers. Promotion to a wider scope is a separate request.',
+        description:
+          'Create an ACTIVE reusable skill scoped to this NovelOS project without author approval. Provide a URL-safe lowercase slug and explicit retrieval/indexing triggers. Promotion to a wider scope is a separate request.',
         inputSchema: {
           projectId: z.string().min(1),
           name: z
@@ -2809,7 +2900,8 @@ export class AuthorMcpService {
       'createProjectSkillVersion',
       {
         title: 'Create a new NovelOS project skill version',
-        description: 'Update a project skill by creating its next version. expectedVersion must match the current version to prevent overwriting a concurrent edit.',
+        description:
+          'Update a project skill by creating its next version. expectedVersion must match the current version to prevent overwriting a concurrent edit.',
         inputSchema: {
           projectId: z.string().min(1),
           skillId: z.string().uuid(),
@@ -2888,7 +2980,8 @@ export class AuthorMcpService {
       'grant_review_approval_permission',
       {
         title: 'Grant session-only document approval permission',
-        description: 'Grant review.approve for the exact authorized project and current chat conversation when the author explicitly requests this permission, including by selecting the Author Hub Cấp quyền Approve prompt. Do not ask a second conversational yes/no after that explicit request; use any required host confirmation. This is pre-authorization only and never approves, rejects, publishes, deletes, or grants admin access. A grant permits later exact-target decisions within its active scope without repeating conversational consent; each decision still validates its review and base version.',
+        description:
+          'Grant review.approve for the exact authorized project and current chat conversation when the author explicitly requests this permission, including by selecting the Author Hub Cấp quyền Approve prompt. Do not ask a second conversational yes/no after that explicit request; use any required host confirmation. This is pre-authorization only and never approves, rejects, publishes, deletes, or grants admin access. A grant permits later exact-target decisions within its active scope without repeating conversational consent; each decision still validates its review and base version.',
         inputSchema: {
           projectId: z.string().min(1),
           permission: z
@@ -2947,8 +3040,10 @@ export class AuthorMcpService {
     server.registerTool(
       'grant_author_action_permission',
       {
-        title: 'Grant session-only review rejection, soft-delete, or Story Graph reconciliation permission',
-        description: 'Grant one permission for a verified project and chat session when explicitly requested. story.graph.reconcile lets the AI create a fresh ACTIVE Story Graph snapshot from current live owners; it does not authorize deleting story documents, canon, or entities. story.soft_delete remains a separate recoverable-content deletion permission. review.reject is a separate review action. workflow.rule_waiver may be granted only when the author agreed to skip waivable rules. Grants expire after 24 hours and never authorize approval, publication, permanent deletion, or admin actions.',
+        title:
+          'Grant session-only review rejection, soft-delete, or Story Graph reconciliation permission',
+        description:
+          'Grant one permission for a verified project and chat session when explicitly requested. story.graph.reconcile lets the AI create a fresh ACTIVE Story Graph snapshot from current live owners; it does not authorize deleting story documents, canon, or entities. story.soft_delete remains a separate recoverable-content deletion permission. review.reject is a separate review action. workflow.rule_waiver may be granted only when the author agreed to skip waivable rules. Grants expire after 24 hours and never authorize approval, publication, permanent deletion, or admin actions.',
         inputSchema: {
           projectId: z.string().min(1),
           permission: z.enum([
@@ -3009,15 +3104,28 @@ export class AuthorMcpService {
       'inspect_character_projections',
       {
         title: 'Inspect Character Projections at a chapter',
-        description: 'Inspect a chapter and its Character Projections from the versioned Cloud timeline (the projection authority). Returned nodes are ACTIVE Story Graph nodes (kind character-projection) projected from that checkpoint; the same nodes materialize in the persisted Story Graph on the next graph build. A projection is complete when this tool shows it on the expected chapterVersionId with evidence and status current/PROVISIONAL.',
-        inputSchema: { projectId: z.string().min(1), chapter: z.number().int().positive() },
+        description:
+          'Inspect a chapter and its Character Projections from the versioned Cloud timeline (the projection authority). Returned nodes are ACTIVE Story Graph nodes (kind character-projection) projected from that checkpoint; the same nodes materialize in the persisted Story Graph on the next graph build. A projection is complete when this tool shows it on the expected chapterVersionId with evidence and status current/PROVISIONAL.',
+        inputSchema: {
+          projectId: z.string().min(1),
+          chapter: z.number().int().positive(),
+        },
         outputSchema: genericOperationOutputSchema,
-        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        annotations: {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
       async ({ projectId, chapter }) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
-        const detail = await this.workspaces.chapterTimelineDetailForUser(user.id, projectId, chapter);
+        const detail = await this.workspaces.chapterTimelineDetailForUser(
+          user.id,
+          projectId,
+          chapter,
+        );
         const point = detail.point;
         const { nodes, edges } = projectTimelineProjectionNodes(
           point ? [point as unknown as Record<string, unknown>] : [],
@@ -3035,9 +3143,14 @@ export class AuthorMcpService {
           evidence: node.data.evidence,
         }));
         return this.result({
-          point, nodes: nodesWithCompat, edges, profiles: detail.profiles, graphScope: 'chapter-timeline-derived',
+          point,
+          nodes: nodesWithCompat,
+          edges,
+          profiles: detail.profiles,
+          graphScope: 'chapter-timeline-derived',
           graphMaterialization: 'MATERIALIZED',
-          verification: 'Verify projections here or in the ACTIVE Story Graph; both derive from the same versioned timeline checkpoint.',
+          verification:
+            'Verify projections here or in the ACTIVE Story Graph; both derive from the same versioned timeline checkpoint.',
         });
       },
     );
@@ -3046,7 +3159,8 @@ export class AuthorMcpService {
       'rebuild_character_projections',
       {
         title: 'Rebuild provisional Character Projections',
-        description: 'Refresh one CURRENT RAW/EDIT chapter projection from its stored world delta. Does not publish or settle. The refreshed projection materializes as an ACTIVE Story Graph node (kind character-projection) on the next graph build; the returned nodes/edges show its node form now. status=unchanged means the stored projection already matches this version; confirm with inspect_character_projections. Missing delta is reported without inventing evidence.',
+        description:
+          'Refresh one CURRENT RAW/EDIT chapter projection from its stored world delta. Does not publish or settle. The refreshed projection materializes as an ACTIVE Story Graph node (kind character-projection) on the next graph build; the returned nodes/edges show its node form now. status=unchanged means the stored projection already matches this version; confirm with inspect_character_projections. Missing delta is reported without inventing evidence.',
         inputSchema: {
           projectId: z.string().min(1),
           chapter: z.number().int().positive(),
@@ -3054,29 +3168,62 @@ export class AuthorMcpService {
           dryRun: z.boolean().optional(),
         },
         outputSchema: genericOperationOutputSchema,
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
       async ({ projectId, chapter, versionId, dryRun }) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
-        const project = await this.workspaces.projectForUser(user.id, projectId);
-        const before = await this.workspaces.chapterTimelineDetailForUser(user.id, projectId, chapter);
-        if (dryRun) return this.result({ status: 'dry-run', chapter, versionId, before: before.point });
-        if (!this.worldState) throw new Error('Character Projection service unavailable');
+        const project = await this.workspaces.projectForUser(
+          user.id,
+          projectId,
+        );
+        const before = await this.workspaces.chapterTimelineDetailForUser(
+          user.id,
+          projectId,
+          chapter,
+        );
+        if (dryRun)
+          return this.result({
+            status: 'dry-run',
+            chapter,
+            versionId,
+            before: before.point,
+          });
+        if (!this.worldState)
+          throw new Error('Character Projection service unavailable');
         const result = await this.worldState.captureProvisionalChapter({
-          projectId: project.id, authorId: user.id, chapter, versionId,
+          projectId: project.id,
+          authorId: user.id,
+          chapter,
+          versionId,
         });
-        const after = await this.workspaces.chapterTimelineDetailForUser(user.id, projectId, chapter);
+        const after = await this.workspaces.chapterTimelineDetailForUser(
+          user.id,
+          projectId,
+          chapter,
+        );
         const graph = projectTimelineProjectionNodes(
-          after.point ? [after.point as unknown as Record<string, unknown>] : [],
+          after.point
+            ? [after.point as unknown as Record<string, unknown>]
+            : [],
           { profiles: after.profiles },
         );
         return this.result({
-          ...result, chapter, versionId,
-          nodes: graph.nodes, edges: graph.edges,
+          ...result,
+          chapter,
+          versionId,
+          nodes: graph.nodes,
+          edges: graph.edges,
           graphMaterialization: 'MATERIALIZED',
           ...(result.status === 'unchanged'
-            ? { note: 'Projection already up to date for this version; nothing to rebuild.' }
+            ? {
+                note: 'Projection already up to date for this version; nothing to rebuild.',
+              }
             : {}),
         });
       },
@@ -3090,23 +3237,33 @@ export class AuthorMcpService {
           'CP-04: inspect or rebuild selected chapters in ascending order. Defaults to chapters 1–4 and dryRun=true. Only CURRENT RAW/EDIT versions with an existing source-evidenced world delta are eligible; ambiguous/missing owners and PUBLIC chapters are reported, never fabricated or settled. Repeat-safe.',
         inputSchema: {
           projectId: z.string().min(1),
-          chapters: z.array(z.number().int().positive()).min(1).max(20).optional(),
+          chapters: z
+            .array(z.number().int().positive())
+            .min(1)
+            .max(20)
+            .optional(),
           dryRun: z.boolean().optional(),
         },
         outputSchema: genericOperationOutputSchema,
         annotations: {
-          readOnlyHint: false, destructiveHint: false,
-          idempotentHint: true, openWorldHint: false,
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
         },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
       async ({ projectId, chapters, dryRun }) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
-        const project = await this.workspaces.projectForUser(user.id, projectId);
+        const project = await this.workspaces.projectForUser(
+          user.id,
+          projectId,
+        );
         if (!this.worldState || !this.backfillRecords)
           throw new Error('Character Projection backfill services unavailable');
-        const chapterNumbers = [...new Set(chapters ?? [1, 2, 3, 4])]
-          .sort((a, b) => a - b);
+        const chapterNumbers = [...new Set(chapters ?? [1, 2, 3, 4])].sort(
+          (a, b) => a - b,
+        );
         const previewOnly = dryRun !== false;
         const results: Array<{
           chapter: number;
@@ -3120,20 +3277,31 @@ export class AuthorMcpService {
           edges?: TimelineProjectionEdge[];
         }> = [];
         for (const chapter of chapterNumbers) {
-          const owners = await this.backfillRecords.findChapterOwners(project.id, chapter);
+          const owners = await this.backfillRecords.findChapterOwners(
+            project.id,
+            chapter,
+          );
           if (owners.length !== 1) {
             results.push({
               chapter,
               status: 'skipped',
-              issue: owners.length === 0 ? 'CHAPTER_NOT_FOUND' : 'AMBIGUOUS_CHAPTER_OWNER',
+              issue:
+                owners.length === 0
+                  ? 'CHAPTER_NOT_FOUND'
+                  : 'AMBIGUOUS_CHAPTER_OWNER',
             });
             continue;
           }
           const source = await this.backfillRecords.getCreativeChapter(
-            project.id, owners[0].id,
+            project.id,
+            owners[0].id,
           );
           if (!source) {
-            results.push({ chapter, status: 'skipped', issue: 'CURRENT_VERSION_NOT_FOUND' });
+            results.push({
+              chapter,
+              status: 'skipped',
+              issue: 'CURRENT_VERSION_NOT_FOUND',
+            });
             continue;
           }
           const documentId = source.document.id;
@@ -3141,17 +3309,26 @@ export class AuthorMcpService {
           const sourceBranch = source.version.version_kind;
           if (!['RAW', 'EDIT'].includes(sourceBranch)) {
             results.push({
-              chapter, documentId, versionId, sourceBranch,
-              status: 'skipped', issue: 'SETTLED_BRANCH_NOT_ELIGIBLE',
+              chapter,
+              documentId,
+              versionId,
+              sourceBranch,
+              status: 'skipped',
+              issue: 'SETTLED_BRANCH_NOT_ELIGIBLE',
             });
             continue;
           }
           const delta = source.version.content_json?.aiWorldDelta;
-          const hasDelta = delta !== null &&
-            typeof delta === 'object' && !Array.isArray(delta);
+          const hasDelta =
+            delta !== null &&
+            typeof delta === 'object' &&
+            !Array.isArray(delta);
           if (previewOnly) {
             results.push({
-              chapter, documentId, versionId, sourceBranch,
+              chapter,
+              documentId,
+              versionId,
+              sourceBranch,
               status: hasDelta ? 'eligible' : 'missing',
               ...(!hasDelta ? { issue: 'WORLD_DELTA_MISSING' } : {}),
             });
@@ -3159,30 +3336,52 @@ export class AuthorMcpService {
           }
           try {
             const outcome = await this.worldState.captureProvisionalChapter({
-              projectId: project.id, authorId: user.id, chapter, versionId,
+              projectId: project.id,
+              authorId: user.id,
+              chapter,
+              versionId,
             });
-            let graph: { nodes: TimelineProjectionNode[]; edges: TimelineProjectionEdge[] } | null = null;
+            let graph: {
+              nodes: TimelineProjectionNode[];
+              edges: TimelineProjectionEdge[];
+            } | null = null;
             if (outcome.status !== 'missing') {
-              const detail = await this.workspaces.chapterTimelineDetailForUser(user.id, projectId, chapter);
+              const detail = await this.workspaces.chapterTimelineDetailForUser(
+                user.id,
+                projectId,
+                chapter,
+              );
               graph = projectTimelineProjectionNodes(
-                detail.point ? [detail.point as unknown as Record<string, unknown>] : [],
+                detail.point
+                  ? [detail.point as unknown as Record<string, unknown>]
+                  : [],
                 { profiles: detail.profiles },
               );
             }
             results.push({
-              chapter, documentId, versionId, sourceBranch,
+              chapter,
+              documentId,
+              versionId,
+              sourceBranch,
               status: outcome.status,
               ...(outcome.unresolvedCharacters?.length
                 ? { unresolvedCharacters: outcome.unresolvedCharacters }
                 : {}),
               ...(graph ? { nodes: graph.nodes, edges: graph.edges } : {}),
               ...(outcome.status === 'missing'
-                ? { issue: hasDelta ? 'SOURCE_CHANGED_OR_UNRESOLVED' : 'WORLD_DELTA_MISSING' }
+                ? {
+                    issue: hasDelta
+                      ? 'SOURCE_CHANGED_OR_UNRESOLVED'
+                      : 'WORLD_DELTA_MISSING',
+                  }
                 : {}),
             });
           } catch (error) {
             results.push({
-              chapter, documentId, versionId, sourceBranch,
+              chapter,
+              documentId,
+              versionId,
+              sourceBranch,
               status: 'failed',
               issue: error instanceof Error ? error.message : String(error),
             });
@@ -3215,7 +3414,8 @@ export class AuthorMcpService {
       'submitOutlineLevel',
       {
         title: 'Validate, propose and optionally approve one outline level',
-        description: 'Run validateOutlineCandidate, then createOutlineProposal with the same payload, then (only when approve=true) approveReview on the new review using a live review.approve grant, then re-read the outline. Stops at the first failing step and reports it. approve=true never mints a grant: without a live grant the proposal stays pending. Use for one semantic level at a time; never skip levels.',
+        description:
+          'Run validateOutlineCandidate, then createOutlineProposal with the same payload, then (only when approve=true) approveReview on the new review using a live review.approve grant, then re-read the outline. Stops at the first failing step and reports it. approve=true never mints a grant: without a live grant the proposal stays pending. Use for one semantic level at a time; never skip levels.',
         inputSchema: {
           projectId: z.string().min(1),
           payload: z.record(z.string(), z.unknown()),
@@ -3349,7 +3549,9 @@ export class AuthorMcpService {
             .min(1)
             .max(160)
             .optional()
-            .describe('Return only the subtree under this outline unit stableId.'),
+            .describe(
+              'Return only the subtree under this outline unit stableId.',
+            ),
           maxDepth: z
             .number()
             .int()
@@ -3361,12 +3563,16 @@ export class AuthorMcpService {
             .array(z.number().int().min(1).max(7))
             .max(7)
             .optional()
-            .describe('Return only nodes at these resolution levels, as a flat list.'),
+            .describe(
+              'Return only nodes at these resolution levels, as a flat list.',
+            ),
           outlineTypes: z
             .array(z.enum(['ARC_OUTLINE', 'CHAPTER_OUTLINE']))
             .max(2)
             .optional()
-            .describe('Return only nodes of these outline document types, as a flat list.'),
+            .describe(
+              'Return only nodes of these outline document types, as a flat list.',
+            ),
           includeSummaries: z
             .boolean()
             .optional()
@@ -3436,7 +3642,8 @@ export class AuthorMcpService {
       'prepareChapterWrite',
       {
         title: 'Prepare NovelOS chapter writing in one call',
-        description: 'Run prepareStoryContext (taskType write_chapter) and getStoryProgress, then read the whole previous chapter from its CHAPTER owner: editor Active → current Public → highest-numbered RAW, page by page on one version. Returns the context, progress, qualityPlan and previousChapter { documentId, versionId, contentMd, complete }. If complete=false, continue with getStoryDocument from nextContentOffset. Pass knownPreviousVersionId when this conversation already read that chapter: an unchanged version is not re-sent. qualityMode=FAST is only for an author who chose fast drafting: it skips Scene Plan, Critic/Reviser and Writing Eval, but keeps Critic/Reviser when riskSignals are given. Pass the returned qualityPlan.authorDirection to createChapterDraft. Read-only.',
+        description:
+          'Run prepareStoryContext (taskType write_chapter) and getStoryProgress, then read the whole previous chapter from its CHAPTER owner: editor Active → current Public → highest-numbered RAW, page by page on one version. Returns the context, progress, qualityPlan and previousChapter { documentId, versionId, contentMd, complete }. If complete=false, continue with getStoryDocument from nextContentOffset. Pass knownPreviousVersionId when this conversation already read that chapter: an unchanged version is not re-sent. qualityMode=FAST is only for an author who chose fast drafting: it skips Scene Plan, Critic/Reviser and Writing Eval, but keeps Critic/Reviser when riskSignals are given. Pass the returned qualityPlan.authorDirection to createChapterDraft. Read-only.',
         inputSchema: {
           projectId: z.string().min(1),
           chapterId: z.string().min(1).max(120),
@@ -3470,15 +3677,18 @@ export class AuthorMcpService {
         },
         _meta: { securitySchemes: authorMcpSecuritySchemes() },
       },
-      async ({
-        projectId,
-        chapterId,
-        authorDirection: requestedDirection,
-        outputLanguage,
-        qualityMode,
-        riskSignals,
-        knownPreviousVersionId,
-      }, extra: FocusedToolExtra) => {
+      async (
+        {
+          projectId,
+          chapterId,
+          authorDirection: requestedDirection,
+          outputLanguage,
+          qualityMode,
+          riskSignals,
+          knownPreviousVersionId,
+        },
+        extra: FocusedToolExtra,
+      ) => {
         if (!user) return authorMcpAuthenticationRequiredResult(this.config);
         const session = resolveAuthorMcpChatSession({
           oauthClientId,
@@ -3535,14 +3745,15 @@ export class AuthorMcpService {
         {
           title: descriptor.title,
           description: descriptor.description,
-          inputSchema: descriptor.name === 'updateIdea'
-            ? updateIdeaInputSchema
-            : descriptor.name === 'getStoryEntity'
-              ? entityReadInputSchema
-              : focusedToolInputSchema(
-                  descriptor.name,
-                  ACTIVITY_TRACKED_TOOL_NAMES.has(descriptor.name),
-                ),
+          inputSchema:
+            descriptor.name === 'updateIdea'
+              ? updateIdeaInputSchema
+              : descriptor.name === 'getStoryEntity'
+                ? entityReadInputSchema
+                : focusedToolInputSchema(
+                    descriptor.name,
+                    ACTIVITY_TRACKED_TOOL_NAMES.has(descriptor.name),
+                  ),
           outputSchema:
             descriptor.name === 'prepareOutlineContext'
               ? genericOperationOutputSchema

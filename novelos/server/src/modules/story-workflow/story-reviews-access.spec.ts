@@ -85,12 +85,14 @@ describe('StoryReviewsService project access', () => {
       base_owner_revision: 3,
       version_kind: 'PROPOSAL',
     });
-    reviews.getActivePointers.mockImplementation(async (type: string) =>
-      type === 'ENTITY'
-        ? new Map([
-            ['entity-1', { versionId: 'working-entity-1', ownerRevision: 3 }],
-          ])
-        : new Map(),
+    reviews.getActivePointers.mockImplementation((type: string) =>
+      Promise.resolve(
+        type === 'ENTITY'
+          ? new Map([
+              ['entity-1', { versionId: 'working-entity-1', ownerRevision: 3 }],
+            ])
+          : new Map(),
+      ),
     );
     const result = await service.listPendingForMcp('project-1');
     expect(result.reviews).toEqual([
@@ -103,12 +105,14 @@ describe('StoryReviewsService project access', () => {
       }),
     ]);
     expect(reviews.getEntityVersion).toHaveBeenCalledWith('entity-proposal-1');
-    reviews.getActivePointers.mockImplementation(async (type: string) =>
-      type === 'ENTITY'
-        ? new Map([
-            ['entity-1', { versionId: 'working-entity-1', ownerRevision: 4 }],
-          ])
-        : new Map(),
+    reviews.getActivePointers.mockImplementation((type: string) =>
+      Promise.resolve(
+        type === 'ENTITY'
+          ? new Map([
+              ['entity-1', { versionId: 'working-entity-1', ownerRevision: 4 }],
+            ])
+          : new Map(),
+      ),
     );
     const stale = await service.listPendingForMcp('project-1');
     expect(stale.reviews[0].stale).toBe(true);
@@ -238,7 +242,10 @@ describe('StoryReviewsService project access', () => {
     const { service, records } = createService('editor');
     records.getDocument.mockResolvedValue({
       document: { id: '8245f313-3792-5f62-b2dd-6cd1e3b595ec' },
-      version: { id: '4b79455a-4b53-544c-aec3-2455fea0bfe0', status: 'APPROVED' },
+      version: {
+        id: '4b79455a-4b53-544c-aec3-2455fea0bfe0',
+        status: 'APPROVED',
+      },
     } as never);
 
     const result = await service.outlineRefinementChildren(
@@ -333,7 +340,7 @@ describe('StoryReviewsService project access', () => {
       const result =
         source === 'ui'
           ? await service.approve({} as never, 'project-1', 'review-map', {
-              expectedBaseVersionId: null,
+              expectedBaseVersionId: undefined,
             })
           : await service.approveFromMcpSession({
               projectId: 'project-1',
@@ -382,7 +389,7 @@ describe('StoryReviewsService project access', () => {
     });
     await expect(
       service.approve({} as never, 'project-1', 'review-arc', {
-        expectedBaseVersionId: null,
+        expectedBaseVersionId: undefined,
       }),
     ).resolves.toMatchObject({ outlineGraphSync: { synced: true } });
     expect(reviews.rebuildOutlineGraph).toHaveBeenCalledTimes(1);
@@ -425,7 +432,7 @@ describe('StoryReviewsService project access', () => {
       'project-1',
       'review-map',
       {
-        expectedBaseVersionId: null,
+        expectedBaseVersionId: undefined,
       },
     );
     expect(result).toMatchObject({
@@ -655,7 +662,7 @@ describe('StoryReviewsService project access', () => {
     expect((await service.list({} as never, 'project-1'))[0].stale).toBe(false);
     const detail = await service.detail({} as never, 'project-1', review.id);
     expect(detail.stale).toBe(false);
-    expect(detail.diff.currentContentMd).toBe('Author prose');
+    expect(detail.diff?.currentContentMd).toBe('Author prose');
     expect(records.getDocument).toHaveBeenCalledWith(
       'project-1',
       'chapter-4',

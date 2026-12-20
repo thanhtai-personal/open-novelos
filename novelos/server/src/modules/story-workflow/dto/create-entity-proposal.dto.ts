@@ -64,10 +64,12 @@ export class CreateEntityProposalDto {
   reason!: string;
 
   @Transform(({ obj, value }) => {
-    const data = value && typeof value === 'object' && !Array.isArray(value)
-      ? { ...(value as Record<string, unknown>) }
-      : {};
-    const sourcePath = typeof obj.sourcePath === 'string' ? obj.sourcePath.trim() : '';
+    const data =
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? { ...(value as Record<string, unknown>) }
+        : {};
+    const sourcePath =
+      typeof obj.sourcePath === 'string' ? obj.sourcePath.trim() : '';
     if (sourcePath) data.sourcePath = sourcePath;
     return data;
   })

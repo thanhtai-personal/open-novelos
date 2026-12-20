@@ -1,4 +1,6 @@
 import { AdminCorrectionSynthesisService } from '@server/root/modules/admin/admin-correction-synthesis.service';
+import { SkillSynthesisApprovalPolicy } from '@server/root/modules/admin/dto/create-skill-synthesis-run.dto';
+import { SkillSynthesisReviewDecision } from '@server/root/modules/admin/dto/review-skill-synthesis-proposal.dto';
 
 const bundle = {
   slug: 'stable-pov',
@@ -107,7 +109,7 @@ function createSubject(approvalPolicy: 'MANUAL' | 'AI_ALLOWED' = 'MANUAL') {
   return { auth, data, ai, skills, service };
 }
 
-function runDto(approvalPolicy: 'MANUAL' | 'AI_ALLOWED') {
+function runDto(approvalPolicy: SkillSynthesisApprovalPolicy) {
   return {
     experienceIds: ['fd6d0fcd-39ed-5021-a69d-5b7b190944a4'],
     approvalPolicy,
@@ -126,7 +128,10 @@ describe('AdminCorrectionSynthesisService', () => {
       content: JSON.stringify({ proposals: [proposalResponse(true)] }),
     });
 
-    await service.createRun({} as never, runDto('MANUAL'));
+    await service.createRun(
+      {} as never,
+      runDto(SkillSynthesisApprovalPolicy.MANUAL),
+    );
 
     expect(data.createSynthesisRun.mock.invocationCallOrder[0]).toBeLessThan(
       ai.execute.mock.invocationCallOrder[0],
@@ -148,7 +153,10 @@ describe('AdminCorrectionSynthesisService', () => {
       }),
     });
 
-    await service.createRun({} as never, runDto('AI_ALLOWED'));
+    await service.createRun(
+      {} as never,
+      runDto(SkillSynthesisApprovalPolicy.AI_ALLOWED),
+    );
 
     expect(skills.createVersion).toHaveBeenCalledTimes(1);
     expect(skills.createVersion).toHaveBeenCalledWith(
@@ -166,7 +174,10 @@ describe('AdminCorrectionSynthesisService', () => {
     data.getRunExperiences.mockResolvedValue([]);
 
     await expect(
-      service.createRun({} as never, runDto('MANUAL')),
+      service.createRun(
+        {} as never,
+        runDto(SkillSynthesisApprovalPolicy.MANUAL),
+      ),
     ).rejects.toThrow('SYNTHESIS_NO_ELIGIBLE_EVIDENCE');
 
     expect(ai.execute).not.toHaveBeenCalled();
@@ -200,7 +211,7 @@ describe('AdminCorrectionSynthesisService', () => {
       service.reviewProposal(
         {} as never,
         '2126decf-edde-532e-88a6-5efa9578f3ca',
-        { decision: 'APPROVE' },
+        { decision: SkillSynthesisReviewDecision.APPROVE },
       ),
     ).rejects.toThrow('SYNTHESIS_EVIDENCE_PROJECT_OPTED_OUT');
 
@@ -229,7 +240,7 @@ describe('AdminCorrectionSynthesisService', () => {
       {} as never,
       '2126decf-edde-532e-88a6-5efa9578f3ca',
       {
-        decision: 'APPROVE',
+        decision: SkillSynthesisReviewDecision.APPROVE,
         note: 'Publish.',
       },
     );
@@ -265,7 +276,10 @@ describe('AdminCorrectionSynthesisService', () => {
     const result = await service.reviewProposal(
       {} as never,
       '2126decf-edde-532e-88a6-5efa9578f3ca',
-      { decision: 'APPROVE', note: 'Publish improvement.' },
+      {
+        decision: SkillSynthesisReviewDecision.APPROVE,
+        note: 'Publish improvement.',
+      },
     );
 
     expect(skills.createVersion).toHaveBeenCalledWith(
@@ -306,12 +320,12 @@ describe('AdminCorrectionSynthesisService', () => {
     const noChange = await service.reviewProposal(
       {} as never,
       'd62d0a13-f7a7-5842-9364-62b752e0e744',
-      { decision: 'APPROVE' },
+      { decision: SkillSynthesisReviewDecision.APPROVE },
     );
     const replay = await service.reviewProposal(
       {} as never,
       'fdb6da21-8dd5-515a-8e89-ce650123cafc',
-      { decision: 'APPROVE' },
+      { decision: SkillSynthesisReviewDecision.APPROVE },
     );
 
     expect(noChange.status).toBe('APPROVED');

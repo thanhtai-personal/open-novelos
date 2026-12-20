@@ -9,6 +9,10 @@ services:
       dockerfile: novelos/server/Dockerfile
     env_file:
       - ${NOVELOS_SERVER_ENV_FILE:-../../../server/.env}
+    environment:
+      # Overrides NODE_ENV=development from the local server .env example;
+      # the container always runs the production build.
+      NODE_ENV: production
     ports:
       - "127.0.0.1:3056:3056"
     init: true

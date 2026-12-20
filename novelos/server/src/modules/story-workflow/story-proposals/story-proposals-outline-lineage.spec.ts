@@ -1,4 +1,8 @@
-import { createService, baseDto } from './story-proposals-test-helpers';
+import {
+  createService,
+  baseDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
+import type { ActiveDocuments } from '@server/root/modules/story-workflow/story-world-state-projection.util';
 
 describe('StoryProposalsService structured outline proposal', () => {
   it('rejects a chapter map whose refinement parent belongs to a different current arc', async () => {
@@ -155,8 +159,9 @@ describe('StoryProposalsService structured outline proposal', () => {
                 ? 'other-arc-version'
                 : 'outline-l1-version',
             status: 'APPROVED',
-            contentJson: active.find((row) => row.document.id === outlineId)
-              ?.version.content_json,
+            contentJson: active.find(
+              (row: ActiveDocuments[number]) => row.document.id === outlineId,
+            )?.version.content_json,
           },
         ]),
     );

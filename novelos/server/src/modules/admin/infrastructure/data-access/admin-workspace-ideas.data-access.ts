@@ -17,7 +17,6 @@ import {
 } from '@server/root/modules/admin/mappers/AdminWorkspaceIdeas.mapper';
 import type { WorkspaceIdeaMutation } from '@server/root/modules/admin/admin-workspace-ideas.types';
 
-
 @Injectable()
 export class AdminWorkspaceIdeasDataAccess {
   constructor(
@@ -222,7 +221,9 @@ export class AdminWorkspaceIdeasDataAccess {
       try {
         rows = await this.authRepository.listUserProfileSummaries(creatorIds);
       } catch {
-        throw new ServiceUnavailableException('Could not load workspace idea creators');
+        throw new ServiceUnavailableException(
+          'Could not load workspace idea creators',
+        );
       }
       for (const creator of rows) {
         creators.set(creator.id, creator);

@@ -1,10 +1,6 @@
 export const REGISTRATION_SITE_HEADER = 'x-registration-site';
 
-export const REGISTRATION_SITES = [
-  'novelos',
-  'demo_story',
-  'unknown',
-] as const;
+export const REGISTRATION_SITES = ['novelos', 'demo_story', 'unknown'] as const;
 
 export type RegistrationSite = (typeof REGISTRATION_SITES)[number];
 

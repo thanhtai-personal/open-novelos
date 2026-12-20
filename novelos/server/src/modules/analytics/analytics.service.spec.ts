@@ -11,11 +11,13 @@ const payload = {
   properties: { project_source: 'local' },
 };
 
-function setup(options: {
-  enabled?: boolean;
-  insertError?: unknown;
-  selfhostedAuthDataEnabled?: boolean;
-} = {}) {
+function setup(
+  options: {
+    enabled?: boolean;
+    insertError?: unknown;
+    selfhostedAuthDataEnabled?: boolean;
+  } = {},
+) {
   const insert = jest.fn().mockResolvedValue({
     error: options.insertError ?? null,
   });
@@ -55,8 +57,11 @@ describe('AnalyticsService profile source', () => {
     };
 
     await expect(
-      (service as unknown as { countNewUsers: (value: typeof range) => Promise<number> })
-        .countNewUsers(range),
+      (
+        service as unknown as {
+          countNewUsers: (value: typeof range) => Promise<number>;
+        }
+      ).countNewUsers(range),
     ).resolves.toBe(9);
     expect(authRepository.countUsersCreatedBetween).toHaveBeenCalledWith(
       range.from,

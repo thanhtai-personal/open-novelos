@@ -58,20 +58,23 @@ export class AdminUserAccessService {
     if (existing) throw new ConflictException('Username unavailable');
 
     const client = this.supabase.createServiceRoleClient();
-    const { data: created, error: createError } = await client.auth.admin.createUser({
-      email: `qa-${randomUUID()}@novelos.invalid`,
-      password: dto.password,
-      email_confirm: true,
-      user_metadata: {
-        username,
-        display_name: dto.displayName?.trim() || null,
-        registration_site: 'novelos',
-      },
-    });
+    const { data: created, error: createError } =
+      await client.auth.admin.createUser({
+        email: `qa-${randomUUID()}@novelos.invalid`,
+        password: dto.password,
+        email_confirm: true,
+        user_metadata: {
+          username,
+          display_name: dto.displayName?.trim() || null,
+          registration_site: 'novelos',
+        },
+      });
     if (createError || !created.user) {
       // The client only sees a generic message; keep the real cause in the log
       // (never the password) so an operator can diagnose Supabase Auth failures.
-      const reason = failureReason(createError ?? new Error('no user returned'));
+      const reason = failureReason(
+        createError ?? new Error('no user returned'),
+      );
       this.logger.error(
         `Supabase Auth createUser failed for test account "${username}": ${reason} ` +
           `(status=${createError?.status ?? 'n/a'}, code=${(createError as { code?: string } | null)?.code ?? 'n/a'})`,
@@ -90,13 +93,12 @@ export class AdminUserAccessService {
 
     const userId = created.user.id;
     try {
-      let user: { id: string; username: string; role: string } | null;
       await this.authRepository.bootstrapAppUser(
         userId,
         created.user.email ?? null,
         'novelos',
       );
-      user = await this.authRepository.configureTestAccount(
+      const user = await this.authRepository.configureTestAccount(
         userId,
         username,
         dto.displayName?.trim() || null,
@@ -120,7 +122,9 @@ export class AdminUserAccessService {
       await client.auth.admin.deleteUser(userId);
       if (error instanceof HttpException) throw error;
       const reason = failureReason(error);
-      this.logger.error(`Test account profile setup failed for "${username}": ${reason}`);
+      this.logger.error(
+        `Test account profile setup failed for "${username}": ${reason}`,
+      );
       throw new BadRequestException({
         code: 'TEST_ACCOUNT_PROFILE_FAILED',
         message: 'Could not set up the test account profile',
@@ -135,7 +139,9 @@ export class AdminUserAccessService {
     try {
       rows = await this.authRepository.listAuthorAccessRequests(200);
     } catch {
-      throw new ServiceUnavailableException('Author access requests unavailable');
+      throw new ServiceUnavailableException(
+        'Author access requests unavailable',
+      );
     }
     return rows.map((row) => ({
       id: row.id,
@@ -162,7 +168,9 @@ export class AdminUserAccessService {
           new Date().toISOString(),
         );
       } catch {
-        throw new BadRequestException('Could not revoke GPT Publisher credentials');
+        throw new BadRequestException(
+          'Could not revoke GPT Publisher credentials',
+        );
       }
     }
 
@@ -219,7 +227,9 @@ export class AdminUserAccessService {
       ) {
         throw new ConflictException(message);
       }
-      throw new ServiceUnavailableException('Could not review author access request');
+      throw new ServiceUnavailableException(
+        'Could not review author access request',
+      );
     }
   }
 }

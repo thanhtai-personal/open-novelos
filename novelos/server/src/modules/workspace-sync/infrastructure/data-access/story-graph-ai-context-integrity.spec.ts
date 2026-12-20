@@ -123,24 +123,26 @@ describe('AI Context Integrity: graph reads and metadata-only sync preflight', (
       };
       return query;
     });
-    const rpc = jest.fn().mockImplementation(
-      (_functionName: string, args: { p_snapshot_id: string }) => {
-        const selectedVersion = args.p_snapshot_id.endsWith('v1') ? 1 : 2;
-        const rows = revisions[selectedVersion].nodes;
-        const query = {
-          select: jest.fn().mockReturnThis(),
-          eq: jest.fn().mockReturnThis(),
-          order: jest.fn().mockReturnThis(),
-          range: jest.fn().mockImplementation((start: number, end: number) =>
-            Promise.resolve({
-              data: rows.slice(start, end + 1),
-              error: null,
-            }),
-          ),
-        };
-        return query;
-      },
-    );
+    const rpc = jest
+      .fn()
+      .mockImplementation(
+        (_functionName: string, args: { p_snapshot_id: string }) => {
+          const selectedVersion = args.p_snapshot_id.endsWith('v1') ? 1 : 2;
+          const rows = revisions[selectedVersion].nodes;
+          const query = {
+            select: jest.fn().mockReturnThis(),
+            eq: jest.fn().mockReturnThis(),
+            order: jest.fn().mockReturnThis(),
+            range: jest.fn().mockImplementation((start: number, end: number) =>
+              Promise.resolve({
+                data: rows.slice(start, end + 1),
+                error: null,
+              }),
+            ),
+          };
+          return query;
+        },
+      );
     const client = { from, rpc };
     const access = new StoryGraphProjectionDataAccess({
       createServiceRoleClient: () => client,

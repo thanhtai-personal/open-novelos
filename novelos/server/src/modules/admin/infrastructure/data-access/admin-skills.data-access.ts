@@ -83,9 +83,14 @@ export class AdminSkillsDataAccess {
     let projectIds: string[] | null = null;
 
     if (ownerUserId) {
-      const projects = await this.authRepository.listWorkspaceProjects(ownerUserId, false);
+      const projects = await this.authRepository.listWorkspaceProjects(
+        ownerUserId,
+        false,
+      );
       projectIds = projects
-        .filter((project) => !filters.projectId || project.id === filters.projectId)
+        .filter(
+          (project) => !filters.projectId || project.id === filters.projectId,
+        )
         .map((project) => project.id);
       if (!projectIds.length) return [];
     }
@@ -167,8 +172,8 @@ export class AdminSkillsDataAccess {
       scopedVersionsQuery.returns<AdminSkillRow[]>(),
       skill.created_by_gpt_credential_id
         ? this.authRepository
-              .getPublisherCredentialSummary(skill.created_by_gpt_credential_id)
-              .then((data) => ({ data, error: null }))
+            .getPublisherCredentialSummary(skill.created_by_gpt_credential_id)
+            .then((data) => ({ data, error: null }))
         : Promise.resolve({ data: null, error: null }),
       skill.project_id
         ? client
@@ -182,8 +187,8 @@ export class AdminSkillsDataAccess {
             .maybeSingle<AdminSystemSkillCollisionRow>()
         : Promise.resolve({ data: null, error: null }),
       this.authRepository
-            .listAuditLogEntityNotes('project_skill', skill.id, 'promotion', 50)
-            .then((data) => ({ data, error: null })),
+        .listAuditLogEntityNotes('project_skill', skill.id, 'promotion', 50)
+        .then((data) => ({ data, error: null })),
       this.listUsageRows([skill.id]),
       this.listFeedbackRows([skill.id]),
     ]);
@@ -411,10 +416,12 @@ export class AdminSkillsDataAccess {
     ];
     const skillIds = rows.map((row) => row.id);
     const [projects, usages, feedback, loadEvents] = await Promise.all([
-      this.authRepository.listProjectSummariesByIds(projectIds).then((data) => ({
-            data,
-            error: null,
-          })),
+      this.authRepository
+        .listProjectSummariesByIds(projectIds)
+        .then((data) => ({
+          data,
+          error: null,
+        })),
       this.listUsageRows(skillIds),
       this.listFeedbackRows(skillIds),
       this.listLoadEventRows(skillIds),

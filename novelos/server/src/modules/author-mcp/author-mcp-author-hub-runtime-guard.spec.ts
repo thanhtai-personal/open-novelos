@@ -68,7 +68,7 @@ function permissionSubmitElement() {
 }
 
 describe('Author Home action runtime', () => {
-  it('initializes the MCP Apps view before accepting host tool data', () => {
+  it('initializes the MCP Apps view before accepting host tool data', async () => {
     const listeners = new Map<string, (event: unknown) => void>();
     const parent = { postMessage: jest.fn() };
     const window = {
@@ -121,6 +121,7 @@ describe('Author Home action runtime', () => {
         result: { hostCapabilities: {} },
       },
     });
+    await Promise.resolve();
     expect(parent.postMessage).toHaveBeenLastCalledWith(
       { jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} },
       '*',
@@ -132,7 +133,10 @@ describe('Author Home action runtime', () => {
     for (const actionId of ACTION_IDS) {
       const element = actionElement(actionId);
       new Script(buildAuthorHubRuntime()).runInNewContext({
-        window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+        window: {
+          openai: { toolOutput: { projects: [TEST_PROJECT] } },
+          novelosWorkspace: { sendFollowUp },
+        },
         document: {
           getElementById: () => null,
           querySelector: () => null,
@@ -145,21 +149,25 @@ describe('Author Home action runtime', () => {
 
     expect(sendFollowUp).toHaveBeenCalledTimes(6);
     const prompts = sendFollowUp.mock.calls.map(([prompt]) => String(prompt));
-    expect(prompts.map((prompt, index) => prompt.endsWith(AUTHOR_HUB_ACTIONS[index].prompt))).toEqual(ACTION_IDS.map(() => true));
+    expect(
+      prompts.map((prompt, index) =>
+        prompt.endsWith(AUTHOR_HUB_ACTIONS[index].prompt),
+      ),
+    ).toEqual(ACTION_IDS.map(() => true));
     expect(prompts[0]).toContain('projectId: project-id');
     expect(prompts[0]).toContain('LƯỢT ĐẦU: chỉ hỏi đúng một câu');
-    expect(prompts[0]).toContain('Scrum');
-    expect(prompts[0]).toContain('waterfall');
-    expect(prompts[1]).toContain('chương hợp lệ tiếp theo');
-    expect(prompts[1]).toContain('previousChapterSource');
-    expect(prompts[1]).toContain('searchStoryGraph');
+    expect(prompts[0]).toContain('Dựng dàn ý cuốn chiếu');
+    expect(prompts[0]).toContain('proposal → validation → review');
+    expect(prompts[1]).toContain('MỘT chương kế tiếp hợp lệ');
+    expect(prompts[1]).toContain('toàn văn chương N−1');
+    expect(prompts[1]).toContain('liên kết ACTIVE Story Graph');
     expect(prompts[1]).toContain('worldDelta');
     expect(prompts[1]).toContain('Critic');
     expect(prompts[1]).toContain('Reviser');
     expect(prompts[2]).toContain('novelos-vietnamese-native-prose');
     expect(prompts[2]).toContain('REWRITE');
-    expect(prompts[3]).toContain('danh sách bugs');
-    expect(prompts[4]).toContain('Kiểm tra & hoàn thiện Story Graph');
+    expect(prompts[3]).toContain('Danh sách P0/P1/P2');
+    expect(prompts[4]).toContain('Hoàn thiện Story Graph');
     expect(prompts[4]).toContain('searchStoryGraph');
     expect(prompts[5]).toContain('inspect_character_projections');
     expect(prompts[5]).toContain('Nếu có đúng một lỗ hổng:');
@@ -170,7 +178,10 @@ describe('Author Home action runtime', () => {
     const elements = ACTION_IDS.map(actionElement);
     const sendFollowUp = jest.fn().mockReturnValue(true);
     new Script(buildAuthorHubRuntime()).runInNewContext({
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         getElementById: () => null,
         querySelector: () => null,
@@ -194,7 +205,10 @@ describe('Author Home action runtime', () => {
       .mockReturnValueOnce(false)
       .mockReturnValue(true);
     new Script(buildAuthorHubRuntime()).runInNewContext({
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         getElementById: () => null,
         querySelector: () => null,
@@ -219,7 +233,10 @@ describe('Author Home action runtime', () => {
     const status = { textContent: '', hidden: true };
     let acknowledge: (() => void) | undefined;
     const sendFollowUpMessage = jest.fn().mockImplementation(
-      () => new Promise<void>((resolve) => { acknowledge = resolve; }),
+      () =>
+        new Promise<void>((resolve) => {
+          acknowledge = resolve;
+        }),
     );
     new Script(buildAuthorHubRuntime()).runInNewContext({
       setTimeout: jest.fn(),
@@ -235,8 +252,11 @@ describe('Author Home action runtime', () => {
           id === 'home-copy-status' ? status : null,
         querySelector: () => null,
         querySelectorAll: (selector: string) =>
-          selector === '[data-author-action]' ? buttons
-            : selector === '[data-author-feedback]' ? feedbacks : [],
+          selector === '[data-author-action]'
+            ? buttons
+            : selector === '[data-author-feedback]'
+              ? feedbacks
+              : [],
       },
     });
     buttons[1].listeners.get('click')?.();
@@ -262,7 +282,8 @@ describe('Author Home action runtime', () => {
       hidden: true,
       textContent: '',
     };
-    const sendFollowUpMessage = jest.fn()
+    const sendFollowUpMessage = jest
+      .fn()
       .mockRejectedValueOnce(new Error('network down'))
       .mockResolvedValueOnce(undefined);
     new Script(buildAuthorHubRuntime()).runInNewContext({
@@ -277,8 +298,11 @@ describe('Author Home action runtime', () => {
         getElementById: () => null,
         querySelector: () => null,
         querySelectorAll: (selector: string) =>
-          selector === '[data-author-action]' ? [button]
-            : selector === '[data-author-feedback]' ? [feedback] : [],
+          selector === '[data-author-action]'
+            ? [button]
+            : selector === '[data-author-feedback]'
+              ? [feedback]
+              : [],
       },
     });
     button.listeners.get('click')?.();
@@ -303,7 +327,10 @@ describe('Author Home action runtime', () => {
     new Script(buildAuthorHubRuntime()).runInNewContext({
       setTimeout: jest.fn(),
       navigator: { clipboard: { writeText } },
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         getElementById: (id: string) =>
           ({
@@ -323,7 +350,11 @@ describe('Author Home action runtime', () => {
     for (const item of copies) item.listeners.get('click')?.();
     await new Promise((resolve) => setImmediate(resolve));
     const copiedValues = writeText.mock.calls as string[][];
-    expect(copiedValues.map(([value], index) => value.endsWith(AUTHOR_HUB_ACTIONS[index].prompt))).toEqual(ACTION_IDS.map(() => true));
+    expect(
+      copiedValues.map(([value], index) =>
+        value.endsWith(AUTHOR_HUB_ACTIONS[index].prompt),
+      ),
+    ).toEqual(ACTION_IDS.map(() => true));
     expect(sendFollowUp).not.toHaveBeenCalled();
     expect(status.textContent).toContain('Đã sao chép');
     expect(fallback.hidden).toBe(true);
@@ -346,7 +377,10 @@ describe('Author Home action runtime', () => {
       setTimeout: (callback: () => void, delay: number) =>
         timers.push({ callback, delay }),
       navigator: { clipboard: { writeText } },
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp: jest.fn() } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp: jest.fn() },
+      },
       document: {
         getElementById: (id: string) =>
           id === 'home-copy-status' ? status : null,
@@ -382,7 +416,10 @@ describe('Author Home action runtime', () => {
     new Script(buildAuthorHubRuntime()).runInNewContext({
       setTimeout: jest.fn(),
       navigator: { clipboard: { writeText } },
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         body: {},
         getElementById: (id: string) =>
@@ -401,7 +438,8 @@ describe('Author Home action runtime', () => {
     expect(fallback.hidden).toBe(false);
     expect(fallbackText.value).toContain('projectId: project-id');
     expect(fallbackText.value).toContain(
-      AUTHOR_HUB_ACTIONS.find((action) => action.id === 'continue-chapter')?.prompt,
+      AUTHOR_HUB_ACTIONS.find((action) => action.id === 'continue-chapter')
+        ?.prompt,
     );
     expect(fallbackText.focus).toHaveBeenCalledTimes(1);
     expect(fallbackText.select).toHaveBeenCalledTimes(1);
@@ -414,11 +452,16 @@ describe('Author Home action runtime', () => {
     const submit = permissionSubmitElement();
     const sendFollowUp = jest.fn().mockReturnValue(true);
     new Script(buildAuthorHubRuntime()).runInNewContext({
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         getElementById: () => null,
-        querySelector: (selector: string) => selector === '[data-author-permission-submit]' ? submit : null,
-        querySelectorAll: (selector: string) => selector === '[data-author-permission]' ? boxes : [],
+        querySelector: (selector: string) =>
+          selector === '[data-author-permission-submit]' ? submit : null,
+        querySelectorAll: (selector: string) =>
+          selector === '[data-author-permission]' ? boxes : [],
       },
     });
     boxes[0].checked = true;
@@ -427,8 +470,12 @@ describe('Author Home action runtime', () => {
     expect(submit.disabled).toBe(false);
     submit.listeners.get('click')?.();
     expect(sendFollowUp).toHaveBeenCalledTimes(1);
-    expect(String(sendFollowUp.mock.calls[0][0])).toContain('grant_review_approval_permission');
-    expect(String(sendFollowUp.mock.calls[0][0])).not.toContain('grant_author_action_permission');
+    expect(String(sendFollowUp.mock.calls[0][0])).toContain(
+      'grant_review_approval_permission',
+    );
+    expect(String(sendFollowUp.mock.calls[0][0])).not.toContain(
+      'grant_author_action_permission',
+    );
     await new Promise((resolve) => setImmediate(resolve));
 
     boxes[1].checked = true;
@@ -439,7 +486,9 @@ describe('Author Home action runtime', () => {
     expect(combinedPrompt).toContain('projectId: project-id');
     expect(combinedPrompt).toContain('grant_review_approval_permission');
     expect(combinedPrompt).toContain('grant_author_action_permission');
-    expect(combinedPrompt).toContain('Không tự gọi approveReview hay softDeleteStoryRecord');
+    expect(combinedPrompt).toContain(
+      'Không tự gọi `approveReview` hay `softDeleteStoryRecord`',
+    );
   });
 
   it('copies the prompt for the checked permissions from the grant controls', async () => {
@@ -450,14 +499,24 @@ describe('Author Home action runtime', () => {
     const sendFollowUp = jest.fn().mockReturnValue(true);
     const timers: Array<() => void> = [];
     new Script(buildAuthorHubRuntime()).runInNewContext({
-      setTimeout: (callback: () => void) => { timers.push(callback); },
+      setTimeout: (callback: () => void) => {
+        timers.push(callback);
+      },
       navigator: { clipboard: { writeText } },
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         getElementById: () => null,
-        querySelector: (selector: string) => selector === '[data-author-permission-submit]' ? submit
-          : selector === '[data-author-permission-copy]' ? copy : null,
-        querySelectorAll: (selector: string) => selector === '[data-author-permission]' ? boxes : [],
+        querySelector: (selector: string) =>
+          selector === '[data-author-permission-submit]'
+            ? submit
+            : selector === '[data-author-permission-copy]'
+              ? copy
+              : null,
+        querySelectorAll: (selector: string) =>
+          selector === '[data-author-permission]' ? boxes : [],
       },
     });
     expect(copy.disabled).toBe(true);
@@ -465,8 +524,12 @@ describe('Author Home action runtime', () => {
     boxes[0].listeners.get('change')?.();
     copy.listeners.get('click')?.();
     await new Promise((resolve) => setImmediate(resolve));
-    expect(String(writeText.mock.calls[0][0])).toContain('grant_review_approval_permission');
-    expect(String(writeText.mock.calls[0][0])).not.toContain('grant_author_action_permission');
+    expect(String(writeText.mock.calls[0][0])).toContain(
+      'grant_review_approval_permission',
+    );
+    expect(String(writeText.mock.calls[0][0])).not.toContain(
+      'grant_author_action_permission',
+    );
     expect(sendFollowUp).not.toHaveBeenCalled();
     timers.pop()?.();
 
@@ -475,8 +538,12 @@ describe('Author Home action runtime', () => {
     boxes[1].listeners.get('change')?.();
     copy.listeners.get('click')?.();
     await new Promise((resolve) => setImmediate(resolve));
-    expect(String(writeText.mock.calls[1][0])).toContain('grant_author_action_permission');
-    expect(String(writeText.mock.calls[1][0])).not.toContain('grant_review_approval_permission');
+    expect(String(writeText.mock.calls[1][0])).toContain(
+      'grant_author_action_permission',
+    );
+    expect(String(writeText.mock.calls[1][0])).not.toContain(
+      'grant_review_approval_permission',
+    );
     timers.pop()?.();
 
     boxes[0].checked = true;
@@ -494,13 +561,21 @@ describe('Author Home action runtime', () => {
   it('keeps the permission selection available for retry when dispatch fails', () => {
     const box = permissionElement('grant-soft-delete');
     const submit = permissionSubmitElement();
-    const sendFollowUp = jest.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const sendFollowUp = jest
+      .fn()
+      .mockReturnValueOnce(false)
+      .mockReturnValue(true);
     new Script(buildAuthorHubRuntime()).runInNewContext({
-      window: { openai: { toolOutput: { projects: [TEST_PROJECT] } }, novelosWorkspace: { sendFollowUp } },
+      window: {
+        openai: { toolOutput: { projects: [TEST_PROJECT] } },
+        novelosWorkspace: { sendFollowUp },
+      },
       document: {
         getElementById: () => null,
-        querySelector: (selector: string) => selector === '[data-author-permission-submit]' ? submit : null,
-        querySelectorAll: (selector: string) => selector === '[data-author-permission]' ? [box] : [],
+        querySelector: (selector: string) =>
+          selector === '[data-author-permission-submit]' ? submit : null,
+        querySelectorAll: (selector: string) =>
+          selector === '[data-author-permission]' ? [box] : [],
       },
     });
     box.checked = true;
@@ -510,7 +585,9 @@ describe('Author Home action runtime', () => {
     expect(box.checked).toBe(true);
     submit.listeners.get('click')?.();
     expect(sendFollowUp).toHaveBeenCalledTimes(2);
-    expect(String(sendFollowUp.mock.calls[1][0])).toContain('story.soft_delete');
+    expect(String(sendFollowUp.mock.calls[1][0])).toContain(
+      'story.soft_delete',
+    );
   });
 
   it('reflects only confirmed live grants and lets a revoked permission be selected again', async () => {
@@ -527,19 +604,24 @@ describe('Author Home action runtime', () => {
       hidden: true,
     };
     const expiresAt = new Date(Date.now() + 60_000).toISOString();
-    const callTool = jest
-      .fn()
-      .mockResolvedValueOnce({ permissions: [] })
-      .mockResolvedValueOnce({
-        permissions: [{ permission: 'review.approve', expiresAt }],
-      })
-      .mockResolvedValueOnce({
+    const permissionResponses = [
+      { permissions: [] },
+      { permissions: [{ permission: 'review.approve', expiresAt }] },
+      {
         permissions: [
           { permission: 'review.approve', expiresAt },
           { permission: 'story.soft_delete', expiresAt },
         ],
-      })
-      .mockResolvedValueOnce({ permissions: [] });
+      },
+      { permissions: [] },
+    ];
+    const callTool = jest.fn((name: string) =>
+      Promise.resolve(
+        name === 'get_author_hub_styles'
+          ? { styles: [], selectedStyleId: '' }
+          : (permissionResponses.shift() ?? { permissions: [] }),
+      ),
+    );
     const sendFollowUp = jest.fn().mockReturnValue(true);
     let refresh: (() => void) | undefined;
     new Script(buildAuthorHubRuntime()).runInNewContext({
@@ -547,19 +629,31 @@ describe('Author Home action runtime', () => {
         refresh = callback;
       },
       window: {
-        openai: { toolOutput: { selectedProjectId: 'project-id', projects: [TEST_PROJECT] }, callTool },
+        openai: {
+          toolOutput: {
+            selectedProjectId: 'project-id',
+            projects: [TEST_PROJECT],
+          },
+          callTool,
+        },
         novelosWorkspace: { sendFollowUp },
         addEventListener: jest.fn(),
       },
       document: {
         getElementById: () => null,
-        querySelector: (selector: string) => selector === '[data-author-permission-submit]' ? submit
-          : selector === '[data-author-permission-copy]' ? permissionCopy : null,
+        querySelector: (selector: string) =>
+          selector === '[data-author-permission-submit]'
+            ? submit
+            : selector === '[data-author-permission-copy]'
+              ? permissionCopy
+              : null,
         querySelectorAll: (selector: string) =>
-          ({
-            '[data-author-permission]': [approve, remove],
-            '[data-author-granted]': [approveGranted, removeGranted],
-          })[selector as '[data-author-action]'] ?? [],
+          (
+            ({
+              '[data-author-permission]': [approve, remove],
+              '[data-author-granted]': [approveGranted, removeGranted],
+            }) as Record<string, unknown[]>
+          )[selector] ?? [],
       },
     });
     await new Promise((resolve) => setImmediate(resolve));

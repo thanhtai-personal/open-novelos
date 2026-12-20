@@ -35,5 +35,6 @@ export type AuthorMcpHandlerContext = {
   ) => Promise<{ waivedRules: Array<Record<string, unknown>> } | null>;
 };
 
-export type AuthorMcpHandler = (context: AuthorMcpHandlerContext) => Promise<unknown>;
-
+export type AuthorMcpHandler = (
+  context: AuthorMcpHandlerContext,
+) => Promise<unknown>;

@@ -1,4 +1,8 @@
-import { createService, chapterDto } from './story-proposals-test-helpers';
+import {
+  createService,
+  chapterDto,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
+import type { ActiveDocuments } from '@server/root/modules/story-workflow/story-world-state-projection.util';
 
 describe('StoryProposalsService AI chapter workflow guards', () => {
   it('creates the new chapter slug from chapter number and Vietnamese title', async () => {
@@ -44,7 +48,8 @@ describe('StoryProposalsService AI chapter workflow guards', () => {
     const { service, records } = createService();
     const documents = await records.listActiveDocuments();
     const map = documents.find(
-      (row) => row.document.document_type === 'CHAPTER_OUTLINE',
+      (row: ActiveDocuments[number]) =>
+        row.document.document_type === 'CHAPTER_OUTLINE',
     );
     expect(map).toBeDefined();
     map.version.content_json.chapters = Array.from(

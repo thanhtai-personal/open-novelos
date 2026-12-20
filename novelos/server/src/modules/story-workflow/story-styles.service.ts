@@ -80,7 +80,8 @@ export class StoryStylesService {
       .filter((row) => row.matched || !query.trim())
       .sort(
         (left, right) =>
-          Number(right.activeForProject === true) - Number(left.activeForProject === true) ||
+          Number(right.activeForProject === true) -
+            Number(left.activeForProject === true) ||
           right.relevanceScore - left.relevanceScore,
       )
       .slice(0, limit)
@@ -147,7 +148,12 @@ export class StoryStylesService {
     projectRef: string,
     styleId: string,
     authorId: string,
-    proposal: { name: string; summary: string; instructionMd: string; tags: string[] },
+    proposal: {
+      name: string;
+      summary: string;
+      instructionMd: string;
+      tags: string[];
+    },
   ) {
     const project = await this.projects.resolve(projectRef);
     const current = await this.resources.getStyle(
@@ -189,7 +195,9 @@ export class StoryStylesService {
     await this.resources.seedDefaultProjectStyleProfiles(project.id);
     const row = await this.resources.selectProjectStyle(project.id, styleId);
     const selected = [{ type: 'STYLE' as const, id: row.id }];
-    await this.resources.recordEvents(project.id, 'SELECTED', selected, { source: 'AUTHOR_PROJECT_SELECTION' });
+    await this.resources.recordEvents(project.id, 'SELECTED', selected, {
+      source: 'AUTHOR_PROJECT_SELECTION',
+    });
     return this.get(projectRef, styleId);
   }
 

@@ -6,7 +6,6 @@ import { AuthRepository } from '@server/root/modules/auth/auth.repository';
 import { AuthService } from '@server/root/modules/auth/auth.service';
 import type { UpsertLandingSettingsDto } from '@server/root/modules/admin/dto/upsert-landing-settings.dto';
 
-
 type LandingSettingsRow = {
   landing_music_url: string | null;
   setting_key: string;
@@ -51,7 +50,9 @@ export class AdminLandingSettingsService {
       );
       return { musicUrl: row.landing_music_url };
     } catch {
-      throw new BadRequestException('Could not update SelfHosted landing settings');
+      throw new BadRequestException(
+        'Could not update SelfHosted landing settings',
+      );
     }
   }
 

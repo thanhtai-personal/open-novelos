@@ -39,6 +39,10 @@ import { StoryGraphSyncService } from '@server/root/modules/workspace-sync/story
     StoryGraphProjectionDataAccess,
     StoryGraphSyncService,
   ],
-  exports: [WorkspaceSyncService, WorkspaceRecordBrowseDataAccess, StoryGraphProjectionDataAccess],
+  exports: [
+    WorkspaceSyncService,
+    WorkspaceRecordBrowseDataAccess,
+    StoryGraphProjectionDataAccess,
+  ],
 })
 export class WorkspaceSyncModule {}

@@ -79,9 +79,7 @@ export class NotionSyncService {
     const project = await this.workspace.projectForUser(user.id, projectRef);
     return {
       project,
-      binding: publicBinding(
-        await this.data.getBinding(user.id, project.id),
-      ),
+      binding: publicBinding(await this.data.getBinding(user.id, project.id)),
     };
   }
 
@@ -436,7 +434,8 @@ export class NotionSyncService {
     // The input snapshot is already consistent under the sync lock. Keep
     // only hashes of active owners; successful writes provide their new hash.
     const currentHashes = new Map(
-      context.records.filter((record) => !record.deleted)
+      context.records
+        .filter((record) => !record.deleted)
         .map((record) => [record.syncId, record.contentHash]),
     );
     let changedCount = 0;
@@ -470,17 +469,21 @@ export class NotionSyncService {
       )?.record;
       if (!incoming) continue;
       const current = currentById.get(action.syncId);
-      const saved = await this.workspace.upsertResolved(context.userId, context.project.id, {
-        syncId: incoming.syncId,
-        recordType: incoming.recordType,
-        subtype: incoming.subtype,
-        title: incoming.title,
-        sourceRef: incoming.sourceRef,
-        status: incoming.status,
-        contentMd: incoming.contentMd,
-        contentJson: incoming.contentJson,
-        expectedRevision: current?.revision,
-      });
+      const saved = await this.workspace.upsertResolved(
+        context.userId,
+        context.project.id,
+        {
+          syncId: incoming.syncId,
+          recordType: incoming.recordType,
+          subtype: incoming.subtype,
+          title: incoming.title,
+          sourceRef: incoming.sourceRef,
+          status: incoming.status,
+          contentMd: incoming.contentMd,
+          contentJson: incoming.contentJson,
+          expectedRevision: current?.revision,
+        },
+      );
       currentHashes.set(incoming.syncId, saved.contentHash);
       // Versioned owners can retain another active branch after the write.
       // Their manifest hash must reflect the actual active projection.
@@ -494,11 +497,13 @@ export class NotionSyncService {
     // Working version is not necessarily the projection served by snapshot.
     if (activeVersionNeedsReadback) {
       const fresh = await this.workspace.snapshotForUser(
-        context.userId, context.project.id,
+        context.userId,
+        context.project.id,
       );
       currentHashes.clear();
       for (const record of fresh.records) {
-        if (!record.deleted) currentHashes.set(record.syncId, record.contentHash);
+        if (!record.deleted)
+          currentHashes.set(record.syncId, record.contentHash);
       }
     }
     const manifest = remote

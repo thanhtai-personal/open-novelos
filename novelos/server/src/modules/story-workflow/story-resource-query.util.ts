@@ -115,7 +115,9 @@ export function pageResourceMarkdown(
     throw new BadRequestException('Invalid story resource content page range');
   }
   if (options.expectedRevision && options.expectedRevision !== contentRevision)
-    throw new BadRequestException('Story resource changed between content pages');
+    throw new BadRequestException(
+      'Story resource changed between content pages',
+    );
   const contentMd = value.slice(contentOffset, contentOffset + maxChars);
   const next = contentOffset + contentMd.length;
   return {

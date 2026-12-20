@@ -1,9 +1,14 @@
-import { AUTHOR_HUB_ACTIONS, AUTHOR_HUB_ACTION_GROUPS } from '@server/root/modules/author-mcp/author-mcp-author-hub-prompts';
+import {
+  AUTHOR_HUB_ACTIONS,
+  AUTHOR_HUB_ACTION_GROUPS,
+} from '@server/root/modules/author-mcp/author-mcp-author-hub-prompts';
 
 describe('Author Hub versioned prompt registry', () => {
-  it('assigns all eight actions exactly once to the visible groups', () => {
+  it('assigns all nine actions exactly once to the visible groups', () => {
     expect(AUTHOR_HUB_ACTION_GROUPS.map((group) => group.label)).toEqual([
-      'Sáng tác', 'Kiểm tra & hoàn thiện', 'Quyền hạn AI',
+      'Sáng tác',
+      'Kiểm tra & hoàn thiện',
+      'Quyền hạn AI',
     ]);
     const ids = AUTHOR_HUB_ACTION_GROUPS.flatMap((group) => group.actionIds);
     expect(new Set(ids).size).toBe(ids.length);
@@ -27,64 +32,115 @@ describe('Author Hub versioned prompt registry', () => {
   });
 
   it('requires creating and verifying real links on existing Story Graph nodes', () => {
-    const action = AUTHOR_HUB_ACTIONS.find((item) => item.id === 'audit-story-graph');
+    const action = AUTHOR_HUB_ACTIONS.find(
+      (item) => item.id === 'audit-story-graph',
+    );
     expect(action?.version).toBe(7);
     expect(action?.label).toBe('Kiểm tra & hoàn thiện Story Graph');
-    expect(action?.description).toContain('Hoàn thiện cạnh nối của node hiện có');
+    expect(action?.description).toContain(
+      'Hoàn thiện cạnh nối của node hiện có',
+    );
     for (const required of [
-      'MỤC TIÊU THỰC THI', 'HOÀN THIỆN STORY GRAPH',
-      'CURRENT/APPROVED', 'getStoryProgress', 'getActiveOutline',
-      'searchStoryKnowledge', 'searchStoryGraph', 'getStoryDocument',
-      'auditGraph=true', 'searchStorySkills', 'getStorySkill',
-      'novelos-graph-integrity-audit', 'GIỮ NGUYÊN', 'refinesFrom',
-      'parentId', 'data.next', 'references[]', 'canon/nhân vật',
-      'motif/idea/skill', 'NEED_ADD', 'NEED_REPAIR', 'ALREADY_CORRECT',
-      'BẮT BUỘC THỰC HIỆN PHẦN SỬA', 'completeStoryGraphLinks', 'dryRun', 'KHÔNG REBUILD GRAPH',
-      'source node', 'target node', 'không tạo ID/edge giả',
-      'HẬU KIỂM', 'ADDED/REPAIRED/UNVERIFIED',
-      'PARTIAL', 'BLOCKED', 'không chạy vòng lặp báo cáo',
+      '## Mục tiêu',
+      'Hoàn thiện Story Graph',
+      'CURRENT/APPROVED',
+      'getStoryProgress',
+      'getActiveOutline',
+      'getStoryEntity',
+      'searchStoryGraph',
+      'getStoryDocument',
+      'auditGraph=true',
+      'searchStorySkills',
+      'getStorySkill',
+      'novelos-graph-integrity-audit',
+      'node đã tồn tại',
+      'refinesFrom',
+      'parentId',
+      'data.next',
+      'references[]',
+      'canon/nhân vật',
+      'tài nguyên thực sự được dùng',
+      'NEED_ADD',
+      'NEED_REPAIR',
+      'ALREADY_CORRECT',
+      'Thành phẩm là cạnh đã ghi và đọc lại được',
+      'completeStoryGraphLinks',
+      'dryRun',
+      'Không rebuild Graph',
+      'cặp node → đích',
+      'đúng nguồn/đích/loại/chiều',
+      'không tạo node/ID/cạnh giả',
+      'Đọc lại Graph',
+      'ADDED/REPAIRED/UNVERIFIED',
+      'PARTIAL',
+      'BLOCKED',
+      'nêu một lần thao tác còn thiếu rồi dừng',
     ]) {
       expect(action?.prompt).toContain(required);
     }
     for (const safeguard of [
-      'KHÔNG yêu cầu chỉ kiểm toán',
-      'không lấy kết quả trang đầu',
-      'không tự gắn tài nguyên',
-      'không coi knowledgeVersion khác nhau tự động là lỗi',
-      'không ghi thẳng Graph',
-      'KHÔNG chuyển sang PR/GitHub như kết quả thay thế',
-      'không tạo node mới',
-      'báo cáo tìm lỗi không phải là hoàn thiện Story Graph',
+      'không phải báo cáo lỗi',
+      'phân trang tới hết',
+      'không gắn tài nguyên chỉ vì tên gần giống',
+      'không kế thừa toàn bộ cạnh của node cha',
+      'cạnh cần sửa nội dung owner thì qua proposal',
+      'không lặp lại kiểm toán hay chuyển sang PR',
+      'không xóa cạnh hay node',
+      'Thành phẩm là cạnh đã ghi và đọc lại được, không phải báo cáo lỗi',
     ]) {
       expect(action?.prompt.toLowerCase()).toContain(safeguard.toLowerCase());
     }
     expect(
-      AUTHOR_HUB_ACTION_GROUPS.find((group) => group.id === 'continuity')?.actionIds[0],
+      AUTHOR_HUB_ACTION_GROUPS.find((group) => group.id === 'continuity')
+        ?.actionIds[0],
     ).toBe('audit-story-graph');
   });
 
   it('derives World Timeline only from current chapter prose with versioned Character Projections', () => {
-    const action = AUTHOR_HUB_ACTIONS.find((item) => item.id === 'build-world-timeline');
+    const action = AUTHOR_HUB_ACTIONS.find(
+      (item) => item.id === 'build-world-timeline',
+    );
     expect(action?.version).toBe(9);
     expect(action?.label).toBe('Xây World Timeline đến chương đã viết');
     for (const required of [
-      'getStoryProgress', 'listStoryChapters', 'getStoryDocument', 'nextContentOffset',
-      'ACTIVE PUBLIC', 'latest EDIT', 'RAW', 'latest written', 'latest settled',
-      'chapterVersionId', 'worldDelta', 'provisionalWorldState',
-      'PROVISIONAL_CHAPTER_STATE_TIMELINE', 'inspect_character_projections',
-      'projection_at_chapter', 'projection_of_character',
-      'Character Profile ID', 'searchStoryGraph', 'settleChapterWorldState',
+      'getStoryProgress',
+      'listStoryChapters',
+      'getStoryDocument',
+      'xuyên suốt mọi trang',
+      'editor Active → current Public → RAW mới nhất',
+      'Không chọn EDIT/APPROVED theo số phiên bản',
+      'RAW',
+      'chương có chính văn mới nhất',
+      'checkpoint settled `CHAPTER_STATE_TIMELINE`',
+      'chapterVersionId',
+      'worldDelta',
+      'giữ dữ liệu provisional',
+      'PROVISIONAL_CHAPTER_STATE_TIMELINE',
+      'inspect_character_projections',
+      'trạng thái SAU chương',
+      'mỗi Character Projection là trạng thái sau chương của một nhân vật',
+      'Character Profile ID',
+      'Chapter Point duy nhất',
+      'settleChapterWorldState',
       'rebuild_character_projections',
     ]) {
       expect(action?.prompt).toContain(required);
     }
-    expect(action?.prompt).toContain('Không tạo hình chiếu');
-    expect(action?.prompt).toContain('không đồng nghĩa node/cạnh đã materialize');
-    expect(action?.prompt).toContain('không biến RAW/EDIT thành settled');
+    expect(action?.prompt).toContain(
+      'Không tạo projection cho nhân vật không liên quan',
+    );
+    expect(action?.prompt).toContain(
+      'không materialize projection thành Graph node độc lập',
+    );
+    expect(action?.prompt).toContain(
+      'Không ghi đè checkpoint settled đã tồn tại',
+    );
   });
 
   it('uses zero, single and multiple gap policies without mass mutations', () => {
-    const prompt = AUTHOR_HUB_ACTIONS.find((item) => item.id === 'build-world-timeline')?.prompt;
+    const prompt = AUTHOR_HUB_ACTIONS.find(
+      (item) => item.id === 'build-world-timeline',
+    )?.prompt;
     expect(prompt).toContain('Nếu không có lỗ hổng:');
     expect(prompt).toContain('Nếu có đúng một lỗ hổng:');
     expect(prompt).toContain('Nếu có từ hai lỗ hổng độc lập trở lên:');
@@ -111,160 +167,249 @@ describe('Author Hub versioned prompt registry', () => {
 
   it('tracks versioned Author Hub prompt contracts', () => {
     expect(AUTHOR_HUB_ACTIONS.map((action) => action.version)).toEqual([
-      6, 13, 7, 6, 7, 8, 6, 5, 1,
+      7, 14, 8, 6, 7, 9, 6, 5, 1,
     ]);
   });
 
   it('sets genre-aware creative standards while preserving permission-only actions', () => {
-    for (const id of ['idea-to-story', 'continue-chapter', 'rewrite-vietnamese']) {
+    for (const id of [
+      'idea-to-story',
+      'continue-chapter',
+      'rewrite-vietnamese',
+    ]) {
       const action = AUTHOR_HUB_ACTIONS.find((item) => item.id === id);
-      expect(action?.prompt).toContain('VAI TRÒ SÁNG TÁC');
-      expect(action?.prompt).toContain('PROJECT CURRENT');
-      expect(action?.prompt).toContain('TRUNG THỰC VÀ CHỦ ĐỘNG');
-      expect(action?.prompt).toContain('KHÔNG CHẠY THEO PASS');
+      expect(action?.prompt).toContain('## Chuẩn sáng tác');
+      expect(action?.prompt).toContain('thể loại PROJECT');
+      expect(action?.prompt).toContain(
+        'Không giả vờ đã đọc, chạy, kiểm tra, lưu hay duyệt',
+      );
+      expect(action?.prompt).toContain(
+        'Cấu trúc hợp lệ hay Critic PASS không chứng minh văn hay',
+      );
     }
-    expect(AUTHOR_HUB_ACTIONS.find((item) => item.id === 'audit-outline')?.prompt)
-      .toContain('ĐÁNH GIÁ ĐỘC LẬP');
-    for (const id of ['grant-approve', 'grant-soft-delete', 'audit-story-graph', 'build-world-timeline']) {
-      expect(AUTHOR_HUB_ACTIONS.find((item) => item.id === id)?.prompt)
-        .not.toContain('VAI TRÒ SÁNG TÁC');
+    expect(
+      AUTHOR_HUB_ACTIONS.find((item) => item.id === 'audit-outline')?.prompt,
+    ).toContain('Phản biện độc lập');
+    for (const id of [
+      'grant-approve',
+      'grant-soft-delete',
+      'grant-rule-waiver',
+      'audit-story-graph',
+      'build-world-timeline',
+    ]) {
+      expect(
+        AUTHOR_HUB_ACTIONS.find((item) => item.id === id)?.prompt,
+      ).not.toContain('## Chuẩn sáng tác');
     }
   });
 
   it('keeps approval and soft-delete grants separate, scoped and non-destructive', () => {
-    const approve = AUTHOR_HUB_ACTIONS.find((action) => action.id === 'grant-approve');
-    const remove = AUTHOR_HUB_ACTIONS.find((action) => action.id === 'grant-soft-delete');
-    expect(approve?.label).toBe('Cấp quyền Approve');
-    expect(remove?.label).toBe('Cấp quyền Soft Delete');
+    const approve = AUTHOR_HUB_ACTIONS.find(
+      (action) => action.id === 'grant-approve',
+    );
+    const remove = AUTHOR_HUB_ACTIONS.find(
+      (action) => action.id === 'grant-soft-delete',
+    );
+    expect(approve?.label).toBe('Cấp quyền duyệt');
+    expect(remove?.label).toBe('Cấp quyền xóa');
     expect(approve?.prompt).toContain('grant_review_approval_permission');
-    expect(approve?.prompt).toContain('permission review.approve');
+    expect(approve?.prompt).toContain(
+      'Phạm vi chỉ quyền duyệt trên project này',
+    );
     expect(approve?.prompt).not.toContain('grant_author_action_permission');
-    expect(approve?.prompt).toContain('Không tự approveReview chỉ vì vừa bấm nút cấp quyền');
-    expect(approve?.prompt).toContain('không hỏi cấp lại');
+    expect(approve?.prompt).toContain(
+      'không tự gọi `approveReview` cho review nào chỉ vì vừa cấp quyền',
+    );
+    expect(approve?.prompt).toContain('chỉ thị cấp ngay quyền duyệt');
     expect(remove?.prompt).toContain('grant_author_action_permission');
-    expect(remove?.prompt).toContain('permission story.soft_delete');
+    expect(remove?.prompt).toContain('permission `story.soft_delete`');
     expect(remove?.prompt).not.toContain('grant_review_approval_permission');
-    expect(remove?.prompt).toContain('Không tự gọi softDeleteStoryRecord');
+    expect(remove?.prompt).toContain('không gọi `softDeleteStoryRecord`');
     for (const item of [approve, remove]) {
       expect(item?.prompt).toContain('list_author_projects');
-      expect(item?.prompt).toContain('phiên ChatGPT hiện tại');
-      expect(item?.prompt).toContain('có thời hạn theo server');
-      expect(item?.prompt).toContain('Việc bấm nút là chỉ thị cấp quyền rõ ràng');
+      expect(item?.prompt).toContain('cuộc trò chuyện này');
+      expect(item?.prompt).toContain('thời hạn do server trả về');
+      expect(item?.prompt).toContain('đây là chỉ thị cấp ngay');
       expect(item?.prompt).toContain('Không hỏi xác nhận lần hai trong chat');
-      expect(item?.prompt).toContain('Gọi ngay');
+      expect(item?.prompt).toContain('Gọi `grant_');
       expect(item?.prompt).not.toContain('rồi dừng chờ trả lời');
       expect(item?.prompt).toContain('projectId đã xác minh');
-      expect(item?.prompt).toContain('host confirmation');
+      expect(item?.prompt).toContain('xác nhận của host');
     }
   });
 
   it('requires chapter continuation to preserve graph-backed Scrum and world-state evidence', () => {
-    const action = AUTHOR_HUB_ACTIONS.find((item) => item.id === 'continue-chapter');
+    const action = AUTHOR_HUB_ACTIONS.find(
+      (item) => item.id === 'continue-chapter',
+    );
     expect(action).toBeDefined();
-    expect(action?.version).toBe(12);
+    expect(action?.version).toBe(14);
     for (const prerequisite of [
-      'prepareStoryContext', 'getStoryProgress', 'outlineLineage',
-      'searchStoryGraph', 'searchStoryKnowledge', 'getStoryDocument',
-      'previousChapterSource', 'previousChapterWorldState', 'provisionalWorldState',
-      'Active', 'version_number', 'RAW', 'authorDirection',
-      'Scrum', 'web', 'Critic', 'Reviser', 'worldDelta', 'createChapterDraft',
+      'prepareStoryContext',
+      'gồm context, tiến độ và chương trước',
+      'outlineLineage',
+      'liên kết ACTIVE Story Graph',
+      'đọc nguồn thật',
+      'getStoryDocument',
+      'toàn văn chương N−1',
+      'World Timeline và trạng thái nhân vật gần nhất ≤ N−1',
+      'World State settled hay provisional',
+      'Active',
+      'version_number',
+      'RAW',
+      'authorDirection',
+      'chapter card/CHAPTER_OUTLINE đã APPROVED',
+      'aiWorkflow.requiredSteps',
+      'Critic',
+      'Reviser',
+      'worldDelta',
+      'createChapterDraft',
     ]) {
       expect(action?.prompt).toContain(prerequisite);
     }
     for (const verticalScrumRequirement of [
-      'SCRUM DỌC — THIẾU CẤU TRÚC LÀ BACKLOG',
-      'CHAPTER_OUTLINE', 'Chapter Point/chapter card',
-      'prepareOutlineContext', 'validateOutlineCandidate', 'createOutlineProposal',
-      'completeStoryGraphLinks', 'node Story Graph', 'materialize node',
-      'không được kết thúc tác vụ bằng câu “chưa đủ điều kiện viết”',
-      'dừng Writer tạm thời để hoàn thiện backlog rồi chạy lại gate',
-      'TỰ KHÉP GATE TRONG CÙNG VÒNG SCRUM', 'hard gate',
-      'novelos-author-workflow', 'novelos-outline-workflow', 'novelos-chapter-continuity',
-      'aiWorkflow.requiredSkillChecks/skillRouting',
+      'Thiếu cấu trúc có API hợp lệ để bổ sung là việc phải làm, không phải lý do dừng',
+      'CHAPTER_OUTLINE',
+      'chapter card và outline cha APPROVED',
+      'prepareOutlineContext',
+      'validateOutlineCandidate',
+      'createOutlineProposal',
+      'completeStoryGraphLinks',
+      'Cạnh thiếu có nguồn đã xác minh',
+      'bổ sung bằng `completeStoryGraphLinks` hoặc proposal',
+      'Chỉ dừng và trả quyết định cho tác giả khi gặp hard gate thật',
+      'Trước Writer, đọc nguồn thật',
+      'các gate, cảnh báo và nguồn/version trả về',
+      'hard gate',
+      'novelos-author-workflow',
+      'novelos-outline-workflow',
+      'novelos-chapter-continuity',
+      'đọc skill định tuyến trước mỗi stage',
     ]) {
       expect(action?.prompt).toContain(verticalScrumRequirement);
     }
     expect(action?.description).toContain('tự hoàn thiện');
     for (const qualityGate of [
-      'CỔNG KIỂM CHỨNG BẮT BUỘC', 'Critic DIAGNOSE thực tế', 'findings kèm bằng chứng',
-      'Writing Eval', 'Vietnamese Final POLISH', 'finalCritic',
-      'proseReview', 'getStoryProgress', 'getStoryDocument',
-      'qualityStatus=SELF_REPORTED_REVIEW', 'RAW đang chờ hậu kiểm',
+      '## Quy trình NovelOS bắt buộc',
+      'Critic (DIAGNOSE)',
+      'chỉ khi có lỗi thực chất',
+      'Writing Eval',
+      'Vietnamese Final (POLISH)',
+      'Critic (DIAGNOSE) → Reviser',
+      'Mặc định qualityMode=FULL',
+      'đọc lại bằng `getStoryDocument` để xác minh version và nội dung',
+      'getStoryDocument',
+      'Không giả vờ đã đọc, chạy, kiểm tra, lưu hay duyệt',
+      'version RAW đã lưu',
     ]) {
       expect(action?.prompt).toContain(qualityGate);
     }
     for (const requirement of [
-      'TRỌNG TÂM MIÊU TẢ NGAY TRONG WRITER',
-      'description-atmosphere',
-      'foreground–midground–background',
-      'không tả kỹ mọi đồ vật',
-      'selective_detail',
-      'PROJECT voice/authorDirection',
-      'tuyệt đối không áp mặc định lên GLOBAL skill',
+      'Scene Planner → Writer',
+      'đọc skill GLOBAL/PROJECT được định tuyến bằng `getStorySkill` ngay trước khi dùng',
+      'mặc định ngôi thứ nhất, giới hạn theo tri thức/cảm nhận của nhân vật',
+      'Không kéo dài, không thêm tuyến phụ',
+      'Phản biện có căn cứ khi hướng đi yếu',
+      'giọng PROJECT',
+      'không thay bằng trí nhớ chung, không đọc tràn thư viện skill',
     ]) {
       expect(action?.prompt).toContain(requirement);
     }
     for (const phrase of [
-      'TRADE-OFF QUAN TRỌNG TRONG GPT PLUGIN',
-      'KEEP_ORIGINAL', 'candidateComparisons', 'acceptedTradeoffs',
-      'READY_WITH_TRADEOFFS', 'INTEGRITY_BLOCKED', 'finalCritic.pass=false',
-      'finalCritic.issueKinds', 'writingEvaluation.dimensions', 'CLIENT_SELF_REPORTED',
-      'KHÔNG đồng nhất số bug giảm với văn hay hơn',
+      'trade-off nghệ thuật',
+      'bản sửa phải tốt hơn bản gốc mới được nhận',
+      'Reviser (chỉ khi có lỗi thực chất',
+      'giữ trade-off nghệ thuật có lý do',
+      'rủi ro còn mở và quyết định cần tác giả',
+      'hard gate thật: thiếu quyền hoặc approval của tác giả',
+      'không ép PASS',
+      'che lỗi canon/POV/continuity',
+      'Writing Eval → Vietnamese Final (POLISH)',
+      'phải báo rõ là chưa thực hiện',
+      'Cấu trúc hợp lệ hay Critic PASS không chứng minh văn hay',
     ]) {
       expect(action?.prompt).toContain(phrase);
     }
-    expect(action?.prompt).toContain('Không approve RAW, reject hoặc publish');
-    expect(action?.prompt).toContain('không hỏi tác giả duyệt lại');
+    expect(action?.prompt).toContain(
+      'Không bao giờ approve RAW, tạo EDIT/PUBLIC hay publish',
+    );
+    expect(action?.prompt).toContain(
+      'Chỉ tự duyệt khi tác giả đã giao việc tự duyệt',
+    );
     expect(action?.prompt).toContain('review.approve');
-    expect(action?.prompt).toContain('expectedBaseVersionId');
-    expect(action?.prompt).toContain('không tự coi là canon hoặc chặn lưu RAW chỉ vì thiếu world state');
+    expect(action?.prompt).toContain(
+      'giữ nguyên version ID và `baseVersionId` qua các trang',
+    );
+    expect(action?.prompt).toContain(
+      'Graph stale/không khả dụng thì ghi NOT_VERIFIED',
+    );
     for (const step of [
-      'node gần nhất không vượt quá N−1', 'phục bút chưa trả',
-      'searchIdeas/searchMotifs', 'truyện hiện có cùng chủ đề',
-      'genre-xianxia-vi',
+      'thể loại PROJECT',
+      'trạng thái nhân vật gần nhất ≤ N−1',
+      'tuyến mở/phục bút cần giữ, trả hay hoãn',
+      'Chỉ khi còn khoảng trống cụ thể mới tìm idea/motif',
+      '`searchIdeas`/`searchMotifs`',
     ]) {
       expect(action?.prompt).toContain(step);
     }
     const positions = [
-      'node gần nhất không vượt quá N−1', 'phục bút chưa trả',
-      'searchIdeas/searchMotifs', 'truyện hiện có cùng chủ đề',
-      'genre-xianxia-vi',
+      'thể loại PROJECT',
+      'trạng thái nhân vật gần nhất ≤ N−1',
+      'tuyến mở/phục bút cần giữ, trả hay hoãn',
+      'Chỉ khi còn khoảng trống cụ thể mới tìm idea/motif',
+      '`searchIdeas`/`searchMotifs`',
     ].map((step) => action?.prompt.indexOf(step) ?? -1);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
   it('supports Vietnamese rewrites of saved chapters without mutating EDIT/PUBLIC', () => {
-    const action = AUTHOR_HUB_ACTIONS.find((item) => item.id === 'rewrite-vietnamese');
+    const action = AUTHOR_HUB_ACTIONS.find(
+      (item) => item.id === 'rewrite-vietnamese',
+    );
     expect(action?.label).toBe('Chỉnh lại chương với kỹ năng tiếng Việt');
-    expect(action?.version).toBe(6);
-    expect(action?.prompt).toContain('không tự approve hoặc publish');
-    expect(action?.prompt).toContain('candidateComparisons');
-    expect(action?.prompt).toContain('KEEP_ORIGINAL');
-    expect(action?.prompt).toContain('acceptedTradeoffs');
+    expect(action?.version).toBe(8);
+    expect(action?.prompt).toContain(
+      'Không bao giờ approve RAW, tạo EDIT/PUBLIC hay publish',
+    );
+    expect(action?.prompt).toContain('So sánh bản gốc với ứng viên');
+    expect(action?.prompt).toContain('giữ bản gốc và không tạo RAW');
+    expect(action?.prompt).toContain('khi ứng viên thực sự tốt hơn');
 
     for (const prerequisite of [
-      'chương được chỉ định', 'getStoryDocument', 'ACTIVE PUBLIC',
-      'latest EDIT', 'RAW', 'novelos-vietnamese-native-prose',
-      'novelos-prose-editing-rewrite', 'REWRITE', 'Critic', 'Reviser',
-      'continuity rewrite', 'createRevision', 'không ghi đè EDIT/PUBLIC',
-      'không tự approve hoặc publish',
+      'chương tác giả chỉ định',
+      'getStoryDocument',
+      'editor Active → current Public → RAW mới nhất',
+      'Không chọn EDIT/APPROVED theo số',
+      'RAW',
+      'novelos-vietnamese-native-prose',
+      'novelos-prose-editing-rewrite',
+      'REWRITE',
+      'Critic',
+      'Reviser',
+      'Giữ nguyên canon, sự kiện, động cơ, POV',
+      'createRevision',
+      'Chỉ lưu RAW mới bằng `createRevision` (đúng base version)',
+      'Không bao giờ approve RAW, tạo EDIT/PUBLIC hay publish',
     ]) {
       expect(action?.prompt).toContain(prerequisite);
     }
   });
 
-  it('provides a task-specific completion contract for all eight actions', () => {
+  it('provides a task-specific completion contract for all nine actions', () => {
     const expected: Record<string, string> = {
-      'idea-to-story': 'HỢP ĐỒNG HOÀN THÀNH — Ý TƯỞNG',
-      'continue-chapter': 'HỢP ĐỒNG HOÀN THÀNH — MỘT CHƯƠNG',
-      'rewrite-vietnamese': 'HỢP ĐỒNG HOÀN THÀNH — BIÊN TẬP',
-      'audit-outline': 'HỢP ĐỒNG HOÀN THÀNH — PHẢN BIỆN DÀN Ý',
-      'audit-story-graph': 'HỢP ĐỒNG HOÀN THÀNH — KIỂM TOÁN ĐỒ THỊ',
-      'build-world-timeline': 'HỢP ĐỒNG HOÀN THÀNH — WORLD TIMELINE',
-      'grant-approve': 'HỢP ĐỒNG HOÀN THÀNH — QUYỀN APPROVE',
-      'grant-soft-delete': 'HỢP ĐỒNG HOÀN THÀNH — QUYỀN SOFT DELETE',
+      'idea-to-story': 'Toàn văn Chương 1; version RAW đã lưu',
+      'continue-chapter': 'Toàn văn chương; version RAW đã lưu',
+      'rewrite-vietnamese': 'Toàn văn sau biên tập (hoặc lý do giữ bản gốc)',
+      'audit-outline': 'Danh sách P0/P1/P2, phạm vi đã đọc',
+      'audit-story-graph': 'số cạnh ALREADY_CORRECT/ADDED/REPAIRED/UNVERIFIED',
+      'build-world-timeline':
+        'số Character Projection current/missing/stale/unresolved',
+      'grant-approve': '# NovelOS — Cấp quyền duyệt',
+      'grant-soft-delete': '# NovelOS — Cấp quyền xóa',
+      'grant-rule-waiver': '# NovelOS — Cấp quyền Bỏ qua luật',
     };
     for (const action of AUTHOR_HUB_ACTIONS) {
+      expect(action.prompt).toContain('## Báo cáo');
       expect(action.prompt).toContain(expected[action.id]);
     }
   });
@@ -272,14 +417,22 @@ describe('Author Hub versioned prompt registry', () => {
 
 describe('Author Hub chapter source selection', () => {
   it('treats chapter lists as owner indexes and resolves prose within the owner version group', () => {
-    for (const id of ['continue-chapter', 'rewrite-vietnamese', 'build-world-timeline']) {
-      const prompt = AUTHOR_HUB_ACTIONS.find((action) => action.id === id)?.prompt;
+    for (const id of [
+      'continue-chapter',
+      'rewrite-vietnamese',
+      'build-world-timeline',
+    ]) {
+      const prompt = AUTHOR_HUB_ACTIONS.find(
+        (action) => action.id === id,
+      )?.prompt;
       expect(prompt).toContain('CHAPTER owner');
       expect(prompt).toContain('documentId');
       expect(prompt).toContain('chapterNumber');
       expect(prompt).toContain('bỏ qua');
       expect(prompt).toContain('version');
-      expect(prompt).toContain('getStoryDocument(documentId, chapterId, chapterBranch=CURRENT)');
+      expect(prompt).toContain(
+        'getStoryDocument(documentId, chapterId, chapterBranch=CURRENT)',
+      );
       expect(prompt).toContain('editor Active → current Public → RAW');
       expect(prompt).not.toContain('ACTIVE PUBLIC → latest EDIT → RAW');
     }
@@ -289,102 +442,186 @@ describe('Author Hub chapter source selection', () => {
 describe('Author Hub copy-ready prompt formatting', () => {
   it('puts a role, verified knowledge-loading step and Markdown sections in each action', () => {
     for (const action of AUTHOR_HUB_ACTIONS) {
-      expect(action.prompt.startsWith('# NovelOS Author Hub — ')).toBe(true);
-      for (const heading of [
-        '## 1. Vai trò chuyên môn',
-        '## 2. Nạp kiến thức và xác minh ngữ cảnh',
-        '## 4. Nhiệm vụ, quy trình và giới hạn',
-        '## 5. Tiêu chí hoàn thành và cách báo cáo',
-      ]) expect(action.prompt).toContain(heading);
+      expect(action.prompt.startsWith('# NovelOS — ')).toBe(true);
+      for (const heading of ['## Mục tiêu', '## Các bước', '## Báo cáo'])
+        expect(action.prompt).toContain(heading);
+      expect(action.prompt).toMatch(/^# NovelOS — .+\n\n## Mục tiêu/);
       expect(action.prompt).toContain('\n\n');
       expect(action.prompt).not.toContain('undefined');
+    }
+    for (const id of [
+      'idea-to-story',
+      'continue-chapter',
+      'rewrite-vietnamese',
+      'audit-outline',
+      'audit-story-graph',
+      'build-world-timeline',
+    ]) {
+      expect(AUTHOR_HUB_ACTIONS.find((a) => a.id === id)?.prompt).toContain(
+        '## Quy trình NovelOS bắt buộc',
+      );
+    }
+    for (const id of [
+      'idea-to-story',
+      'continue-chapter',
+      'rewrite-vietnamese',
+    ]) {
+      expect(AUTHOR_HUB_ACTIONS.find((a) => a.id === id)?.prompt).toContain(
+        '## Chuẩn sáng tác',
+      );
+    }
+    for (const id of [
+      'idea-to-story',
+      'continue-chapter',
+      'audit-outline',
+      'audit-story-graph',
+      'build-world-timeline',
+      'grant-approve',
+      'grant-soft-delete',
+      'grant-rule-waiver',
+    ]) {
+      expect(AUTHOR_HUB_ACTIONS.find((a) => a.id === id)?.prompt).toContain(
+        '## Giới hạn',
+      );
     }
   });
 
   it('keeps fiction knowledge loading separate from permission grants', () => {
-    for (const id of ['idea-to-story', 'continue-chapter', 'rewrite-vietnamese']) {
+    for (const id of [
+      'idea-to-story',
+      'continue-chapter',
+      'rewrite-vietnamese',
+    ]) {
       const prompt = AUTHOR_HUB_ACTIONS.find((a) => a.id === id)?.prompt;
-      expect(prompt).toContain('## 3. Nguyên tắc chất lượng');
+      expect(prompt).toContain('## Chuẩn sáng tác');
       expect(prompt).toContain('getStorySkill');
     }
-    for (const id of ['grant-approve', 'grant-soft-delete']) {
+    for (const id of [
+      'grant-approve',
+      'grant-soft-delete',
+      'grant-rule-waiver',
+    ]) {
       const prompt = AUTHOR_HUB_ACTIONS.find((a) => a.id === id)?.prompt;
       expect(prompt).toContain('list_author_projects');
-      expect(prompt).not.toContain('## 3. Nguyên tắc chất lượng');
-      expect(prompt).not.toContain('VAI TRÒ SÁNG TÁC');
+      expect(prompt).not.toContain('## Chuẩn sáng tác');
+      expect(prompt).not.toContain('## Quy trình NovelOS bắt buộc');
     }
   });
 });
 
-
 describe('Author Hub live NovelOS workflow compliance', () => {
   it('makes server-returned AI workflow steps authoritative for all creative tasks', () => {
-    for (const id of ['idea-to-story', 'continue-chapter', 'rewrite-vietnamese']) {
-      const prompt = AUTHOR_HUB_ACTIONS.find((action) => action.id === id)?.prompt;
-      expect(prompt).toContain('## 3a. Cổng thực thi NovelOS theo trạng thái live');
+    for (const id of [
+      'idea-to-story',
+      'continue-chapter',
+      'rewrite-vietnamese',
+    ]) {
+      const prompt = AUTHOR_HUB_ACTIONS.find(
+        (action) => action.id === id,
+      )?.prompt;
+      expect(prompt).toContain('## Quy trình NovelOS bắt buộc');
       expect(prompt).toContain('prepareStoryContext');
       expect(prompt).toContain('aiWorkflow.requiredSteps');
-      expect(prompt).toContain('authorDirection.skippedSteps');
+      expect(prompt).toContain('qua `authorDirection`');
       expect(prompt).toContain('RAW');
       expect(prompt).toContain('EDIT/PUBLIC');
-      expect(prompt).toContain('NOT_VERIFIED');
+      expect(prompt).toContain('phải báo rõ là chưa thực hiện');
     }
   });
 
   it('reads the author-selected Active chapter version before applying a fallback', () => {
     for (const id of ['rewrite-vietnamese', 'build-world-timeline']) {
-      const prompt = AUTHOR_HUB_ACTIONS.find((action) => action.id === id)?.prompt;
-      expect(prompt).toContain('bản Active do tác giả chọn trong editor');
-      expect(prompt).toContain('version_number cao nhất');
+      const prompt = AUTHOR_HUB_ACTIONS.find(
+        (action) => action.id === id,
+      )?.prompt;
+      expect(prompt).toContain('editor Active → current Public → RAW');
+      expect(prompt).toContain('`version_number` cao nhất');
       expect(prompt).not.toContain('ACTIVE PUBLIC → latest EDIT → RAW');
     }
-    const rewrite = AUTHOR_HUB_ACTIONS.find((a) => a.id === 'rewrite-vietnamese')?.prompt;
+    const rewrite = AUTHOR_HUB_ACTIONS.find(
+      (a) => a.id === 'rewrite-vietnamese',
+    )?.prompt;
     expect(rewrite).toContain('chapterBranch=CURRENT');
   });
 
   it('does not instruct permission-only buttons to load the creative workflow', () => {
-    for (const id of ['grant-approve', 'grant-soft-delete']) {
-      const prompt = AUTHOR_HUB_ACTIONS.find((action) => action.id === id)?.prompt;
+    for (const id of [
+      'grant-approve',
+      'grant-soft-delete',
+      'grant-rule-waiver',
+    ]) {
+      const prompt = AUTHOR_HUB_ACTIONS.find(
+        (action) => action.id === id,
+      )?.prompt;
       expect(prompt).not.toContain('aiWorkflow.requiredSteps');
-      expect(prompt).not.toContain('## 3a. Cổng thực thi NovelOS');
+      expect(prompt).not.toContain('## Quy trình NovelOS bắt buộc');
     }
   });
 });
 
 describe('Author Hub chapter context Graph preflight', () => {
   it('prepares graph-linked chapter sources before prose, without bypassing author rights', () => {
-    const chapterStart = AUTHOR_HUB_ACTIONS.find((action) => action.id === 'idea-to-story')?.prompt;
-    const chapterContinue = AUTHOR_HUB_ACTIONS.find((action) => action.id === 'continue-chapter')?.prompt;
+    const chapterStart = AUTHOR_HUB_ACTIONS.find(
+      (action) => action.id === 'idea-to-story',
+    )?.prompt;
+    const chapterContinue = AUTHOR_HUB_ACTIONS.find(
+      (action) => action.id === 'continue-chapter',
+    )?.prompt;
     expect(chapterStart).toBeDefined();
     expect(chapterContinue).toBeDefined();
-    expect(chapterStart!.indexOf('5a) CỔNG BẮT BUỘC TRƯỚC WRITER')).toBeGreaterThan(
-      chapterStart!.indexOf('Sau khi tác giả trả lời'),
+    expect(chapterStart!.indexOf('Dựng dàn ý cuốn chiếu')).toBeGreaterThan(
+      chapterStart!.indexOf('Sau khi có ý tưởng'),
     );
-    const preflight = chapterContinue!.indexOf('5a) CỔNG BẮT BUỘC TRƯỚC WRITER');
-    const writer = chapterContinue!.indexOf('6) Lập kế hoạch vừa đủ, viết chính văn');
-    expect(preflight).toBeGreaterThan(chapterContinue!.indexOf('5) Rà phục bút'));
+    expect(
+      chapterStart!.indexOf('Viết Chương 1 bằng `prepareChapterWrite`'),
+    ).toBeGreaterThan(chapterStart!.indexOf('Dựng dàn ý cuốn chiếu'));
+    const preflight = chapterContinue!.indexOf(
+      'Kiểm tra liên kết ACTIVE Story Graph',
+    );
+    const writer = chapterContinue!.indexOf('Scene Planner → Writer');
+    expect(preflight).toBeGreaterThan(
+      chapterContinue!.indexOf('Trước Writer, đọc nguồn thật'),
+    );
     expect(writer).toBeGreaterThan(preflight);
     for (const prompt of [chapterStart!, chapterContinue!]) {
       for (const requirement of [
-      'chapter card', 'ACTIVE Story Graph', 'nguồn chủ quản',
-      'searchStoryGraph', 'searchStoryKnowledge', 'getStoryDocument',
-      'getStoryEntity', 'canon', 'nhân vật', 'địa điểm',
-      'ownerId', 'stableId', 'sourceVersionId', 'refinesFrom',
-      'references[]', 'usedResources', 'relatedIds',
-      'PENDING_REVIEW', 'APPROVED', 'GRAPH_STALE', 'GRAPH_UNAVAILABLE',
-      'NOT_VERIFIED', 'authorDirection.skippedSteps',
-      ]) expect(prompt).toContain(requirement);
-      expect(prompt).toContain('không tạo edge/ID giả');
-      expect(prompt).toContain('không yêu cầu nối mọi câu văn');
-      expect(prompt).toContain('đọc lại Graph');
-      expect(prompt).toContain('dừng trước Writer');
-      expect(prompt).toContain('nguồn liên kết đã thực sự được kiểm chứng');
+        'CHAPTER owner',
+        'proposal → validation → review',
+        'review.approve',
+        'authorDirection',
+        'getStoryDocument',
+        'canon',
+        'nhân vật',
+        'aiWorkflow.requiredSteps',
+        'prepareChapterWrite',
+        'outlineLineage APPROVED',
+        'getStorySkill',
+        'searchStorySkills',
+        'chapterBranch=CURRENT',
+        'baseVersionId',
+        'version_number',
+        'Không bao giờ approve RAW',
+        'tạo EDIT/PUBLIC hay publish',
+        'hard gate',
+        'nguồn/version trả về',
+        'đọc skill định tuyến trước mỗi stage',
+      ])
+        expect(prompt).toContain(requirement);
+      expect(prompt.toLowerCase()).toContain('không tạo');
+      expect(prompt).toContain('không đọc tràn thư viện skill');
+      expect(prompt).toContain('đọc lại bằng `getStoryDocument`');
+      expect(prompt).toContain(
+        'Chỉ dừng và trả quyết định cho tác giả khi gặp hard gate thật',
+      );
+      expect(prompt).toContain('xác minh version và nội dung');
     }
   });
   it('does not add the chapter-writing Graph gate to unrelated prompts', () => {
     for (const action of AUTHOR_HUB_ACTIONS) {
-      if (!['idea-to-story', 'continue-chapter'].includes(action.id)) {
-        expect(action.prompt).not.toContain('5a) CỔNG BẮT BUỘC TRƯỚC WRITER');
+      if (action.id !== 'continue-chapter') {
+        expect(action.prompt).not.toContain(
+          'Kiểm tra liên kết ACTIVE Story Graph',
+        );
       }
     }
   });

@@ -3,14 +3,18 @@ import { QueryResultRow } from 'pg';
 import { AppConfigService } from '@server/root/common/config/app-config.service';
 import { PostgresService } from '@server/root/common/postgres/postgres.service';
 
-const describeIntegration = process.env.SELFHOSTED_DATABASE_URL ? describe : describe.skip;
+const describeIntegration = process.env.SELFHOSTED_DATABASE_URL
+  ? describe
+  : describe.skip;
 
 describeIntegration('PostgresService integration', () => {
   let service: PostgresService;
 
   beforeAll(async () => {
     if (!process.env.SELFHOSTED_DATABASE_URL) {
-      throw new Error('SELFHOSTED_DATABASE_URL is required for PostgreSQL integration tests');
+      throw new Error(
+        'SELFHOSTED_DATABASE_URL is required for PostgreSQL integration tests',
+      );
     }
     service = new PostgresService(new AppConfigService());
     await service.onModuleInit();
@@ -177,7 +181,9 @@ describeIntegration('PostgresService integration', () => {
       );
       expect(persisted.rows[0]?.id).toBe(userId);
     } finally {
-      await service.query('DELETE FROM public.app_users WHERE id = $1', [userId]);
+      await service.query('DELETE FROM public.app_users WHERE id = $1', [
+        userId,
+      ]);
     }
   });
 

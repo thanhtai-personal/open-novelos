@@ -1,4 +1,8 @@
-import { createService, chapterDto, proseReviewForText } from './story-proposals-test-helpers';
+import {
+  createService,
+  chapterDto,
+  proseReviewForText,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService AI chapter workflow guards', () => {
   it('bases AI continuation on newer author Working while preserving the older Approved pointer', async () => {

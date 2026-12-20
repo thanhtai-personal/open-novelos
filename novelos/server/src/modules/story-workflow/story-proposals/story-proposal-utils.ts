@@ -4,8 +4,7 @@ import { chapterWorldDeltaEvidenceIssues } from '@server/root/modules/story-work
 import type { StoryRecordsDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-records.data-access';
 import { storyError } from '@server/root/modules/story-workflow/story-error.util';
 import { createHash } from 'node:crypto';
-import type { verifiedReverseEvidence } from './story-outline-verify';
-import type { chapterNumber } from './story-proposal-guards';
+import type { verifiedReverseEvidence } from '@server/root/modules/story-workflow/story-proposals/story-outline-verify';
 
 export type OutlineProposalWarning = {
   code: string;
@@ -15,7 +14,10 @@ export type OutlineProposalWarning = {
   details?: Record<string, unknown>;
 };
 
-export function slugify(value: string, fallback = `story-${Date.now()}`): string {
+export function slugify(
+  value: string,
+  fallback = `story-${Date.now()}`,
+): string {
   const slug = value
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
@@ -26,19 +28,19 @@ export function slugify(value: string, fallback = `story-${Date.now()}`): string
   return slug || fallback;
 }
 
-
 export function chapterDraftSlug(chapterNumber: number, title: string): string {
   // An author may already include "Chương 1 —" in the display title.
   // Remove that prefix only when it names the same chapter.
-  const normalizedTitle = title.trim().replace(
-    /^(?:chương|chuong|chapter)\s*0*(\d{1,6})(?:\s*[-–—:.]\s*|\s+|$)/iu,
-    (prefix, value: string) =>
-      Number(value) === chapterNumber ? '' : prefix,
-  );
+  const normalizedTitle = title
+    .trim()
+    .replace(
+      /^(?:chương|chuong|chapter)\s*0*(\d{1,6})(?:\s*[-–—:.]\s*|\s+|$)/iu,
+      (prefix, value: string) =>
+        Number(value) === chapterNumber ? '' : prefix,
+    );
   const titlePart = slugify(normalizedTitle, 'chua-co-tieu-de');
   return `chuong-${chapterNumber}-${titlePart}`;
 }
-
 
 export function resultId(
   result: Record<string, unknown>,
@@ -49,7 +51,6 @@ export function resultId(
     throw storyError('VALIDATION_ERROR', `Database result is missing ${key}`);
   return value;
 }
-
 
 export type OutlineOwnerSnapshot = {
   ownerId: string;
@@ -67,7 +68,6 @@ export type AiReadSession = {
   userId?: string;
 };
 
-
 export function outlineUnitStableIds(
   contentJson: Record<string, unknown> | null | undefined,
 ): string[] {
@@ -77,7 +77,6 @@ export function outlineUnitStableIds(
         .filter((id): id is string => typeof id === 'string')
     : [];
 }
-
 
 export function outlineSkillValidationContext(
   documentType: string,
@@ -94,7 +93,6 @@ export function outlineSkillValidationContext(
       : [],
   };
 }
-
 
 export function assertWorldDeltaEvidence(
   contentMd: string,
@@ -115,7 +113,6 @@ export function assertWorldDeltaEvidence(
   }
 }
 
-
 export function proseReviewFor(
   contentMd: string,
   value: Record<string, unknown> | undefined,
@@ -126,20 +123,19 @@ export function proseReviewFor(
   };
 }
 
-
 export function objectRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
 }
 
-
 export function stringOr(value: unknown, fallback: string): string {
   return typeof value === 'string' ? value : fallback;
 }
 
-
-export function unverifiedOutlineReference(value: unknown): Record<string, unknown> {
+export function unverifiedOutlineReference(
+  value: unknown,
+): Record<string, unknown> {
   const declaration = objectRecord(value) ?? {};
   // The SQL link capture requires graphSnapshotId. Never carry a caller's
   // snapshot claim through an unresolved reference into graph projection.
@@ -150,18 +146,14 @@ export function unverifiedOutlineReference(value: unknown): Record<string, unkno
   return { ...unverified, resolutionState: 'UNVERIFIED' };
 }
 
-
 export function withReverseEvidence(
   data: Record<string, unknown> | undefined,
-  evidence: Awaited<
-    ReturnType<typeof verifiedReverseEvidence>
-  >,
+  evidence: Awaited<ReturnType<typeof verifiedReverseEvidence>>,
 ) {
   const { reverseEvidence: _unverified, ...safeData } = data ?? {};
   if (!evidence) return data && _unverified === undefined ? data : safeData;
   return { ...safeData, reverseEvidence: evidence };
 }
-
 
 export function normalizedSourcePath(value: unknown): string {
   return typeof value === 'string'

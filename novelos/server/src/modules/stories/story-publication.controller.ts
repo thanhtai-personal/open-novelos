@@ -178,10 +178,17 @@ export class StoryPublicationController {
 
   @Post(':projectKey/chapters/:documentId/activate-content')
   activateChapterAuthorView(
-    @ApiRequest() request: Request, @Param('projectKey') projectKey: string,
-    @Param('documentId') documentId: string, @Body() dto: ActivateChapterAuthorViewDto,
+    @ApiRequest() request: Request,
+    @Param('projectKey') projectKey: string,
+    @Param('documentId') documentId: string,
+    @Body() dto: ActivateChapterAuthorViewDto,
   ) {
-    return this.publication.activateChapterAuthorView(request, projectKey, documentId, dto);
+    return this.publication.activateChapterAuthorView(
+      request,
+      projectKey,
+      documentId,
+      dto,
+    );
   }
 
   @Post(':projectKey/chapters/:documentId/activate-public')

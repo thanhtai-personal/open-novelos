@@ -7,7 +7,10 @@ import { GptTaskDispatcherService } from '@server/root/modules/story-workflow/gp
 import { StoryResourcesService } from '@server/root/modules/story-workflow/story-resources.service';
 import { StoryResourcesDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-resources.data-access';
 import { path } from '@server/root/modules/author-mcp/author-mcp-operation.helpers';
-import type { AuthorMcpHandlerContext, AuthorMcpHandler } from '@server/root/modules/author-mcp/author-mcp-operation.types';
+import type {
+  AuthorMcpHandlerContext,
+  AuthorMcpHandler,
+} from '@server/root/modules/author-mcp/author-mcp-operation.types';
 import type { AuthorMcpOperation } from '@server/root/modules/author-mcp/author-mcp-operation.policy';
 
 export function createResourceHandlers(deps: {
@@ -121,11 +124,19 @@ export function createResourceHandlers(deps: {
         }),
       );
     },
-    getIdea: async ({ input, projectId, query, payload }: AuthorMcpHandlerContext) => {
+    getIdea: async ({
+      input,
+      projectId,
+      query,
+      payload,
+    }: AuthorMcpHandlerContext) => {
       return deps.resources.getIdea(projectId, path(input, 'ideaId'), {
-        contentOffset: (payload.contentOffset ?? query.contentOffset) as number | undefined,
+        contentOffset: (payload.contentOffset ?? query.contentOffset) as
+          | number
+          | undefined,
         maxChars: (payload.maxChars ?? query.maxChars) as number | undefined,
-        expectedRevision: (payload.expectedRevision ?? query.expectedRevision) as string | undefined,
+        expectedRevision: (payload.expectedRevision ??
+          query.expectedRevision) as string | undefined,
       });
     },
     searchMotifs: async ({
@@ -158,11 +169,19 @@ export function createResourceHandlers(deps: {
         }),
       );
     },
-    getMotif: async ({ input, projectId, query, payload }: AuthorMcpHandlerContext) => {
+    getMotif: async ({
+      input,
+      projectId,
+      query,
+      payload,
+    }: AuthorMcpHandlerContext) => {
       return deps.resources.getMotif(projectId, path(input, 'motifId'), {
-        contentOffset: (payload.contentOffset ?? query.contentOffset) as number | undefined,
+        contentOffset: (payload.contentOffset ?? query.contentOffset) as
+          | number
+          | undefined,
         maxChars: (payload.maxChars ?? query.maxChars) as number | undefined,
-        expectedRevision: (payload.expectedRevision ?? query.expectedRevision) as string | undefined,
+        expectedRevision: (payload.expectedRevision ??
+          query.expectedRevision) as string | undefined,
       });
     },
   } satisfies Partial<Record<AuthorMcpOperation, AuthorMcpHandler>>;

@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto';
-import { createService, chapterDto, proseReviewForText } from './story-proposals-test-helpers';
+import {
+  createService,
+  chapterDto,
+  proseReviewForText,
+} from '@server/root/modules/story-workflow/story-proposals/story-proposals-test-helpers';
 
 describe('StoryProposalsService AI chapter workflow guards', () => {
   it('revises a chapter RAW under an explicit author-directed creative skip', async () => {

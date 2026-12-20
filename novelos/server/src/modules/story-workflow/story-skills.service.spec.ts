@@ -10,6 +10,7 @@ describe('StorySkillsService.get', () => {
         .mockResolvedValue(skillRow({ instruction_md: instructionMd })),
       listUsage: jest.fn().mockResolvedValue([]),
       listFeedback: jest.fn().mockResolvedValue([]),
+      loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
       recordEvents: jest.fn().mockResolvedValue(undefined),
     };
     const service = new StorySkillsService(
@@ -42,6 +43,7 @@ describe('StorySkillsService.get', () => {
       ),
       listUsage: jest.fn().mockResolvedValue([]),
       listFeedback: jest.fn().mockResolvedValue([]),
+      loadEventCountsForSkillIds: jest.fn().mockResolvedValue(new Map()),
       recordEvents: jest.fn().mockResolvedValue(undefined),
     };
     const service = new StorySkillsService(

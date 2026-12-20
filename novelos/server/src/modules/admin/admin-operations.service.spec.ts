@@ -1,7 +1,7 @@
 import { AdminOperationsService } from '@server/root/modules/admin/admin-operations.service';
 
 describe('AdminOperationsService.listUsers', () => {
-  it('reads profile rows from SelfHosted while keeping wallet data on its current store', async () => {
+  it('reads profile rows from the business repository while keeping wallet data on its current store', async () => {
     const walletQuery = {
       select: jest.fn().mockReturnThis(),
       in: jest.fn().mockReturnThis(),
@@ -10,22 +10,24 @@ describe('AdminOperationsService.listUsers', () => {
     const client = { from: jest.fn().mockReturnValue(walletQuery) };
     const authRepository = {
       listAdminUsers: jest.fn().mockResolvedValue({
-        rows: [{
-          id: 'user-21',
-          email: 'writer@example.com',
-          username: 'writer',
-          is_test_account: false,
-          display_name: 'Writer',
-          avatar_url: null,
-          role: 'editor',
-          status: 'active',
-          status_reason: null,
-          registration_site: 'novelos',
-          email_verified_at: null,
-          last_login_at: null,
-          created_at: '2026-09-01T00:00:00.000Z',
-          updated_at: '2026-09-01T00:00:00.000Z',
-        }],
+        rows: [
+          {
+            id: 'user-21',
+            email: 'writer@example.com',
+            username: 'writer',
+            is_test_account: false,
+            display_name: 'Writer',
+            avatar_url: null,
+            role: 'editor',
+            status: 'active',
+            status_reason: null,
+            registration_site: 'novelos',
+            email_verified_at: null,
+            last_login_at: null,
+            created_at: '2026-09-01T00:00:00.000Z',
+            updated_at: '2026-09-01T00:00:00.000Z',
+          },
+        ],
         total: 1,
       }),
     };
@@ -33,11 +35,14 @@ describe('AdminOperationsService.listUsers', () => {
       { requireAdmin: jest.fn().mockResolvedValue({ id: 'admin-1' }) } as never,
       { createServiceRoleClient: jest.fn().mockReturnValue(client) } as never,
       {} as never,
-      { selfhostedAuthDataEnabled: true } as never,
+      {} as never,
       authRepository as never,
     );
 
-    const result = await service.listUsers({} as never, { page: 1, pageSize: 25 });
+    const result = await service.listUsers({} as never, {
+      page: 1,
+      pageSize: 25,
+    });
 
     expect(authRepository.listAdminUsers).toHaveBeenCalledWith(1, 25);
     expect(client.from).toHaveBeenCalledWith('wallets');
@@ -62,14 +67,6 @@ describe('AdminOperationsService.listUsers', () => {
         updated_at: '2026-09-01T00:00:00.000Z',
       },
     ];
-    const usersQuery = {
-      select: jest.fn().mockReturnThis(),
-      order: jest.fn().mockReturnThis(),
-      range: jest.fn().mockReturnThis(),
-      returns: jest
-        .fn()
-        .mockResolvedValue({ data: userRows, error: null, count: 41 }),
-    };
     const walletsQuery = {
       select: jest.fn().mockReturnThis(),
       in: jest.fn().mockReturnThis(),
@@ -85,23 +82,24 @@ describe('AdminOperationsService.listUsers', () => {
         error: null,
       }),
     };
-    const client = {
-      from: jest.fn((table: string) =>
-        table === 'app_users' ? usersQuery : walletsQuery,
-      ),
-    };
+    const client = { from: jest.fn().mockReturnValue(walletsQuery) };
     const auth = {
       requireAdmin: jest.fn().mockResolvedValue({ id: 'admin-1' }),
     };
     const supabase = {
       createServiceRoleClient: jest.fn().mockReturnValue(client),
     };
+    const authRepository = {
+      listAdminUsers: jest
+        .fn()
+        .mockResolvedValue({ rows: userRows, total: 41 }),
+    };
     const service = new AdminOperationsService(
       auth as never,
       supabase as never,
       {} as never,
-      { selfhostedAuthDataEnabled: false } as never,
       {} as never,
+      authRepository as never,
     );
 
     const result = await service.listUsers({} as never, {
@@ -109,7 +107,9 @@ describe('AdminOperationsService.listUsers', () => {
       pageSize: 10,
     });
 
-    expect(usersQuery.range).toHaveBeenCalledWith(20, 29);
+    expect(authRepository.listAdminUsers).toHaveBeenCalledWith(3, 10);
+    expect(client.from).toHaveBeenCalledWith('wallets');
+    expect(client.from).not.toHaveBeenCalledWith('app_users');
     expect(walletsQuery.in).toHaveBeenCalledWith('user_id', ['user-21']);
     expect(result).toMatchObject({
       page: 3,
@@ -141,7 +141,7 @@ describe('AdminOperationsService syndication facade', () => {
       {} as never,
       {} as never,
       syndication as never,
-      { selfhostedAuthDataEnabled: false } as never,
+      {} as never,
       {} as never,
     );
 

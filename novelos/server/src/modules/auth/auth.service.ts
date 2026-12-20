@@ -41,7 +41,6 @@ type AppUserRow = {
   vietnamese_author_conversation_enabled: boolean | null;
 };
 
-
 type ProfileImageUpload = {
   buffer: Buffer;
   mimetype: string;
@@ -68,14 +67,18 @@ export class AuthService {
 
   private requireAuthRepository(): AuthRepository {
     if (!this.authRepository) {
-      throw new ServiceUnavailableException('SelfHosted Auth repository is unavailable');
+      throw new ServiceUnavailableException(
+        'SelfHosted Auth repository is unavailable',
+      );
     }
     return this.authRepository;
   }
 
   // Production NovelOS authenticates with Google. Test users are admin-provisioned.
-  async signUp(_dto: SignUpDto, _request: Request) {
-    throw new ForbiddenException('GOOGLE_SIGN_IN_ONLY');
+  signUp(_dto: SignUpDto, _request: Request) {
+    void _dto;
+    void _request;
+    return Promise.reject(new ForbiddenException('GOOGLE_SIGN_IN_ONLY'));
   }
 
   async signIn(dto: SignInDto, request: Request) {
@@ -96,16 +99,25 @@ export class AuthService {
     } catch {
       throw new ServiceUnavailableException('Login lookup unavailable');
     }
-    if (!reviewer?.email) throw new UnauthorizedException('Invalid credentials');
-    const { data, error } = await this.supabase.createAnonClient().auth.signInWithPassword({
-      email: reviewer.email,
-      password: dto.password,
-    });
+    if (!reviewer?.email)
+      throw new UnauthorizedException('Invalid credentials');
+    const { data, error } = await this.supabase
+      .createAnonClient()
+      .auth.signInWithPassword({
+        email: reviewer.email,
+        password: dto.password,
+      });
     if (error || !data.user || !data.session || !data.user.email_confirmed_at) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    const user = await this.findAppUser(data.user.id, data.user.email ?? null, true, request);
-    if (user.id !== reviewer.id) throw new UnauthorizedException('Invalid credentials');
+    const user = await this.findAppUser(
+      data.user.id,
+      data.user.email ?? null,
+      true,
+      request,
+    );
+    if (user.id !== reviewer.id)
+      throw new UnauthorizedException('Invalid credentials');
     await this.recordLoginEvent(user.id, request);
     return data;
   }
@@ -141,21 +153,43 @@ export class AuthService {
   }
 
   // Reviewer test identities have non-deliverable email addresses; only admins rotate credentials.
-  async forgotPassword(_dto: ForgotPasswordDto, _request?: Request) {
-    throw new ForbiddenException('GOOGLE_SIGN_IN_ONLY');
+  forgotPassword(_dto: ForgotPasswordDto, _request?: Request) {
+    void _dto;
+    void _request;
+    return Promise.reject(new ForbiddenException('GOOGLE_SIGN_IN_ONLY'));
   }
 
-  private async consumeLoginLimit(request: Request, identifier: string): Promise<void> {
+  private async consumeLoginLimit(
+    request: Request,
+    identifier: string,
+  ): Promise<void> {
     await this.consumeRateLimit(request, `login:${identifier}`, 30, 8);
   }
 
-  async consumeAuthActionLimit(request: Request, action: 'register' | 'forgot', email: string): Promise<void> {
-    await this.consumeRateLimit(request, `${action}:${email.trim().toLowerCase()}`, 120, 5);
+  async consumeAuthActionLimit(
+    request: Request,
+    action: 'register' | 'forgot',
+    email: string,
+  ): Promise<void> {
+    await this.consumeRateLimit(
+      request,
+      `${action}:${email.trim().toLowerCase()}`,
+      120,
+      5,
+    );
   }
 
-  private async consumeRateLimit(request: Request, accountKey: string, ipLimit: number, accountLimit: number): Promise<void> {
+  private async consumeRateLimit(
+    request: Request,
+    accountKey: string,
+    ipLimit: number,
+    accountLimit: number,
+  ): Promise<void> {
     const keys = [
-      { value: `ip:${accountKey.split(':')[0]}:${request.ip ?? request.socket?.remoteAddress ?? 'unknown'}`, limit: ipLimit },
+      {
+        value: `ip:${accountKey.split(':')[0]}:${request.ip ?? request.socket?.remoteAddress ?? 'unknown'}`,
+        limit: ipLimit,
+      },
       { value: `account:${accountKey}`, limit: accountLimit },
     ];
     for (const key of keys) {
@@ -206,8 +240,7 @@ export class AuthService {
     const updates = {
       displayName: dto.displayName ?? user.displayName,
       avatarUrl: dto.avatarUrl ?? user.avatarUrl,
-      conversationPreference:
-        dto.vietnameseAuthorConversationEnabled ?? null,
+      conversationPreference: dto.vietnameseAuthorConversationEnabled ?? null,
     };
     try {
       const updated = await this.requireAuthRepository().updateProfile(
@@ -223,14 +256,21 @@ export class AuthService {
   }
 
   // Reviewer login aliases are controlled by administrators only.
-  async updateUsername(_request: Request, _username: string): Promise<AuthUser> {
-    throw new ForbiddenException('REVIEWER_USERNAME_ADMIN_MANAGED');
+  updateUsername(_request: Request, _username: string): Promise<AuthUser> {
+    void _request;
+    void _username;
+    return Promise.reject(
+      new ForbiddenException('REVIEWER_USERNAME_ADMIN_MANAGED'),
+    );
   }
 
   async setAuthorConversationPreference(userId: string, enabled: boolean) {
     try {
-      const updated = await this.requireAuthRepository()
-        .setAuthorConversationPreference(userId, enabled);
+      const updated =
+        await this.requireAuthRepository().setAuthorConversationPreference(
+          userId,
+          enabled,
+        );
       if (!updated) throw new Error('User profile not found');
     } catch {
       throw new ServiceUnavailableException(
@@ -394,10 +434,7 @@ export class AuthService {
     return token;
   }
 
-  private async recordLoginEvent(
-    userId: string,
-    request: Request,
-  ) {
+  private async recordLoginEvent(userId: string, request: Request) {
     try {
       await this.requireAuthRepository().recordLoginEvent(
         userId,
@@ -448,7 +485,10 @@ export class AuthService {
         emailVerified,
         registrationSite,
       );
-      if (data.registration_site === 'unknown' && registrationSite !== 'unknown') {
+      if (
+        data.registration_site === 'unknown' &&
+        registrationSite !== 'unknown'
+      ) {
         data.registration_site =
           (await repository.updateRegistrationSiteIfUnknown(
             data.id,

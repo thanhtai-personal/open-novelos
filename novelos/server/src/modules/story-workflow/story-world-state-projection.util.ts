@@ -66,8 +66,7 @@ export function replayProvisionalChapterWorldState(
     const rows = byChapter.get(chapter) ?? [];
     if (
       rows.length !== 1 ||
-      (chapter === baseChapter &&
-        rows[0].documentId !== settledBase?.chapterId)
+      (chapter === baseChapter && rows[0].documentId !== settledBase?.chapterId)
     ) {
       return {
         status: 'unavailable' as const,
@@ -161,8 +160,15 @@ export function replayProvisionalChapterWorldState(
       ...delta.worldChanges.map((change) => ({ chapter, change })),
     );
     const evidencedThreads = delta.threads.map((thread) =>
-      verifyThreadPayoffEvidence(thread, selected.contentMd, selected.versionId));
-    threadHistory.push(...evidencedThreads.map((thread) => ({ chapter, thread })));
+      verifyThreadPayoffEvidence(
+        thread,
+        selected.contentMd,
+        selected.versionId,
+      ),
+    );
+    threadHistory.push(
+      ...evidencedThreads.map((thread) => ({ chapter, thread })),
+    );
     recentWorldChanges = delta.worldChanges;
     threads = evidencedThreads;
     summary = delta.summary;
@@ -621,7 +627,10 @@ export function mergeCharacterSnapshot(
   characterProfiles: ActiveDocuments = [],
   characterEntities: ActiveEntities = [],
 ): Record<string, unknown>[] {
-  const resolveProfile = characterProfileResolver(characterProfiles, characterEntities);
+  const resolveProfile = characterProfileResolver(
+    characterProfiles,
+    characterEntities,
+  );
   const keyFor = (row: Record<string, unknown>) =>
     textValue(row.characterId) ||
     resolveProfile(row.name)?.id ||
@@ -655,7 +664,10 @@ export function mergeCharacterSnapshot(
   return [...byName.values()].filter((row) => normalizeName(row.name));
 }
 
-function characterProfileResolver(profiles: ActiveDocuments, entities: ActiveEntities = []) {
+function characterProfileResolver(
+  profiles: ActiveDocuments,
+  entities: ActiveEntities = [],
+) {
   const byName = new Map<
     string,
     Map<string, { canonicalName: string; sourcePath: string }>
@@ -686,8 +698,14 @@ function characterProfileResolver(profiles: ActiveDocuments, entities: ActiveEnt
     }
   }
   for (const { entity, version } of entities) {
-    if (entity.entity_type !== 'CHARACTER' && entity.entity_type !== 'CHARACTER_REFERENCE') continue;
-    const metadata = isJsonObject(entity.metadata_json) ? entity.metadata_json : {};
+    if (
+      entity.entity_type !== 'CHARACTER' &&
+      entity.entity_type !== 'CHARACTER_REFERENCE'
+    )
+      continue;
+    const metadata = isJsonObject(entity.metadata_json)
+      ? entity.metadata_json
+      : {};
     const content = isJsonObject(version.data_json) ? version.data_json : {};
     const aliases = [
       ...(Array.isArray(metadata.aliases) ? metadata.aliases : []),
@@ -696,7 +714,9 @@ function characterProfileResolver(profiles: ActiveDocuments, entities: ActiveEnt
     for (const value of [entity.canonical_name, ...aliases]) {
       const key = normalizeName(value);
       if (!key) continue;
-      const matches = byName.get(key) ?? new Map<string, { canonicalName: string; sourcePath: string }>();
+      const matches =
+        byName.get(key) ??
+        new Map<string, { canonicalName: string; sourcePath: string }>();
       matches.set(entity.id, {
         canonicalName: entity.canonical_name,
         sourcePath: textValue(metadata.sourcePath),
@@ -708,9 +728,12 @@ function characterProfileResolver(profiles: ActiveDocuments, entities: ActiveEnt
     name: unknown,
   ): { id: string; canonicalName: string; sourcePath: string } | null => {
     const key = normalizeName(name);
-    const matches = byName.get(key) ??
+    const matches =
+      byName.get(key) ??
       (/^(.+)\s+\(đời hư\)$/iu.exec(textValue(name))
-        ? byName.get(normalizeName(textValue(name).replace(/\s+\(đời hư\)$/iu, '')))
+        ? byName.get(
+            normalizeName(textValue(name).replace(/\s+\(đời hư\)$/iu, '')),
+          )
         : undefined);
     if (matches?.size !== 1) return null;
     const [id, profile] = [...matches][0];
@@ -746,7 +769,6 @@ function chapterEvidenceQuotes(
   ];
 }
 
-
 /**
  * A thread marked paid/resolved in worldDelta is a *claim*, not prose evidence.
  * Do not upgrade an outline intention or a bare status field to a payoff.
@@ -758,7 +780,13 @@ export function verifyThreadPayoffEvidence(
   chapterVersionId: string,
 ): Record<string, unknown> {
   const status = textValue(thread.status).toUpperCase();
-  const terminal = new Set(['RESOLVED', 'PAID', 'PAID_OFF', 'CLOSED', 'SETTLED']);
+  const terminal = new Set([
+    'RESOLVED',
+    'PAID',
+    'PAID_OFF',
+    'CLOSED',
+    'SETTLED',
+  ]);
   if (!terminal.has(status)) return { ...thread };
   const prose = selectedProse ?? '';
   const submitted = [
@@ -771,8 +799,11 @@ export function verifyThreadPayoffEvidence(
     if (!isJsonObject(source)) return false;
     const quote = textValue(source.excerptOrRange) || textValue(source.quote);
     const version = textValue(source.chapterVersionId);
-    return quote.length > 0 && prose.includes(quote) &&
-      (!version || version === chapterVersionId);
+    return (
+      quote.length > 0 &&
+      prose.includes(quote) &&
+      (!version || version === chapterVersionId)
+    );
   });
   return valid
     ? { ...thread, evidenceStatus: 'VERIFIED', chapterVersionId }
@@ -824,7 +855,10 @@ export function mergeChapterTimeline(
           }
         : clean;
     });
-  const resolveProfile = characterProfileResolver(characterProfiles, characterEntities);
+  const resolveProfile = characterProfileResolver(
+    characterProfiles,
+    characterEntities,
+  );
   const manuscript = textValue(chapterRow.version.content_md);
   const settledById = new Map(
     settledCharacters.map((row) => [
@@ -922,7 +956,8 @@ export function mergeChapterTimeline(
     unresolvedCharacters,
     worldChanges: delta.worldChanges,
     threads: delta.threads.map((thread) =>
-      verifyThreadPayoffEvidence(thread, manuscript, chapterRow.version.id)),
+      verifyThreadPayoffEvidence(thread, manuscript, chapterRow.version.id),
+    ),
     chapterVersionId: chapterRow.version.id,
     sourceHash: createHash('sha256').update(manuscript).digest('hex'),
     derivedFrom:
@@ -1010,16 +1045,29 @@ export function normalizeProjectionEvidence(
     if (isJsonObject(row)) {
       return [
         {
-          ...(textValue(row.sourceRef) ? { sourceRef: textValue(row.sourceRef) } : {}),
-          ...(textValue(row.chapterVersionId) ? { chapterVersionId: textValue(row.chapterVersionId) } : {}),
-          ...(textValue(row.sourceHash ?? sourceHash) ? { sourceHash: textValue(row.sourceHash ?? sourceHash) } : {}),
-          ...(textValue(row.excerptOrRange) ? { excerptOrRange: textValue(row.excerptOrRange) } : {}),
+          ...(textValue(row.sourceRef)
+            ? { sourceRef: textValue(row.sourceRef) }
+            : {}),
+          ...(textValue(row.chapterVersionId)
+            ? { chapterVersionId: textValue(row.chapterVersionId) }
+            : {}),
+          ...(textValue(row.sourceHash ?? sourceHash)
+            ? { sourceHash: textValue(row.sourceHash ?? sourceHash) }
+            : {}),
+          ...(textValue(row.excerptOrRange)
+            ? { excerptOrRange: textValue(row.excerptOrRange) }
+            : {}),
         },
       ];
     }
     const excerpt = textValue(row);
     if (!excerpt) return [];
-    return [{ ...(textValue(sourceHash) ? { sourceHash: textValue(sourceHash) } : {}), excerptOrRange: excerpt }];
+    return [
+      {
+        ...(textValue(sourceHash) ? { sourceHash: textValue(sourceHash) } : {}),
+        excerptOrRange: excerpt,
+      },
+    ];
   });
 }
 
@@ -1030,7 +1078,10 @@ export function normalizeProjectionEvidence(
 export function projectTimelineProjectionNodes(
   points: Array<Record<string, unknown>>,
   options: {
-    generation?: { timelineGeneratedAt?: string | null; sourceKnowledgeVersion?: string | null } | null;
+    generation?: {
+      timelineGeneratedAt?: string | null;
+      sourceKnowledgeVersion?: string | null;
+    } | null;
     profiles?: Array<{ id: string; sourceRef?: string }>;
   } = {},
 ): { nodes: TimelineProjectionNode[]; edges: TimelineProjectionEdge[] } {
@@ -1051,7 +1102,9 @@ export function projectTimelineProjectionNodes(
       if (seen.has(id)) continue;
       seen.add(id);
       const chapterId = textValue(projection.chapterId) || pointChapterId;
-      const stale = projection.stale === true || !['current', 'partial'].includes(projectionStatus);
+      const stale =
+        projection.stale === true ||
+        !['current', 'partial'].includes(projectionStatus);
       const profile = (options.profiles ?? []).find(
         (row) =>
           row.id === characterId ||
@@ -1081,12 +1134,20 @@ export function projectTimelineProjectionNodes(
           chapter,
           characterId,
           chapterId: chapterId || null,
-          chapterVersionId: textValue(projection.chapterVersionId) || pointChapterVersionId || null,
-          sourceHash: textValue(projection.sourceHash ?? point?.sourceHash) || null,
+          chapterVersionId:
+            textValue(projection.chapterVersionId) ||
+            pointChapterVersionId ||
+            null,
+          sourceHash:
+            textValue(projection.sourceHash ?? point?.sourceHash) || null,
           relevance: textValue(projection.relevance) || 'appears',
-          stateAfterChapter: isJsonObject(projection.stateAfterChapter) ? projection.stateAfterChapter : {},
+          stateAfterChapter: isJsonObject(projection.stateAfterChapter)
+            ? projection.stateAfterChapter
+            : {},
           changedFields: Array.isArray(projection.changedFields)
-            ? projection.changedFields.filter((value): value is string => typeof value === 'string')
+            ? projection.changedFields.filter(
+                (value): value is string => typeof value === 'string',
+              )
             : [],
           evidence: normalizeProjectionEvidence(
             projection.evidence,
@@ -1098,9 +1159,19 @@ export function projectTimelineProjectionNodes(
           ...(options.generation ? { generation: options.generation } : {}),
         },
       });
-      edges.push({ id: `${id}:chapter`, kind: 'projection_at_chapter', from: id, to: `chapter:${chapterId}` });
+      edges.push({
+        id: `${id}:chapter`,
+        kind: 'projection_at_chapter',
+        from: id,
+        to: `chapter:${chapterId}`,
+      });
       if (profile) {
-        edges.push({ id: `${id}:character`, kind: 'projection_of_character', from: id, to: `profile:${characterId}` });
+        edges.push({
+          id: `${id}:character`,
+          kind: 'projection_of_character',
+          from: id,
+          to: `profile:${characterId}`,
+        });
       }
     }
   }
@@ -1116,13 +1187,25 @@ export function latestProjectionNodesBeforeChapter(
   options: { characterIds?: string[]; limit?: number } = {},
 ): Array<Record<string, unknown>> {
   const rows = (Array.isArray(nodes) ? nodes : [])
-    .filter((node): node is Record<string, unknown> => isJsonObject(node) && node.kind === 'character-projection')
-    .filter((node) => node.status !== 'stale' && (node.data as Record<string, unknown> | undefined)?.stale !== true)
+    .filter(
+      (node): node is Record<string, unknown> =>
+        isJsonObject(node) && node.kind === 'character-projection',
+    )
+    .filter(
+      (node) =>
+        node.status !== 'stale' &&
+        (node.data as Record<string, unknown> | undefined)?.stale !== true,
+    )
     .filter((node) => {
-      const evidence = (node.data as Record<string, unknown> | undefined)?.evidence;
+      const evidence = (node.data as Record<string, unknown> | undefined)
+        ?.evidence;
       return Array.isArray(evidence) && evidence.length > 0;
     })
-    .filter((node) => Number((node.data as Record<string, unknown> | undefined)?.chapter) < Number(targetChapter))
+    .filter(
+      (node) =>
+        Number((node.data as Record<string, unknown> | undefined)?.chapter) <
+        Number(targetChapter),
+    )
     .sort(
       (a, b) =>
         Number((b.data as Record<string, unknown> | undefined)?.chapter) -
@@ -1134,7 +1217,11 @@ export function latestProjectionNodesBeforeChapter(
     const data = (node.data ?? {}) as Record<string, unknown>;
     const characterId = textValue(data.characterId);
     if (!characterId || seen.has(characterId)) continue;
-    if (options.characterIds?.length && !options.characterIds.includes(characterId)) continue;
+    if (
+      options.characterIds?.length &&
+      !options.characterIds.includes(characterId)
+    )
+      continue;
     seen.add(characterId);
     out.push({
       nodeId: node.id,

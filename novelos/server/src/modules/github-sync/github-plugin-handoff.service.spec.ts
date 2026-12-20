@@ -35,13 +35,13 @@ const context: GithubSyncContext = {
   },
   project: {
     id: 'project-id',
-    syncId: 'fcd857e9-5097-5b89-802e-e23bac131e63',
+    syncId: 'fcd857e9-5097-4b89-802e-e23bac131e63',
     name: 'Story',
     knowledgeVersion: 5,
   },
   records: [
     {
-      syncId: '5f27eb67-8962-52ea-91cf-b424f556ed7e',
+      syncId: '5f27eb67-8962-42ea-91cf-b424f556ed7e',
       recordType: 'DOCUMENT',
       subtype: 'CANON',
       title: 'World',
@@ -63,7 +63,7 @@ function createService() {
   };
   const data = {
     createHandoff: jest.fn().mockResolvedValue({
-      id: '4a032d53-89a4-5368-bd6d-612be2340290',
+      id: '4a032d53-89a4-4368-bd6d-612be2340290',
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
     }),
     claimHandoff: jest.fn(),
@@ -75,7 +75,10 @@ function createService() {
     readFiles: jest.fn(),
   };
   const workspace = {
-    snapshotForUser: jest.fn().mockResolvedValue({ project: context.project, records: context.records }),
+    snapshotForUser: jest.fn().mockResolvedValue({
+      project: context.project,
+      records: context.records,
+    }),
     upsertResolved: jest.fn(),
     markDeletedResolved: jest.fn(),
     commitResolved: jest.fn(),
@@ -123,7 +126,7 @@ describe('GithubPluginHandoffService', () => {
       oldHead,
     );
     data.claimHandoff.mockResolvedValue({
-      id: '4a032d53-89a4-5368-bd6d-612be2340290',
+      id: '4a032d53-89a4-4368-bd6d-612be2340290',
       user_id: user.id,
       project_id: context.project.id,
       direction: 'CLOUD_TO_GITHUB',
@@ -142,7 +145,7 @@ describe('GithubPluginHandoffService', () => {
 
     await expect(
       service.complete(user, context, {
-        handoffId: '4a032d53-89a4-5368-bd6d-612be2340290',
+        handoffId: '4a032d53-89a4-4368-bd6d-612be2340290',
         commitSha: newHead,
         files: Object.fromEntries(desired.files),
       }),
@@ -155,7 +158,7 @@ describe('GithubPluginHandoffService', () => {
     expect(data.claimHandoff).toHaveBeenCalledWith(
       user.id,
       context.project.id,
-      '4a032d53-89a4-5368-bd6d-612be2340290',
+      '4a032d53-89a4-4368-bd6d-612be2340290',
     );
     expect(connections.getAccessToken).not.toHaveBeenCalled();
     expect(data.updateSyncBase).toHaveBeenCalledWith(
@@ -177,7 +180,7 @@ describe('GithubPluginHandoffService', () => {
 
     await expect(
       service.complete(user, context, {
-        handoffId: '4a032d53-89a4-5368-bd6d-612be2340290',
+        handoffId: '4a032d53-89a4-4368-bd6d-612be2340290',
         commitSha: newHead,
         files: {},
       }),
@@ -187,7 +190,7 @@ describe('GithubPluginHandoffService', () => {
   it('rejects a handoff created before the project was rebound', async () => {
     const { data, service, workspace } = createService();
     data.claimHandoff.mockResolvedValue({
-      id: '4a032d53-89a4-5368-bd6d-612be2340290',
+      id: '4a032d53-89a4-4368-bd6d-612be2340290',
       user_id: user.id,
       project_id: context.project.id,
       direction: 'GITHUB_TO_CLOUD',
@@ -206,7 +209,7 @@ describe('GithubPluginHandoffService', () => {
 
     await expect(
       service.complete(user, context, {
-        handoffId: '4a032d53-89a4-5368-bd6d-612be2340290',
+        handoffId: '4a032d53-89a4-4368-bd6d-612be2340290',
         commitSha: newHead,
         files: {},
       }),
@@ -223,7 +226,7 @@ describe('GithubPluginHandoffService', () => {
       oldHead,
     );
     data.claimHandoff.mockResolvedValue({
-      id: '4a032d53-89a4-5368-bd6d-612be2340290',
+      id: '4a032d53-89a4-4368-bd6d-612be2340290',
       user_id: user.id,
       project_id: context.project.id,
       direction: 'GITHUB_TO_CLOUD',
@@ -247,7 +250,7 @@ describe('GithubPluginHandoffService', () => {
 
     await expect(
       service.complete(user, context, {
-        handoffId: '4a032d53-89a4-5368-bd6d-612be2340290',
+        handoffId: '4a032d53-89a4-4368-bd6d-612be2340290',
         commitSha: newHead,
         files: Object.fromEntries(remote.files),
       }),

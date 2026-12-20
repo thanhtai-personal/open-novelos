@@ -2,7 +2,17 @@ import { StoryRecordsDataAccess } from '@server/root/modules/story-workflow/infr
 
 function queryWithResult(result: unknown) {
   const query: Record<string, jest.Mock> = {};
-  for (const method of ['select', 'eq', 'is', 'not', 'or', 'order', 'limit']) {
+  for (const method of [
+    'select',
+    'eq',
+    'neq',
+    'in',
+    'is',
+    'not',
+    'or',
+    'order',
+    'limit',
+  ]) {
     query[method] = jest.fn(() => query);
   }
   query.maybeSingle = jest.fn().mockResolvedValue(result);
@@ -91,6 +101,9 @@ describe('StoryRecordsDataAccess source path lookup', () => {
     const dataAccess = new StoryRecordsDataAccess({
       createServiceRoleClient: () => ({ from }),
     } as never);
+    jest
+      .spyOn(dataAccess, 'getCreativeChapter')
+      .mockResolvedValue(null as never);
 
     await expect(
       dataAccess.getDocument('project-id', 'canon/030-owner.md'),

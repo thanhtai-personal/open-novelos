@@ -106,9 +106,13 @@ export class WorkspaceRecordsDataAccess {
                 version.status === 'APPROVED',
             )
           : undefined;
-      const selected = document.document_type === 'CHAPTER'
-        ? chooseChapterEditorVersion(document, candidates)
-        : active;
+      // An author Working/Approved active version is the sync record's
+      // selected manuscript; editor-branch selection is only the fallback
+      // when no such active version exists (e.g. RAW-only chapters).
+      const selected =
+        document.document_type === 'CHAPTER'
+          ? (active ?? chooseChapterEditorVersion(document, candidates))
+          : active;
       const raw =
         document.document_type === 'CHAPTER'
           ? candidates.find(
@@ -138,7 +142,9 @@ export class WorkspaceRecordsDataAccess {
   // An empty list intentionally allows CHAPTER manuscripts but no plans.
   private timelineOwnerFilter(planOwnerIds: readonly string[]): string {
     const allowed = planOwnerIds.filter((id) =>
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        id,
+      ),
     );
     return allowed.length
       ? `document_type.eq.CHAPTER,id.in.(${allowed.join(',')})`
@@ -197,7 +203,11 @@ export class WorkspaceRecordsDataAccess {
     return { chapters, nextBeforeChapter };
   }
 
-  async timelineChapterOwners(projectId: string, chapter: number, currentPlanOwnerIds: string[] = []) {
+  async timelineChapterOwners(
+    projectId: string,
+    chapter: number,
+    currentPlanOwnerIds: string[] = [],
+  ) {
     const client = this.supabase.createServiceRoleClient();
     const result = await client
       .from('story_documents')
@@ -262,23 +272,30 @@ export class WorkspaceRecordsDataAccess {
     for (let start = 0; start < ids.length; start += 100) {
       const result = await client
         .from('story_document_versions')
-        .select('id,status,version_kind,version_number,document_id,created_by_type')
+        .select(
+          'id,status,version_kind,version_number,document_id,created_by_type',
+        )
         .in('id', ids.slice(start, start + 100));
       if (result.error) throw workspaceSyncDatabaseError(result.error);
       for (const row of result.data ?? []) versions.set(row.id, row);
     }
     // If no editor Active or reader Public is selected, resolve the newest
     // RAW from the complete owner version group. Never substitute a newer EDIT.
-    const rawFallbackOwners = owners.filter((owner) =>
-      owner.document_type === 'CHAPTER' &&
-      !owner.current_author_view_version_id &&
-      !owner.current_public_version_id,
+    const rawFallbackOwners = owners.filter(
+      (owner) =>
+        owner.document_type === 'CHAPTER' &&
+        !owner.current_author_view_version_id &&
+        !owner.current_public_version_id,
     );
     for (let start = 0; start < rawFallbackOwners.length; start += 100) {
-      const ownerIds = rawFallbackOwners.slice(start, start + 100).map((owner) => owner.id);
+      const ownerIds = rawFallbackOwners
+        .slice(start, start + 100)
+        .map((owner) => owner.id);
       const latestRaw = await client
         .from('story_document_versions')
-        .select('id,status,version_kind,version_number,document_id,created_by_type')
+        .select(
+          'id,status,version_kind,version_number,document_id,created_by_type',
+        )
         .in('document_id', ownerIds)
         .eq('version_kind', 'RAW')
         .eq('status', 'RAW')

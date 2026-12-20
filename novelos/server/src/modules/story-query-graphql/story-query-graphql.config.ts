@@ -12,5 +12,9 @@ export function canUseGraphqlRead(
   user: Pick<AuthUser, 'role' | 'status'> | null,
   env: Record<string, string | undefined> = process.env,
 ): boolean {
-  return graphqlReadEnabled(env) && user?.role === 'admin' && user.status === 'active';
+  return (
+    graphqlReadEnabled(env) &&
+    user?.role === 'admin' &&
+    user.status === 'active'
+  );
 }

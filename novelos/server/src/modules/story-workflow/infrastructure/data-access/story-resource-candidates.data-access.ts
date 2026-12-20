@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { AppConfigService } from '@server/root/common/config/app-config.service';
 import { AuthRepository } from '@server/root/modules/auth/auth.repository';
 import { SupabaseService } from '@server/root/common/supabase/supabase.service';
 import { mapStoryDatabaseError } from '@server/root/modules/story-workflow/story-error.util';
@@ -44,7 +43,6 @@ const UUID_PATTERN =
 export class StoryResourceCandidatesDataAccess {
   constructor(
     private readonly supabase: SupabaseService,
-    private readonly config: AppConfigService,
     private readonly authRepository: AuthRepository,
   ) {}
 
@@ -53,7 +51,7 @@ export class StoryResourceCandidatesDataAccess {
     filter: StoryResourceCandidateFilter,
   ): Promise<IndexedSkillCatalogRow[]> {
     const client = this.supabase.createServiceRoleClient();
-    const ownerUserId = await this.projectOwnerUserId(client, projectId);
+    const ownerUserId = await this.projectOwnerUserId(projectId);
     let query = client
       .from('story_skills')
       .select(
@@ -96,7 +94,7 @@ export class StoryResourceCandidatesDataAccess {
     filter: StoryResourceCandidateFilter,
   ): Promise<IndexedMotifRow[]> {
     const client = this.supabase.createServiceRoleClient();
-    const ownerUserId = await this.projectOwnerUserId(client, projectId);
+    const ownerUserId = await this.projectOwnerUserId(projectId);
     let query = client
       .from('story_motifs')
       .select(MOTIF_CANDIDATE_FIELDS)
@@ -119,7 +117,7 @@ export class StoryResourceCandidatesDataAccess {
     filter: StoryResourceCandidateFilter,
   ): Promise<IndexedStyleRow[]> {
     const client = this.supabase.createServiceRoleClient();
-    const ownerUserId = await this.projectOwnerUserId(client, projectId);
+    const ownerUserId = await this.projectOwnerUserId(projectId);
     let query = client
       .from('story_styles')
       .select(
@@ -149,7 +147,7 @@ export class StoryResourceCandidatesDataAccess {
     if (!normalized.length) return [];
 
     const client = this.supabase.createServiceRoleClient();
-    const ownerUserId = await this.projectOwnerUserId(client, projectId);
+    const ownerUserId = await this.projectOwnerUserId(projectId);
     const rows = new Map<string, IndexedMotifRow>();
 
     const bySource = await client
@@ -186,7 +184,7 @@ export class StoryResourceCandidatesDataAccess {
 
   async getMotif(projectId: string, motifId: string) {
     const client = this.supabase.createServiceRoleClient();
-    const ownerUserId = await this.projectOwnerUserId(client, projectId);
+    const ownerUserId = await this.projectOwnerUserId(projectId);
     const { data, error } = await client
       .from('story_motifs')
       .select(
@@ -202,7 +200,7 @@ export class StoryResourceCandidatesDataAccess {
 
   async getStyle(projectId: string, styleId: string) {
     const client = this.supabase.createServiceRoleClient();
-    const ownerUserId = await this.projectOwnerUserId(client, projectId);
+    const ownerUserId = await this.projectOwnerUserId(projectId);
     const { data, error } = await client
       .from('story_styles')
       .select(
@@ -252,12 +250,12 @@ export class StoryResourceCandidatesDataAccess {
     return (data ?? []) as StoryResourceFeedbackRow[];
   }
 
-  private async projectOwnerUserId(
-    client: ReturnType<SupabaseService['createServiceRoleClient']>,
-    projectId: string,
-  ): Promise<string | null> {
+  private async projectOwnerUserId(projectId: string): Promise<string | null> {
     try {
-      return (await this.authRepository.getProjectOwner(projectId))?.owner_user_id ?? null;
+      return (
+        (await this.authRepository.getProjectOwner(projectId))?.owner_user_id ??
+        null
+      );
     } catch (error) {
       throw mapStoryDatabaseError(error as { message?: string; code?: string });
     }

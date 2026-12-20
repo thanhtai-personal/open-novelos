@@ -113,7 +113,7 @@ export function buildAuthorMcpProtectedResourceMetadata(
     scopes_supported: [...AUTHOR_MCP_OAUTH_SCOPES],
     bearer_methods_supported: ['header'],
     resource_name: 'NovelOS',
-    resource_documentation: `${webBaseUrl}/document`,
+    resource_documentation: `${webBaseUrl}/support`,
     resource_policy_uri: `${webBaseUrl}/privacy`,
     resource_tos_uri: `${webBaseUrl}/terms`,
   };

@@ -9,10 +9,20 @@ import { AUTHOR_HUB_ACTIONS } from '@server/root/modules/author-mcp/author-mcp-a
  * prompt menu). Same prompt text and IDs as the Hub buttons.
  */
 const promptArgs = {
-  project: z.string().max(160).optional()
-    .describe('Tên hoặc projectId của dự án NovelOS. Bỏ trống nếu chỉ có một dự án.'),
-  note: z.string().max(4000).optional()
-    .describe('Chỉ đạo thêm của tác giả, ví dụ số chương, nhân vật cần chú ý hoặc bước muốn bỏ qua.'),
+  project: z
+    .string()
+    .max(160)
+    .optional()
+    .describe(
+      'Tên hoặc projectId của dự án NovelOS. Bỏ trống nếu chỉ có một dự án.',
+    ),
+  note: z
+    .string()
+    .max(4000)
+    .optional()
+    .describe(
+      'Chỉ đạo thêm của tác giả, ví dụ số chương, nhân vật cần chú ý hoặc bước muốn bỏ qua.',
+    ),
 };
 
 function projectPreamble(project: string | undefined): string {
@@ -24,7 +34,11 @@ function projectPreamble(project: string | undefined): string {
 }
 
 function userMessage(text: string) {
-  return { messages: [{ role: 'user' as const, content: { type: 'text' as const, text } }] };
+  return {
+    messages: [
+      { role: 'user' as const, content: { type: 'text' as const, text } },
+    ],
+  };
 }
 
 export function registerAuthorHubMcpPrompts(server: McpServer): void {
@@ -32,11 +46,13 @@ export function registerAuthorHubMcpPrompts(server: McpServer): void {
     'author-hub',
     {
       title: 'NovelOS — Mở Author Hub',
-      description: 'Mở bảng điều khiển NovelOS Author Hub (cần client hỗ trợ giao diện MCP Apps).',
+      description:
+        'Mở bảng điều khiển NovelOS Author Hub (cần client hỗ trợ giao diện MCP Apps).',
     },
-    () => userMessage(
-      'Mở NovelOS Author Hub bằng `show_author_hub`. Nếu client không hiển thị được giao diện, liệt kê ngắn các tác vụ NovelOS có sẵn trong menu prompt để tác giả chọn.',
-    ),
+    () =>
+      userMessage(
+        'Mở NovelOS Author Hub bằng `show_author_hub`. Nếu client không hiển thị được giao diện, liệt kê ngắn các tác vụ NovelOS có sẵn trong menu prompt để tác giả chọn.',
+      ),
   );
 
   for (const action of AUTHOR_HUB_ACTIONS) {
@@ -49,11 +65,15 @@ export function registerAuthorHubMcpPrompts(server: McpServer): void {
       },
       ({ project, note }) => {
         const direction = note?.trim();
-        return userMessage([
-          projectPreamble(project),
-          action.prompt,
-          direction ? `## Chỉ đạo thêm của tác giả\n${direction}` : null,
-        ].filter(Boolean).join('\n\n'));
+        return userMessage(
+          [
+            projectPreamble(project),
+            action.prompt,
+            direction ? `## Chỉ đạo thêm của tác giả\n${direction}` : null,
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
+        );
       },
     );
   }

@@ -1,0 +1,3 @@
+# Author-facing reply
+
+Routing, graph evidence, skill checks and workflow state are machine-only. Tell the author only story data, the real operation status, a required decision or a safe recovery action; translate a failed internal check into the smallest useful action without exposing the mechanism. On the final reply of a NovelOS task (the reply that reports results or quotes NovelOS data), call `finalize_author_response` once with the complete draft; if `approved` is true send that draft unchanged, otherwise send its `authorText` or fix every listed issue and finalize again. Clarifying questions and short progress notes that quote no NovelOS data skip it.

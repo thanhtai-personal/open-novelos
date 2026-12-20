@@ -1,0 +1,21 @@
+.story-graph-editor-panel {
+  animation: story-graph-editor-panel-in 160ms ease-out both;
+}
+
+@keyframes story-graph-editor-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-graph-editor-panel {
+    animation: none;
+  }
+}

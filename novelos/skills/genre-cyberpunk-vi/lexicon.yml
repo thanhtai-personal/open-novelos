@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "cyberpunk",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "siêu đô thị",
+      "meaning": "Từ gợi ý cho Cyberpunk; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "street-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "cấy ghép",
+      "meaning": "Từ gợi ý cho Cyberpunk; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "street-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tập đoàn",
+      "meaning": "Từ gợi ý cho Cyberpunk; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "street-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "lưới dữ liệu",
+      "meaning": "Từ gợi ý cho Cyberpunk; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "street-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "chợ đen",
+      "meaning": "Từ gợi ý cho Cyberpunk; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "street-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "danh tính số",
+      "meaning": "Từ gợi ý cho Cyberpunk; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "street-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "military",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "đội hình",
+      "meaning": "Từ gợi ý cho Quân sự; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "concise-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "hỏa lực",
+      "meaning": "Từ gợi ý cho Quân sự; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "concise-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tiếp vận",
+      "meaning": "Từ gợi ý cho Quân sự; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "concise-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "trinh sát",
+      "meaning": "Từ gợi ý cho Quân sự; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "concise-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "mệnh lệnh",
+      "meaning": "Từ gợi ý cho Quân sự; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "concise-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thương vong",
+      "meaning": "Từ gợi ý cho Quân sự; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "concise-technical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+ "frames": {
+  "desk": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 62,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 52
+   }
+  },
+  "chair": {
+   "frame": {
+    "x": 66,
+    "y": 2,
+    "w": 38,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 62
+   }
+  },
+  "monitor": {
+   "frame": {
+    "x": 106,
+    "y": 2,
+    "w": 44,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 62
+   }
+  },
+  "chair-ne": {
+   "frame": {
+    "x": 152,
+    "y": 2,
+    "w": 33,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 43
+   }
+  },
+  "chair-nw": {
+   "frame": {
+    "x": 187,
+    "y": 2,
+    "w": 33,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 43
+   }
+  },
+  "chair-se": {
+   "frame": {
+    "x": 222,
+    "y": 2,
+    "w": 33,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 48
+   }
+  },
+  "chair-sw": {
+   "frame": {
+    "x": 257,
+    "y": 2,
+    "w": 33,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 48
+   }
+  },
+  "char-female-a": {
+   "frame": {
+    "x": 292,
+    "y": 2,
+    "w": 41,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 41,
+    "h": 37
+   }
+  },
+  "char-female-b": {
+   "frame": {
+    "x": 335,
+    "y": 2,
+    "w": 38,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 46
+   }
+  },
+  "char-female-c": {
+   "frame": {
+    "x": 375,
+    "y": 2,
+    "w": 35,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 45
+   }
+  },
+  "char-female-d": {
+   "frame": {
+    "x": 412,
+    "y": 2,
+    "w": 35,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 45
+   }
+  },
+  "char-female-e": {
+   "frame": {
+    "x": 449,
+    "y": 2,
+    "w": 38,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 45
+   }
+  },
+  "char-female-f": {
+   "frame": {
+    "x": 2,
+    "y": 66,
+    "w": 42,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 42,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 42,
+    "h": 45
+   }
+  },
+  "char-male-a": {
+   "frame": {
+    "x": 46,
+    "y": 66,
+    "w": 40,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 46
+   }
+  },
+  "char-male-b": {
+   "frame": {
+    "x": 88,
+    "y": 66,
+    "w": 41,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 41,
+    "h": 46
+   }
+  },
+  "char-male-c": {
+   "frame": {
+    "x": 131,
+    "y": 66,
+    "w": 34,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 42
+   }
+  },
+  "char-male-d": {
+   "frame": {
+    "x": 167,
+    "y": 66,
+    "w": 38,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 42
+   }
+  },
+  "char-male-e": {
+   "frame": {
+    "x": 207,
+    "y": 66,
+    "w": 40,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 45
+   }
+  },
+  "char-male-f": {
+   "frame": {
+    "x": 249,
+    "y": 66,
+    "w": 40,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 46
+   }
+  },
+  "char-male-g": {
+   "frame": {
+    "x": 291,
+    "y": 66,
+    "w": 40,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 46
+   }
+  },
+  "char-worker": {
+   "frame": {
+    "x": 333,
+    "y": 66,
+    "w": 34,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 42
+   }
+  }
+ },
+ "meta": {
+  "app": "novelos-office-atlas",
+  "version": "1.0",
+  "image": "office-atlas.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 114
+  },
+  "scale": "1"
+ }
+}

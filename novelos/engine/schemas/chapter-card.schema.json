@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Chapter Card with Graph Provenance",
+  "type": "object",
+  "required": [
+    "chapter",
+    "title",
+    "summary",
+    "pov",
+    "ending",
+    "constraints",
+    "outlineNodeIds",
+    "canonNodeIds",
+    "sourceRefs"
+  ],
+  "properties": {
+    "chapter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pov": {
+      "type": "string"
+    },
+    "ending": {
+      "type": "string"
+    },
+    "constraints": {
+      "type": "string"
+    },
+    "outlineNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Optional candidate outline nodes. Empty is valid; READY/current-next rules are workflow diagnostics rather than write permission."
+    },
+    "canonNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Candidate canon graph nodes derived only from the selected outline arc node(s)."
+    },
+    "sourceRefs": {
+      "type": "object",
+      "required": [
+        "characters",
+        "world",
+        "canon"
+      ],
+      "properties": {
+        "characters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "world": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "canon": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Derived file provenance for canonNodeIds; not a graph link and not evidence that prose used the source."
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "sourcePath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workflowWarnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Non-blocking planning/readiness diagnostics."
+    }
+  },
+  "additionalProperties": true
+}

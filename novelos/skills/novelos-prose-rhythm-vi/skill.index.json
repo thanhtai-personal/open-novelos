@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-prose-rhythm-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "nhịp câu",
+      "cadence",
+      "prose rhythm"
+    ],
+    "triggerPhrases": [
+      "nhịp câu",
+      "cadence",
+      "prose rhythm"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "nhịp câu",
+      "cadence",
+      "prose rhythm"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+patterns:
+  - "tôi/đồng chí"
+  - "cấp bậc/họ tên"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

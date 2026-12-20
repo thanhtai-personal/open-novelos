@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-writing-evaluation-memory",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "CRITIQUE",
+    "keywords": [
+      "writing evaluation",
+      "craft signal",
+      "writing memory",
+      "style trend",
+      "dialogue repetition"
+    ],
+    "triggerPhrases": [
+      "writing evaluation",
+      "writing memory",
+      "craft signal"
+    ],
+    "negativeTriggers": [
+      "canon patch",
+      "narrative state change",
+      "rewrite prose"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "writing_feedback",
+      "prose_revise"
+    ],
+    "writingFacets": [
+      "dialogue",
+      "prose_rhythm",
+      "exposition",
+      "combat",
+      "vietnamese"
+    ],
+    "priority": 70
+  }
+}

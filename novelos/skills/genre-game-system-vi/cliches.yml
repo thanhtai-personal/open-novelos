@@ -1,0 +1,11 @@
+patterns:
+  - "ting nhiệm vụ mới"
+  - "hệ thống bá đạo"
+  - "phần thưởng thần cấp"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

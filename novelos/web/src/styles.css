@@ -1,0 +1,2684 @@
+@import "tailwindcss";
+
+/* aria-current is not a built-in Tailwind aria variant; match any truthy
+   value ("page", "true", "step", ...) used by navigation and tab buttons. */
+@custom-variant aria-current (&[aria-current]:not([aria-current="false"]));
+
+.novelos-product-attribution {
+  display: grid;
+  min-height: 2.25rem;
+  align-items: center;
+  grid-template-columns: minmax(2rem, 1fr) auto minmax(2rem, 1fr);
+  border-top: 1px solid var(--novelos-product-attribution-border);
+  background: linear-gradient(
+    90deg,
+    var(--novelos-product-attribution-surface),
+    var(--novelos-product-attribution-highlight),
+    var(--novelos-product-attribution-surface)
+  );
+  padding: 0.4rem 1rem;
+  color: var(--novelos-product-attribution-text);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.novelos-product-attribution__content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.novelos-product-attribution__mark {
+  width: 2rem;
+  aspect-ratio: 147 / 96;
+  justify-self: start;
+  background: center / contain no-repeat var(--novelos-product-attribution-mark);
+}
+
+.novelos-product-attribution__mark--right {
+  justify-self: end;
+}
+
+.novelos-product-attribution__label {
+  letter-spacing: 0.01em;
+}
+
+.novelos-product-attribution__separator {
+  color: var(--novelos-product-attribution-accent);
+  font-size: 0.9rem;
+}
+
+.novelos-product-attribution__brand {
+  color: var(--novelos-product-attribution-brand);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 30rem) {
+  .novelos-product-attribution {
+    grid-template-columns: minmax(1.25rem, 1fr) auto minmax(1.25rem, 1fr);
+    padding-inline: 0.5rem;
+  }
+
+  .novelos-product-attribution__content {
+    gap: 0.3rem;
+  }
+
+  .novelos-product-attribution__mark {
+    width: 1.25rem;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-prose);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-jade: var(--jade);
+  --color-jade-foreground: var(--jade-foreground);
+  --color-amber-ink: var(--amber-ink);
+  --color-indigo-ink: var(--indigo-ink);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-slate-950: var(--background);
+  --color-slate-900: var(--card);
+  --color-slate-800: var(--border);
+  --color-slate-700: var(--input);
+  --color-slate-600: color-mix(
+    in oklab,
+    var(--muted-foreground) 58%,
+    var(--background)
+  );
+  --color-slate-500: var(--muted-foreground);
+  --color-slate-400: color-mix(
+    in oklab,
+    var(--muted-foreground) 72%,
+    var(--foreground)
+  );
+  --color-slate-300: color-mix(
+    in oklab,
+    var(--foreground) 78%,
+    var(--muted-foreground)
+  );
+  --color-slate-200: color-mix(
+    in oklab,
+    var(--foreground) 88%,
+    var(--muted-foreground)
+  );
+  --color-slate-100: var(--foreground);
+  --color-emerald-500: var(--primary);
+  --color-emerald-400: var(--jade);
+  --color-emerald-300: color-mix(in oklab, var(--jade) 78%, white);
+  --color-emerald-200: color-mix(in oklab, var(--jade) 62%, white);
+  --color-emerald-100: color-mix(in oklab, var(--jade) 34%, var(--foreground));
+  --color-emerald-50: color-mix(in oklab, var(--jade) 20%, var(--foreground));
+  --color-indigo-500: var(--indigo-ink);
+  --color-indigo-400: color-mix(in oklab, var(--indigo-ink) 85%, white);
+  --color-indigo-300: color-mix(in oklab, var(--indigo-ink) 72%, white);
+  --color-indigo-200: color-mix(
+    in oklab,
+    var(--indigo-ink) 48%,
+    var(--foreground)
+  );
+  --color-indigo-100: color-mix(
+    in oklab,
+    var(--indigo-ink) 28%,
+    var(--foreground)
+  );
+  --color-amber-500: var(--amber-ink);
+  --color-amber-400: color-mix(in oklab, var(--amber-ink) 86%, white);
+  --color-amber-300: var(--amber-ink);
+  --color-amber-200: color-mix(in oklab, var(--amber-ink) 64%, white);
+  --color-amber-100: color-mix(
+    in oklab,
+    var(--amber-ink) 42%,
+    var(--foreground)
+  );
+  --color-red-500: var(--destructive);
+  --color-red-400: color-mix(in oklab, var(--destructive) 82%, white);
+  --color-red-300: color-mix(in oklab, var(--destructive) 62%, white);
+  --color-red-200: color-mix(
+    in oklab,
+    var(--destructive) 42%,
+    var(--foreground)
+  );
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+  --radius: 0.3125rem;
+  --background: #0a0f14;
+  --foreground: #eeeae2;
+  --card: #111a20;
+  --card-foreground: #eeeae2;
+  --panel: #0e1a1c;
+  --panel-foreground: #eeeae2;
+  --popover: #111a20;
+  --popover-foreground: #eeeae2;
+  --primary: #96d5b8;
+  --primary-foreground: #07110d;
+  --secondary: #111a20;
+  --secondary-foreground: #eeeae2;
+  --muted: #101820;
+  --muted-foreground: #89959a;
+  --accent: #142126;
+  --accent-foreground: #eeeae2;
+  --info: #aeb8e6;
+  --info-foreground: #0a0f14;
+  --destructive: #d28a84;
+  --destructive-foreground: #190b0a;
+  --success: #96d5b8;
+  --success-foreground: #07110d;
+  --border: rgb(238 234 226 / 0.1);
+  --input: #0c1419;
+  --ring: #96d5b8;
+  --jade: #96d5b8;
+  --jade-foreground: #07110d;
+  --amber-ink: #d9b678;
+  --indigo-ink: #aeb8e6;
+  --sidebar: #090e13;
+  --sidebar-foreground: #eeeae2;
+  --sidebar-accent: rgb(150 213 184 / 0.08);
+  --sidebar-accent-foreground: #eeeae2;
+  --sidebar-border: rgb(238 234 226 / 0.1);
+  --ink: #0a0f14;
+  --ink-soft: #111a20;
+  --gold: var(--amber-ink);
+  --sidebar-surface: rgba(9, 14, 19, 0.96);
+  --header-surface: rgba(10, 15, 20, 0.9);
+  --panel-surface: rgba(14, 26, 28, 0.9);
+  --panel-surface-soft: rgba(17, 26, 32, 0.88);
+  --border-soft: var(--border);
+  --radius-panel: 0.3125rem;
+  /* Vietnamese-safe local stacks: avoid mixed glyph fallback for dấu and combining marks. */
+  --font-sans:
+    "DejaVu Sans", "Be Vietnam Pro", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-prose: "DejaVu Serif", "Noto Serif", "Times New Roman", Georgia, serif;
+  --font-literary:
+    "DejaVu Serif", "Noto Serif", "Times New Roman", Georgia, serif;
+  --shadow-panel: none;
+  --cinematic-haze: rgba(150, 213, 184, 0.07);
+  --cinematic-gold: rgba(217, 182, 120, 0.09);
+  --novelos-product-attribution-surface: #0b1216;
+  --novelos-product-attribution-highlight: #121b1b;
+  --novelos-product-attribution-border: rgb(217 182 120 / 18%);
+  --novelos-product-attribution-text: #b5beb8;
+  --novelos-product-attribution-brand: #e2c58e;
+  --novelos-product-attribution-accent: #d9b678;
+  --novelos-product-attribution-mark: url("/brand/kata-mark-dark.png");
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #f3efe5;
+  --foreground: #1d2c26;
+  --card: #fbf8ef;
+  --card-foreground: #1d2c26;
+  --panel: #f8f4e9;
+  --panel-foreground: #253a31;
+  --popover: #fffdf7;
+  --popover-foreground: #22362d;
+  --primary: #267b5c;
+  --primary-foreground: #f5fff9;
+  --secondary: #e8eee8;
+  --secondary-foreground: #294438;
+  --muted: #e8ece5;
+  --muted-foreground: #64746c;
+  --accent: #dce8df;
+  --accent-foreground: #1f3d31;
+  --info: #5574c5;
+  --info-foreground: #f8fbff;
+  --destructive: #b84646;
+  --destructive-foreground: #fff8f6;
+  --success: #267b5c;
+  --success-foreground: #f5fff9;
+  --border: #cad5cc;
+  --input: #dce4dc;
+  --ring: #2e8765;
+  --jade: #267b5c;
+  --jade-foreground: #f4fff9;
+  --amber-ink: #9c7133;
+  --indigo-ink: #5f72bf;
+  --sidebar: #eee9dc;
+  --sidebar-foreground: #284237;
+  --sidebar-accent: #dfe8df;
+  --sidebar-accent-foreground: #1c352a;
+  --sidebar-border: #c7d2c8;
+  --ink: #f5f1e7;
+  --ink-soft: #fbf8ef;
+  --gold: var(--amber-ink);
+  --sidebar-surface: rgba(242, 237, 224, 0.95);
+  --header-surface: rgba(248, 244, 233, 0.86);
+  --panel-surface: rgba(251, 248, 239, 0.9);
+  --panel-surface-soft: rgba(242, 237, 224, 0.88);
+  --border-soft: var(--border);
+  --shadow-panel: 0 20px 60px rgba(56, 73, 61, 0.11);
+  --cinematic-haze: rgba(40, 129, 95, 0.08);
+  --cinematic-gold: rgba(163, 115, 54, 0.1);
+  --novelos-product-attribution-surface: #e9e2d4;
+  --novelos-product-attribution-highlight: #f3ecdf;
+  --novelos-product-attribution-border: rgb(126 92 44 / 24%);
+  --novelos-product-attribution-text: #526057;
+  --novelos-product-attribution-brand: #72532b;
+  --novelos-product-attribution-accent: #9c7133;
+  --novelos-product-attribution-mark: url("/brand/kata-mark-light.png");
+}
+
+/* ==========================================================================
+   Đêm tím than — authenticated Studio/Admin palette.
+   Scoped on <html data-surface="studio"> (set before paint by the theme
+   bootstrap and kept in sync on navigation) so portalled dialogs inherit it
+   while the public reader, landing and legal pages keep their palette.
+   Brand accent (primary, jade, emerald utilities) is gold; violet is the
+   secondary (indigo utilities, info); success and warning keep distinct hues.
+   ========================================================================== */
+html[data-surface="studio"] {
+  /* Stitch author system 2026-12-20, dark mapping: warm charcoal paper,
+     one teal accent, warm amber only as a highlight. */
+  --radius: 0.625rem;
+  --background: #141816;
+  --foreground: #f0ece2;
+  --card: #1d2320;
+  --card-foreground: #f0ece2;
+  --panel: #191f1c;
+  --panel-foreground: #f0ece2;
+  --popover: #212825;
+  --popover-foreground: #f0ece2;
+  --primary: #8fd3cc;
+  --primary-foreground: #06231f;
+  --secondary: #232b27;
+  --secondary-foreground: #e8e4d8;
+  --muted: #1e2521;
+  --muted-foreground: #a9b4ab;
+  --accent: #24352f;
+  --accent-foreground: #eaf3ee;
+  --info: #9fc6c0;
+  --info-foreground: #0a1f1c;
+  --destructive: #f0a49c;
+  --destructive-foreground: #2a0f0d;
+  --success: #8fd3cc;
+  --success-foreground: #06231f;
+  --border: rgb(240 236 226 / 0.13);
+  --input: #171d1a;
+  --ring: #8fd3cc;
+  --jade: #8fd3cc;
+  --jade-foreground: #06231f;
+  --amber-ink: #e8b07a;
+  --indigo-ink: #7fb5ad;
+  --sidebar: #101412;
+  --sidebar-foreground: #e8e4d8;
+  --sidebar-accent: rgb(143 211 204 / 0.1);
+  --sidebar-accent-foreground: #f0ece2;
+  --sidebar-border: rgb(240 236 226 / 0.1);
+  --ink: #141816;
+  --ink-soft: #1d2320;
+  --gold: var(--amber-ink);
+  --sidebar-surface: rgb(16 20 18 / 0.97);
+  --header-surface: rgb(20 24 22 / 0.88);
+  --panel-surface: rgb(29 35 32 / 0.94);
+  --panel-surface-soft: rgb(25 31 28 / 0.9);
+  --border-soft: var(--border);
+  --radius-panel: 0.75rem;
+  --shadow-panel: 0 18px 48px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 28px 80px rgb(0 0 0 / 0.55);
+  --cinematic-haze: rgb(143 211 204 / 0.07);
+  --cinematic-gold: rgb(232 176 122 / 0.06);
+  --surface-violet: color-mix(in oklab, var(--primary) 8%, var(--card));
+  --scrim: rgb(6 8 7 / 0.72);
+}
+
+
+/* Keep the global KATA attribution footer on the active Studio palette.
+   The tokens resolve again when Studio switches between dark and light. */
+html[data-surface="studio"] {
+  --novelos-product-attribution-surface: var(--background);
+  --novelos-product-attribution-highlight: var(--background);
+  --novelos-product-attribution-border: var(--border);
+  --novelos-product-attribution-text: var(--muted-foreground);
+  --novelos-product-attribution-brand: var(--primary);
+  --novelos-product-attribution-accent: var(--primary);
+}
+
+html[data-surface="studio"][data-theme="light"] {
+  /* Stitch author system 2026-12-20: warm paper, white cards, deep teal. */
+  --background: #fcf9f4;
+  --foreground: #1c1c19;
+  --card: #ffffff;
+  --card-foreground: #1c1c19;
+  --panel: #f6f3ee;
+  --panel-foreground: #26261f;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c19;
+  --primary: #115e59;
+  --primary-foreground: #ffffff;
+  --secondary: #f0ede9;
+  --secondary-foreground: #33322b;
+  --muted: #f0ede9;
+  --muted-foreground: #5c5a52;
+  --accent: #e3efec;
+  --accent-foreground: #0d3f3a;
+  --info: #2f6f68;
+  --info-foreground: #ffffff;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --success: #115e59;
+  --success-foreground: #ffffff;
+  --border: #e0dbd2;
+  --input: #f6f3ee;
+  --ring: #115e59;
+  --jade: #115e59;
+  --jade-foreground: #ffffff;
+  --amber-ink: #8a4b12;
+  --indigo-ink: #2f6f68;
+  --sidebar: #f6f3ee;
+  --sidebar-foreground: #33322b;
+  --sidebar-accent: #e3efec;
+  --sidebar-accent-foreground: #0d3f3a;
+  --sidebar-border: #e0dbd2;
+  --ink: #fcf9f4;
+  --ink-soft: #ffffff;
+  --sidebar-surface: rgb(246 243 238 / 0.97);
+  --header-surface: rgb(252 249 244 / 0.9);
+  --panel-surface: rgb(255 255 255 / 0.95);
+  --panel-surface-soft: rgb(246 243 238 / 0.92);
+  --shadow-panel: 0 14px 40px rgb(60 50 30 / 0.08);
+  --shadow-overlay: 0 28px 70px rgb(60 50 30 / 0.18);
+  --cinematic-haze: rgb(17 94 89 / 0.06);
+  --cinematic-gold: rgb(249 186 130 / 0.12);
+  --scrim: rgb(28 28 25 / 0.42);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+body::before {
+  content: none;
+}
+button,
+textarea,
+input,
+select {
+  font: inherit;
+}
+select {
+  color-scheme: dark;
+  color: var(--foreground);
+  background-color: var(--input);
+}
+select option,
+select optgroup {
+  color: var(--foreground);
+  background-color: var(--popover);
+}
+button {
+  cursor: pointer;
+}
+button,
+a,
+input,
+textarea,
+select {
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+::selection {
+  background: color-mix(in oklab, var(--jade) 32%, transparent);
+}
+.font-serif {
+  font-family: var(--font-prose);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  letter-spacing: normal;
+}
+.xianxia-literary {
+  font-family: var(--font-literary);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+.xianxia-shell {
+  background: var(--background);
+}
+.xianxia-sidebar {
+  background: var(--sidebar-surface);
+}
+.xianxia-header {
+  background: var(--header-surface);
+}
+.xianxia-panel {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-panel);
+  background: var(--panel-surface);
+}
+.qi-seal {
+  border: 0;
+  color: var(--jade);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Final — Xianxia application chrome. */
+.xianxia-workspace-header,
+.xianxia-project-header {
+  background: var(--background);
+  border-color: var(--border);
+}
+.workspace-nav-overflow > summary::-webkit-details-marker { display: none; }
+.workspace-nav-overflow__panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+}
+.workspace-nav-overflow[open] > .workspace-nav-overflow__panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-nav-overflow__panel { transition: none; }
+}
+.xianxia-project-shell {
+  --project-rail: 15rem;
+}
+.xianxia-project-stage {
+  padding-left: 0;
+  /* Let the right editor rail layer above the fixed project navigation. */
+  z-index: auto;
+}
+.xianxia-project-content {
+  min-height: calc(100dvh - 5.5rem);
+}
+.xianxia-project-statusbar {
+  background: var(--background);
+  border-color: var(--border);
+}
+.xianxia-primary-action {
+  border: 1px solid color-mix(in oklab, var(--primary) 58%, var(--border));
+  border-radius: 0.25rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.xianxia-primary-action:hover {
+  background: color-mix(in oklab, var(--primary) 88%, white);
+}
+.xianxia-toolbar-control {
+  min-height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+.xianxia-toolbar-control:hover {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--jade) 40%, var(--border));
+}
+
+@media (min-width: 1024px) {
+  .xianxia-project-stage {
+    padding-left: var(--project-rail);
+  }
+}
+
+@media (max-width: 1023px) {
+  .xianxia-project-content {
+    min-height: calc(100dvh - 3.5rem);
+  }
+}
+
+/* Quiet Editorial composition primitives. These carry structure, not effects. */
+.editorial-page-header {
+  display: grid;
+  /* The text column keeps a readable floor and the actions column may
+     shrink/wrap: with `auto` the actions took their max-content width
+     (four CTA buttons on /projects) and squeezed the copy to one word
+     per line, with the buttons overlapping it. */
+  grid-template-columns: minmax(min(20rem, 100%), 1fr) minmax(0, auto);
+  align-items: end;
+  gap: 2rem;
+  padding: 1.25rem 0 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.editorial-page-header--compact {
+  padding-top: 0.25rem;
+}
+.editorial-kicker {
+  color: var(--amber-ink);
+  font:
+    600 0.625rem/1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.editorial-page-title {
+  max-width: 18ch;
+  margin: 0.6rem 0 0;
+  color: var(--foreground);
+  font-size: clamp(2rem, 3.3vw, 3.25rem);
+  font-weight: 620;
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+}
+.editorial-page-copy {
+  max-width: 48rem;
+  margin-top: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+.editorial-page-actions {
+  display: flex;
+  min-width: 0;
+  max-width: 34rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.editorial-section-label {
+  color: var(--muted-foreground);
+  font:
+    600 0.625rem/1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.editorial-list {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.editorial-list-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.editorial-list-row:last-child {
+  border-bottom: 0;
+}
+.editorial-attention {
+  border-left: 2px solid var(--amber-ink);
+  padding-left: 1rem;
+}
+.editorial-stat {
+  min-width: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.editorial-stat-label {
+  color: var(--muted-foreground);
+  font:
+    600 0.625rem/1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.editorial-stat-value {
+  margin-top: 0.65rem;
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+/* Below this width (sidebar included) copy + actions cannot share a row
+   without squeezing the copy, so the header stacks. */
+@media (max-width: 1100px) {
+  .editorial-page-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .editorial-page-actions {
+    max-width: none;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .editorial-page-title {
+    font-size: clamp(2rem, 11vw, 2.75rem);
+  }
+  .editorial-page-actions {
+    justify-content: flex-start;
+  }
+  .editorial-list-row {
+    align-items: flex-start;
+  }
+}
+
+/* Motion primitives: drawers/menus should feel continuous instead of flashing. */
+.novelos-overlay-backdrop {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.novelos-overlay-backdrop[data-visible="true"] {
+  opacity: 1;
+}
+.novelos-drawer-left,
+.novelos-drawer-right,
+.novelos-drawer-bottom,
+.novelos-modal-surface {
+  will-change: transform, opacity;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.75, 0.2, 1),
+    opacity 180ms ease;
+}
+.novelos-drawer-left {
+  transform: translate3d(-102%, 0, 0);
+  opacity: 0.82;
+}
+.novelos-drawer-left[data-visible="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+.novelos-drawer-right {
+  transform: translate3d(102%, 0, 0);
+  opacity: 0.82;
+}
+.novelos-drawer-right[data-visible="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+.novelos-drawer-bottom {
+  transform: translate3d(0, 102%, 0);
+  opacity: 0.88;
+}
+.novelos-drawer-bottom[data-visible="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+.novelos-modal-surface {
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  opacity: 0;
+}
+.novelos-modal-surface[data-visible="true"] {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .novelos-overlay-backdrop,
+  .novelos-drawer-left,
+  .novelos-drawer-right,
+  .novelos-drawer-bottom,
+  .novelos-modal-surface {
+    transition-duration: 1ms !important;
+  }
+}
+
+.novelos-rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
+  pointer-events: none;
+}
+.novelos-rich-editor h1 {
+  margin: 0 0 1.75rem;
+  color: var(--foreground);
+  font-family: var(--font-prose);
+  font-size: clamp(1.45rem, 2vw, 2rem);
+  line-height: 1.25;
+  font-weight: 700;
+}
+.editor-manuscript-surface .novelos-rich-editor h1:first-child {
+  display: none;
+}
+.editor-manuscript-surface
+  .novelos-rich-editor
+  > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.12em 0.12em 0 0;
+  color: var(--primary);
+  font-size: 3.2em;
+  font-weight: 700;
+  line-height: 0.78;
+}
+.novelos-rich-editor h2 {
+  margin: 2rem 0 0.85rem;
+  color: color-mix(in oklab, var(--jade) 58%, var(--foreground));
+  font-size: 1.15rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.novelos-rich-editor p {
+  margin: 0 0 1.15rem;
+}
+.novelos-rich-editor blockquote {
+  margin: 1.2rem 0;
+  border-left: 2px solid color-mix(in oklab, var(--amber-ink) 42%, transparent);
+  padding-left: 1rem;
+  color: color-mix(in oklab, var(--foreground) 78%, var(--muted-foreground));
+  font-style: italic;
+}
+.novelos-rich-editor ul {
+  margin: 1rem 0 1.2rem 1.4rem;
+  list-style: disc;
+}
+.novelos-rich-editor li {
+  margin: 0.35rem 0;
+}
+.novelos-rich-editor code {
+  border: 1px solid color-mix(in oklab, var(--jade) 12%, transparent);
+  border-radius: 0.35rem;
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  padding: 0.08rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  color: var(--jade);
+}
+.novelos-rich-editor:focus {
+  outline: 2px solid color-mix(in oklab, var(--jade) 72%, transparent);
+  outline-offset: -2px;
+}
+
+.focus-editor-header {
+  box-shadow: none;
+}
+.editor-context-panel {
+  background: var(--panel-surface);
+}
+
+.editor-writing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.editor-manuscript-column {
+  min-width: 0;
+  background: var(--surface, var(--panel));
+}
+.editor-chapter-rail {
+  background: var(--sidebar);
+}
+.editor-context-slot {
+  min-width: 0;
+}
+
+/* The project shell's fixed left menu is z-50. Let this rail escape the
+   stage stacking layer and paint above it when its content overflows left. */
+.editor-context-glance {
+  position: relative;
+  z-index: 60;
+}
+.editor-context-backdrop {
+  display: none;
+}
+.editor-mobile-commandbar {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .editor-writing-layout[data-context="closed"] {
+    grid-template-columns: 13.75rem minmax(0, 1fr) 18rem;
+  }
+  .editor-writing-layout[data-context="open"] {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+  }
+  .editor-writing-layout[data-context="focus"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor-writing-layout[data-context="focus-open"] {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+  }
+}
+
+@media (max-width: 1279px) {
+  .editor-context-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 68;
+    display: block;
+    border: 0;
+    background: var(--scrim, rgb(0 0 0 / 0.72));
+  }
+  .editor-context-slot {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 70;
+    max-height: min(82dvh, 50rem);
+    overflow-y: auto;
+    border-top: 2px solid var(--jade);
+    background: var(--popover);
+  }
+  .editor-context-panel {
+    position: static;
+    width: 100%;
+    border-radius: 0;
+    border-width: 0;
+    background: var(--popover) !important;
+    padding-bottom: 5rem;
+  }
+
+  .editor-context-panel > header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--background);
+  }
+}
+
+@media (max-width: 767px) {
+  .editor-manuscript-column {
+    background: var(--background);
+  }
+  .editor-manuscript-surface {
+    border-left-width: 0 !important;
+    border-right-width: 0 !important;
+  }
+  .editor-context-slot {
+    inset: 3.5rem 0 0;
+    max-height: none;
+    border-top-width: 1px;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .editor-context-panel {
+    min-height: calc(100dvh - 3.5rem);
+  }
+  .editor-mobile-commandbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    background: var(--popover);
+    padding: 0.65rem 0.5rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  }
+  .editor-mobile-commandbar > * {
+    flex: 0 0 auto;
+  }
+  .editor-manuscript-surface {
+    padding-bottom: 4.75rem;
+  }
+}
+
+/* Story graph is rendered by React Flow; only theme the library primitives here. */
+.story-graph-flow {
+  --graph-dot: color-mix(in oklab, var(--muted-foreground) 22%, transparent);
+}
+.story-graph-flow .react-flow__node {
+  cursor: pointer;
+  font-family: inherit;
+}
+.story-graph-flow .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+.story-graph-flow .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+.story-graph-flow .react-flow__controls-button {
+  border-bottom-color: var(--border);
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.story-graph-flow .react-flow__controls-button:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.story-graph-flow .react-flow__controls-button svg {
+  fill: currentColor;
+}
+.story-graph-flow .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+.story-graph-flow .react-flow__minimap-mask {
+  fill: color-mix(in oklab, var(--background) 70%, transparent);
+}
+.story-graph-flow .react-flow__edge-path {
+  transition:
+    stroke 140ms ease,
+    stroke-width 140ms ease,
+    opacity 140ms ease;
+}
+.story-graph-flow .react-flow__edge:hover .react-flow__edge-path {
+  opacity: 1 !important;
+  stroke-width: 2.6px !important;
+}
+
+/* Stitch Quiet Editorial outline hierarchy: calm dot grid and a precise active rail. */
+.outline-hierarchy-canvas {
+  background-color: color-mix(in oklab, var(--card) 86%, var(--background));
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--muted-foreground) 18%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+.outline-hierarchy-selected {
+  box-shadow:
+    inset 3px 0 0 var(--jade),
+    0 10px 28px color-mix(in oklab, var(--jade) 8%, transparent);
+}
+
+/* ==========================================================================
+   Immortal Studio — latest Stitch cinematic / dual-theme presentation
+   ========================================================================== */
+
+body {
+  background:
+    radial-gradient(
+      circle at 82% -8%,
+      var(--cinematic-haze),
+      transparent 34rem
+    ),
+    radial-gradient(circle at 8% 12%, var(--cinematic-gold), transparent 28rem),
+    var(--background);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.novelos-theme-toggle {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  padding: 0.42rem 0.72rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  line-height: 1;
+  backdrop-filter: blur(14px);
+}
+.novelos-theme-toggle:hover {
+  border-color: color-mix(in oklab, var(--jade) 45%, var(--border));
+  color: var(--jade);
+  background: color-mix(in oklab, var(--jade) 7%, var(--card));
+}
+.novelos-theme-toggle--compact {
+  width: 2.25rem;
+  padding: 0;
+}
+
+.immortal-app-shell,
+.xianxia-shell {
+  position: relative;
+  background:
+    radial-gradient(circle at 86% 0, var(--cinematic-haze), transparent 32rem),
+    radial-gradient(circle at 8% 20%, var(--cinematic-gold), transparent 28rem),
+    var(--background);
+}
+.immortal-app-shell::before,
+.xianxia-shell::before {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(
+      color-mix(in oklab, var(--jade) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--jade) 4%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 76px 76px;
+  mask-image: linear-gradient(180deg, #000 0, transparent 72%);
+}
+.immortal-app-shell > *,
+.xianxia-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The project stage must not form a lower stacking context than its fixed
+   navigation sibling; the editor's right rail manages its own overlay layer. */
+.xianxia-shell > .xianxia-project-stage {
+  z-index: auto;
+}
+
+.xianxia-workspace-header,
+.xianxia-project-header,
+.immortal-project-topbar {
+  border-color: color-mix(in oklab, var(--border) 84%, transparent);
+  background: color-mix(in oklab, var(--header-surface) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(1.12);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--jade) 4%, transparent);
+}
+
+.xianxia-panel {
+  border-color: color-mix(in oklab, var(--border) 86%, transparent);
+  border-radius: var(--radius-panel);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--jade) 3%, transparent),
+      transparent 40%
+    ),
+    var(--panel-surface);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(14px);
+}
+
+.xianxia-primary-action {
+  border-color: color-mix(in oklab, var(--jade) 56%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--jade) 86%, white),
+    var(--jade)
+  );
+  color: var(--jade-foreground);
+  box-shadow: 0 12px 28px color-mix(in oklab, var(--jade) 14%, transparent);
+}
+.xianxia-primary-action:hover {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--jade) 92%, white),
+    color-mix(in oklab, var(--jade) 88%, black)
+  );
+  transform: translateY(-1px);
+}
+.xianxia-toolbar-control {
+  border-color: var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  color: var(--muted-foreground);
+  backdrop-filter: blur(12px);
+}
+.xianxia-toolbar-control:hover {
+  border-color: color-mix(in oklab, var(--jade) 38%, var(--border));
+  background: color-mix(in oklab, var(--jade) 5%, var(--card));
+  color: var(--foreground);
+}
+
+.editorial-page-header {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(
+      circle at 92% 12%,
+      color-mix(in oklab, var(--jade) 9%, transparent),
+      transparent 18rem
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--amber-ink) 5%, transparent),
+      transparent 48%
+    ),
+    var(--panel-surface);
+  padding: clamp(1.35rem, 3vw, 2.15rem);
+  box-shadow: var(--shadow-panel);
+}
+.editorial-page-header::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  bottom: -7rem;
+  width: 17rem;
+  height: 12rem;
+  border: 1px solid color-mix(in oklab, var(--jade) 18%, transparent);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.editorial-page-title {
+  max-width: 20ch;
+  font-family: var(--font-literary);
+  font-size: clamp(2.35rem, 4vw, 4rem);
+  font-weight: 520;
+  letter-spacing: -0.045em;
+}
+.editorial-kicker,
+.editorial-section-label {
+  color: var(--amber-ink);
+}
+.editorial-page-copy {
+  max-width: 54rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+.editorial-list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--panel-surface) 92%, transparent);
+  box-shadow: var(--shadow-panel);
+}
+.editorial-list-row {
+  padding: 1rem 1.1rem;
+  border-bottom-color: var(--border);
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+.editorial-list-row:hover {
+  background: color-mix(in oklab, var(--jade) 5%, var(--card));
+}
+.editorial-attention {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--amber-ink);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  padding: 1.15rem;
+}
+.editorial-stat {
+  border-top-color: var(--border);
+}
+.editorial-stat-value {
+  font-family: var(--font-literary);
+  font-size: 1.75rem;
+  font-weight: 560;
+}
+
+/* Home / command pavilion */
+.home-author-orientation {
+  border: 1px solid var(--border);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(
+      circle at 88% 20%,
+      color-mix(in oklab, var(--jade) 10%, transparent),
+      transparent 18rem
+    ),
+    color-mix(in oklab, var(--panel-surface) 92%, transparent);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-panel);
+}
+.language-switcher__selected {
+  display: none;
+}
+.home-featured-work {
+  position: relative;
+  border-radius: 1.35rem !important;
+  background:
+    radial-gradient(
+      circle at 86% 12%,
+      color-mix(in oklab, var(--jade) 12%, transparent),
+      transparent 20rem
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--amber-ink) 5%, transparent),
+      transparent 48%
+    ),
+    var(--card) !important;
+  box-shadow: var(--shadow-panel);
+}
+.home-featured-work::after {
+  content: "道";
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: 0.2rem;
+  color: color-mix(in oklab, var(--jade) 7%, transparent);
+  font-family: var(--font-literary);
+  font-size: clamp(6rem, 13vw, 13rem);
+  line-height: 1;
+  pointer-events: none;
+}
+.home-featured-work > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Project stage */
+.xianxia-project-content {
+  background:
+    radial-gradient(
+      circle at 84% 0,
+      color-mix(in oklab, var(--jade) 6%, transparent),
+      transparent 28rem
+    ),
+    transparent;
+}
+.xianxia-project-statusbar {
+  border-color: var(--border);
+  background: color-mix(in oklab, var(--header-surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+/* Shared application surfaces from existing Tailwind markup */
+.rounded-lg.border.border-border,
+.rounded-xl.border.border-border,
+.rounded-md.border.border-border {
+  box-shadow: 0 14px 40px color-mix(in oklab, black 8%, transparent);
+}
+html[data-theme="light"] .rounded-lg.border.border-border,
+html[data-theme="light"] .rounded-xl.border.border-border,
+html[data-theme="light"] .rounded-md.border.border-border {
+  box-shadow: 0 12px 36px rgba(49, 68, 57, 0.07);
+}
+
+@media (max-width: 760px) {
+  .editorial-page-header {
+    border-radius: 1rem;
+    padding: 1.2rem;
+  }
+  .editorial-page-title {
+    font-size: clamp(2.2rem, 11vw, 3.1rem);
+  }
+  .home-author-orientation,
+  .home-featured-work {
+    border-radius: 1rem !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .language-switcher__full {
+    display: none;
+  }
+  .language-switcher__selected {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xianxia-primary-action:hover {
+    transform: none;
+  }
+}
+
+.home-author-orientation {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 10.5rem;
+  background: var(--panel-surface);
+}
+.home-author-orientation::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--background) 96%, transparent) 0%,
+      color-mix(in oklab, var(--background) 78%, transparent) 46%,
+      color-mix(in oklab, var(--background) 34%, transparent) 100%
+    ),
+    url("./assets/brand/novelos-library-bg.svg") center 42% / cover no-repeat;
+  opacity: 0.82;
+}
+.home-author-orientation::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    circle at 78% 32%,
+    color-mix(in oklab, var(--jade) 12%, transparent),
+    transparent 20rem
+  );
+  pointer-events: none;
+}
+html[data-theme="light"] .home-author-orientation::before {
+  filter: sepia(0.2) saturate(0.7) brightness(1.55);
+  opacity: 0.42;
+}
+html[data-theme="light"] select {
+  color: var(--foreground);
+  background-color: var(--card);
+}
+html[data-theme="light"] select option,
+html[data-theme="light"] select optgroup {
+  color: var(--foreground);
+  background-color: var(--card);
+}
+
+/* Dashboard — generated from the 2026-09-29 Stitch Quiet Editorial set. */
+.dashboard-workspace-shell {
+  --font-sans: "Be Vietnam Pro", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-prose: "Playfair Display", Georgia, serif;
+  --font-literary: "Playfair Display", Georgia, serif;
+  background: var(--background);
+  font-family: var(--font-sans);
+}
+.dashboard-workspace-shell::before {
+  content: none;
+}
+.dashboard-workspace-shell .xianxia-sidebar {
+  background: var(--sidebar);
+  box-shadow: none;
+}
+.dashboard-workspace-shell .xianxia-sidebar a[aria-current="page"] {
+  border-left: 2px solid var(--jade);
+  border-radius: 0.25rem;
+}
+.dashboard-workspace-shell .xianxia-workspace-header {
+  height: 3.5rem;
+  border-color: var(--border);
+  background: var(--background);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.dashboard-workspace-shell > main {
+  background: var(--background);
+  padding: 4.5rem 1rem 2.5rem;
+}
+.dashboard-workspace-shell .rounded-lg.border.border-border,
+.dashboard-workspace-shell .rounded-xl.border.border-border,
+.dashboard-workspace-shell .rounded-md.border.border-border {
+  box-shadow: none;
+}
+.home-dashboard .home-author-orientation {
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  padding: 1rem;
+  box-shadow: none;
+}
+.home-dashboard .home-author-orientation::before,
+.home-dashboard .home-author-orientation::after,
+.home-dashboard .home-featured-work::after {
+  content: none;
+}
+.home-dashboard .home-workspace-context {
+  line-height: 1.65;
+}
+.home-dashboard .home-featured-work {
+  border-radius: 0.5rem !important;
+  background: var(--card) !important;
+  box-shadow: none;
+}
+.home-dashboard .xianxia-primary-action {
+  border-color: color-mix(in oklab, var(--jade) 54%, var(--border));
+  border-radius: 0.25rem;
+  background: var(--jade);
+  color: var(--jade-foreground);
+  box-shadow: none;
+}
+.home-dashboard .xianxia-primary-action:hover {
+  background: color-mix(in oklab, var(--jade) 88%, black);
+  box-shadow: none;
+  transform: none;
+}
+.home-dashboard .xianxia-toolbar-control {
+  border-radius: 0.25rem;
+  background: transparent;
+  backdrop-filter: none;
+}
+.home-dashboard .home-desk-card {
+  border-radius: 0.375rem;
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-workspace-shell .xianxia-sidebar {
+    width: 13.75rem;
+  }
+  .dashboard-workspace-shell .xianxia-sidebar > .min-h-0 {
+    padding-top: 3.5rem;
+  }
+  .dashboard-workspace-shell .xianxia-workspace-header {
+    left: 13.75rem;
+    height: 4rem;
+  }
+  .dashboard-workspace-shell > main {
+    padding-top: 5rem;
+    padding-right: 2rem;
+    padding-left: 15.75rem;
+  }
+  body:has(.dashboard-workspace-shell) .novelos-support-launcher {
+    top: 4.75rem !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 0.75rem !important;
+    width: 12.25rem;
+    min-height: 1.75rem;
+    flex-direction: row;
+    gap: 0.4rem;
+    border: 1px solid var(--sidebar-border);
+    border-radius: 0.25rem;
+    background: var(--sidebar-accent);
+    color: var(--sidebar-foreground);
+    cursor: pointer;
+    transform: none;
+  }
+  body:has(.dashboard-workspace-shell) .novelos-support-launcher::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: var(--jade);
+    content: "";
+  }
+  body:has(.dashboard-workspace-shell)
+    .novelos-support-launcher
+    .novelos-cultivation-spirit {
+    display: none;
+  }
+  body:has(.dashboard-workspace-shell)
+    .novelos-support-launcher
+    .novelos-support-launcher__label {
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-family: var(--font-sans);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-shadow: none;
+    text-transform: uppercase;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-dashboard .home-author-orientation,
+  .home-dashboard .home-featured-work {
+    border-radius: 0.625rem !important;
+  }
+  .home-dashboard .home-featured-work h3 {
+    font-size: 1.5rem;
+  }
+  .home-dashboard .home-desk-card {
+    min-height: 8.75rem;
+  }
+  .home-dashboard-footer {
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* Project library — cinematic shelf from latest Stitch set */
+.project-library-summary {
+  border: 1px solid var(--border);
+  border-radius: 1.15rem;
+  background: color-mix(in oklab, var(--panel-surface) 90%, transparent);
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-panel);
+}
+.project-library-metric {
+  min-width: 0;
+  padding: 0.75rem;
+  border-right: 1px solid var(--border);
+}
+.project-library-metric:last-child {
+  border-right: 0;
+}
+
+.project-feature-card {
+  position: relative;
+  display: grid;
+  min-height: 26rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.4rem;
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+}
+.project-feature-card__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 77% 22%,
+      color-mix(in oklab, var(--foreground) 18%, transparent),
+      transparent 8rem
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--jade) 10%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #15342d, #081411 62%, #060d0b);
+}
+html[data-theme="light"] .project-feature-card__art {
+  background:
+    radial-gradient(
+      circle at 77% 22%,
+      rgba(255, 248, 215, 0.82),
+      transparent 8rem
+    ),
+    linear-gradient(
+      180deg,
+      rgba(83, 151, 122, 0.24),
+      rgba(247, 242, 225, 0.08) 58%
+    ),
+    linear-gradient(145deg, #c7d8c9, #ebe5d8 62%, #ddd6c7);
+}
+.project-feature-card__art::before,
+.project-feature-card__art::after {
+  content: "";
+  position: absolute;
+  inset-inline: -8%;
+  bottom: -1px;
+  height: 57%;
+  clip-path: polygon(
+    0 100%,
+    0 83%,
+    9% 62%,
+    18% 77%,
+    29% 36%,
+    38% 70%,
+    49% 22%,
+    59% 63%,
+    69% 43%,
+    78% 72%,
+    88% 34%,
+    100% 73%,
+    100% 100%
+  );
+}
+.project-feature-card__art::before {
+  background: #24473f;
+  opacity: 0.5;
+  transform: scaleY(0.82);
+  transform-origin: bottom;
+}
+.project-feature-card__art::after {
+  background: #08110f;
+  opacity: 0.91;
+}
+html[data-theme="light"] .project-feature-card__art::before {
+  background: #8ea99a;
+  opacity: 0.56;
+}
+html[data-theme="light"] .project-feature-card__art::after {
+  background: #627a6e;
+  opacity: 0.76;
+}
+.project-feature-card__moon {
+  position: absolute;
+  top: 3.5rem;
+  right: clamp(2rem, 8vw, 8rem);
+  width: 6.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e9e6cb;
+  box-shadow: 0 0 72px rgba(228, 232, 206, 0.18);
+  opacity: 0.7;
+}
+.project-feature-card__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 26rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--background) 94%, transparent) 0%,
+    color-mix(in oklab, var(--background) 73%, transparent) 52%,
+    transparent 100%
+  );
+}
+.project-library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.project-library-card {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 10.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--jade) 4%, transparent),
+      transparent 42%
+    ),
+    var(--panel-surface);
+  padding: 1rem;
+  box-shadow: 0 14px 40px color-mix(in oklab, black 7%, transparent);
+}
+.project-library-card:hover {
+  border-color: color-mix(in oklab, var(--jade) 36%, var(--border));
+  transform: translateY(-2px);
+}
+.project-library-card__art {
+  display: grid;
+  width: 4rem;
+  height: 5.5rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background:
+    radial-gradient(
+      circle at 65% 20%,
+      color-mix(in oklab, var(--amber-ink) 18%, transparent),
+      transparent 3rem
+    ),
+    color-mix(in oklab, var(--jade) 7%, var(--card));
+  color: var(--jade);
+}
+.project-storage-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--jade);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  padding: 1.2rem 1.3rem;
+}
+
+@media (max-width: 1023px) {
+  .project-library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .project-library-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .project-library-metric {
+    padding: 0.55rem 0.35rem;
+  }
+  .project-feature-card {
+    min-height: 23rem;
+  }
+  .project-feature-card__content {
+    min-height: 23rem;
+    padding: 1.2rem;
+  }
+  .project-library-grid {
+    grid-template-columns: 1fr;
+  }
+  .project-storage-note {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Account / identity */
+.account-cinematic-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(
+      circle at 88% 16%,
+      color-mix(in oklab, var(--jade) 11%, transparent),
+      transparent 16rem
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--amber-ink) 5%, transparent),
+      transparent 50%
+    ),
+    var(--panel-surface);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-panel);
+}
+.account-cinematic-card__portrait,
+.account-boundary-card__icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--jade) 7%, var(--card));
+}
+.account-cinematic-card__portrait {
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--jade);
+}
+.account-cinematic-card__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-cinematic-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 76%, transparent);
+  padding: 0.55rem 0.75rem;
+  color: var(--muted-foreground);
+  font:
+    600 0.58rem/1 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.account-profile-panel {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--jade);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--panel-surface) 92%, transparent);
+  padding: 1.2rem;
+  box-shadow: var(--shadow-panel);
+}
+.account-boundary-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--panel-surface) 92%, transparent);
+  padding: 1.15rem;
+  box-shadow: 0 14px 38px color-mix(in oklab, black 7%, transparent);
+}
+.account-boundary-card__icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-bottom: 1rem;
+  border-radius: 0.8rem;
+}
+.account-actions-panel {
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--amber-ink);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  padding: 1.2rem;
+}
+
+@media (max-width: 639px) {
+  .account-cinematic-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .account-cinematic-card__status {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* Ideas — sparks outside canon */
+.workspace-ideas-cinematic .ideas-filter-bar {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--panel-surface) 92%, transparent);
+  padding: 0.8rem;
+  box-shadow: 0 12px 36px color-mix(in oklab, black 6%, transparent);
+}
+.idea-story-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--amber-ink) 4%, transparent),
+      transparent 45%
+    ),
+    color-mix(in oklab, var(--panel-surface) 92%, transparent);
+  padding: 1rem 1.05rem;
+  box-shadow: 0 12px 32px color-mix(in oklab, black 6%, transparent);
+}
+.idea-story-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--amber-ink), transparent);
+  opacity: 0.6;
+}
+.idea-story-card:hover {
+  border-color: color-mix(in oklab, var(--jade) 34%, var(--border));
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--jade) 5%, transparent),
+      transparent 45%
+    ),
+    var(--panel-surface);
+  transform: translateY(-1px);
+}
+.idea-editor-panel {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(
+      circle at 86% 4%,
+      color-mix(in oklab, var(--jade) 8%, transparent),
+      transparent 15rem
+    ),
+    var(--panel-surface);
+  padding: 1rem;
+  box-shadow: var(--shadow-panel);
+}
+
+/* Authenticated application — shared Stitch Quiet Editorial treatment.
+   Landing remains outside this scope and does not render this shell class. */
+.quiet-editorial-system {
+  --radius-panel: 0.375rem;
+  --shadow-panel: none;
+  --cinematic-haze: transparent;
+  --cinematic-gold: transparent;
+  background: var(--background);
+  font-family: var(--font-sans);
+}
+
+.quiet-editorial-system::before {
+  content: none;
+}
+
+.quiet-editorial-system :where(.xianxia-sidebar) {
+  background: var(--sidebar);
+  box-shadow: none;
+}
+
+.quiet-editorial-system :where(.xianxia-sidebar a[aria-current="page"]) {
+  border-left: 2px solid var(--jade);
+  border-radius: 0.25rem;
+}
+
+.quiet-editorial-system :where(.xianxia-workspace-header, .xianxia-project-header, .immortal-project-topbar) {
+  border-color: var(--border);
+  background: var(--background);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.quiet-editorial-system :where(.xianxia-panel) {
+  border-color: var(--border);
+  border-radius: 0.375rem;
+  background: var(--card);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.quiet-editorial-system :where(.xianxia-primary-action) {
+  border-color: color-mix(in oklab, var(--jade) 54%, var(--border));
+  border-radius: 0.25rem;
+  background: var(--jade);
+  color: var(--jade-foreground);
+  box-shadow: none;
+}
+
+.quiet-editorial-system :where(.xianxia-primary-action:hover) {
+  background: color-mix(in oklab, var(--jade) 88%, black);
+  box-shadow: none;
+  transform: none;
+}
+
+.quiet-editorial-system :where(.xianxia-toolbar-control) {
+  border-radius: 0.25rem;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.quiet-editorial-system :where(.editorial-page-header) {
+  border-radius: 0.5rem;
+  background: var(--card);
+  box-shadow: none;
+}
+
+.quiet-editorial-system :where(.editorial-page-header)::after {
+  content: none;
+}
+
+.quiet-editorial-system :where(.editorial-page-title) {
+  max-width: 28ch;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  letter-spacing: -0.035em;
+}
+
+.quiet-editorial-system :where(
+  .rounded-lg.border.border-border,
+  .rounded-xl.border.border-border,
+  .rounded-md.border.border-border,
+  .editorial-list,
+  .editorial-attention,
+  .project-library-summary,
+  .project-feature-card,
+  .project-library-card,
+  .project-storage-note,
+  .account-cinematic-card,
+  .account-profile-panel,
+  .account-boundary-card,
+  .account-actions-panel,
+  .workspace-ideas-cinematic .ideas-filter-bar,
+  .idea-story-card,
+  .idea-editor-panel
+) {
+  border-radius: 0.5rem;
+  background: var(--card);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.quiet-editorial-system :where(
+  .project-feature-card__art,
+  .project-feature-card__moon
+) {
+  display: none;
+}
+
+.quiet-editorial-system :where(.project-feature-card__content) {
+  min-height: 22rem;
+  background: var(--card);
+}
+
+.quiet-editorial-system :where(.idea-story-card)::before {
+  background: var(--amber-ink);
+}
+
+.quiet-editorial-system :where(.idea-story-card:hover) {
+  background: color-mix(in oklab, var(--jade) 4%, var(--card));
+  transform: none;
+}
+
+.quiet-editorial-system :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 78%, transparent);
+  outline-offset: 2px;
+}
+
+/* Light palette values come from html[data-surface="studio"][data-theme="light"];
+   this hook only switches native control rendering. */
+html[data-theme="light"] .quiet-editorial-system {
+  color-scheme: light;
+}
+
+@media (max-width: 639px) {
+  .quiet-editorial-system :where(.editorial-page-header) {
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
+
+  .quiet-editorial-system :where(.project-feature-card__content) {
+    min-height: 17rem;
+    padding: 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   Đêm tím than — Studio/Admin design layer.
+   Every selector is scoped by :where(html[data-surface="studio"]), which adds
+   no specificity, so rules win over the older layers above by source order
+   and never reach the public reader, landing or legal pages.
+   ========================================================================== */
+
+:where(html[data-surface="studio"]) body {
+  background:
+    radial-gradient(circle at 85% -10%, var(--cinematic-haze), transparent 38rem),
+    radial-gradient(circle at 0% 100%, var(--cinematic-gold), transparent 32rem),
+    var(--background);
+  background-attachment: fixed;
+}
+
+:where(html[data-surface="studio"]) ::selection {
+  background: color-mix(in oklab, var(--indigo-ink) 34%, transparent);
+}
+
+/* Thin scrollbars that sit inside the palette. */
+:where(html[data-surface="studio"]) * {
+  scrollbar-color: color-mix(in oklab, var(--indigo-ink) 30%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+/* --- Shell ---------------------------------------------------------------- */
+:where(html[data-surface="studio"]) :is(.quiet-editorial-system, .xianxia-shell, .immortal-app-shell) {
+  background: transparent;
+}
+
+:where(html[data-surface="studio"]) :is(.xianxia-shell, .immortal-app-shell)::before {
+  content: none;
+}
+
+:where(html[data-surface="studio"]) .xianxia-sidebar {
+  border-color: var(--sidebar-border);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--indigo-ink) 7%, transparent), transparent 40%),
+    var(--sidebar-surface);
+}
+
+:where(html[data-surface="studio"]) .xianxia-sidebar a[aria-current="page"] {
+  border-left: 0;
+  border-radius: 0.5rem;
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+:where(html[data-surface="studio"]) :is(.xianxia-workspace-header, .xianxia-project-header, .immortal-project-topbar) {
+  border-color: var(--border);
+  background: var(--header-surface);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--indigo-ink) 8%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+:where(html[data-surface="studio"]) .xianxia-project-statusbar {
+  background: var(--header-surface);
+  backdrop-filter: blur(18px);
+}
+
+:where(html[data-surface="studio"]) .xianxia-project-content {
+  background: transparent;
+}
+
+/* --- Surfaces -------------------------------------------------------------- */
+:where(html[data-surface="studio"]) .xianxia-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--indigo-ink) 5%, transparent), transparent 9rem),
+    var(--card);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: none;
+}
+
+:where(html[data-surface="studio"]) .studio-panel__header {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+:where(html[data-surface="studio"]) :is(
+  .editorial-list,
+  .editorial-attention,
+  .project-library-summary,
+  .project-library-card,
+  .project-storage-note,
+  .account-cinematic-card,
+  .account-profile-panel,
+  .account-boundary-card,
+  .account-actions-panel,
+  .workspace-ideas-cinematic .ideas-filter-bar,
+  .idea-story-card,
+  .idea-editor-panel,
+  .home-author-orientation,
+  .home-featured-work,
+  .home-desk-card
+) {
+  border-color: var(--border);
+  border-radius: 0.875rem;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--indigo-ink) 4%, transparent), transparent 8rem),
+    var(--card);
+  box-shadow: var(--shadow-panel);
+}
+
+:where(html[data-surface="studio"]) :is(.editorial-list-row, .idea-story-card):hover {
+  background: color-mix(in oklab, var(--indigo-ink) 7%, var(--card));
+}
+
+:where(html[data-surface="studio"]) .editorial-page-header {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 92% 0%, color-mix(in oklab, var(--indigo-ink) 20%, transparent), transparent 22rem),
+    radial-gradient(circle at 0% 100%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 18rem),
+    var(--card);
+  box-shadow: var(--shadow-panel);
+}
+
+:where(html[data-surface="studio"]) .editorial-page-header::after {
+  content: "";
+  border-color: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+:where(html[data-surface="studio"]) :is(.editorial-kicker, .editorial-section-label) {
+  color: var(--primary);
+}
+
+:where(html[data-surface="studio"]) .editorial-page-title {
+  font-family: var(--font-literary);
+  letter-spacing: -0.035em;
+}
+
+:where(html[data-surface="studio"]) .idea-story-card::before {
+  background: linear-gradient(180deg, var(--indigo-ink), transparent);
+}
+
+/* Feature card art: a violet night sky with a gold moon. */
+:where(html[data-surface="studio"]) .project-feature-card__art {
+  display: block;
+  background:
+    radial-gradient(circle at 77% 22%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 9rem),
+    linear-gradient(180deg, color-mix(in oklab, var(--indigo-ink) 22%, transparent), transparent 60%),
+    linear-gradient(145deg, #2a2148, #15112a 62%, #0d0a1a);
+}
+:where(html[data-surface="studio"]) .project-feature-card__art::before {
+  background: #3a2f63;
+}
+:where(html[data-surface="studio"]) .project-feature-card__art::after {
+  background: #120e22;
+}
+:where(html[data-surface="studio"]) .project-feature-card__moon {
+  display: block;
+  background: #f1d79a;
+  box-shadow: 0 0 80px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+:where(html[data-surface="studio"][data-theme="light"]) .project-feature-card__art {
+  background:
+    radial-gradient(circle at 77% 22%, rgb(255 236 190 / 0.9), transparent 9rem),
+    linear-gradient(180deg, rgb(95 73 209 / 0.18), transparent 60%),
+    linear-gradient(145deg, #d9cff0, #ece6f8 62%, #e2daf3);
+}
+:where(html[data-surface="studio"][data-theme="light"]) .project-feature-card__art::before {
+  background: #a99bd6;
+}
+:where(html[data-surface="studio"][data-theme="light"]) .project-feature-card__art::after {
+  background: #7d6fb3;
+}
+:where(html[data-surface="studio"]) .project-feature-card__content {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--card) 96%, transparent) 0%,
+    color-mix(in oklab, var(--card) 74%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* --- Actions --------------------------------------------------------------- */
+:where(html[data-surface="studio"]) .xianxia-primary-action {
+  border: 1px solid color-mix(in oklab, var(--primary) 70%, transparent);
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 90%, white), var(--primary));
+  color: var(--primary-foreground);
+  box-shadow: 0 10px 24px -12px var(--primary);
+}
+:where(html[data-surface="studio"]) .xianxia-primary-action:hover {
+  background: color-mix(in oklab, var(--primary) 92%, white);
+  transform: translateY(-1px);
+}
+:where(html[data-surface="studio"]) .xianxia-toolbar-control {
+  border-radius: 0.5rem;
+  background: var(--secondary);
+  backdrop-filter: none;
+}
+:where(html[data-surface="studio"]) .xianxia-toolbar-control:hover {
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+  background: var(--accent);
+  color: var(--foreground);
+}
+:where(html[data-surface="studio"]) .novelos-theme-toggle:hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+  background: var(--accent);
+  color: var(--primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(html[data-surface="studio"]) .xianxia-primary-action:hover {
+    transform: none;
+  }
+}
+
+/* --- Form controls --------------------------------------------------------- */
+:where(html[data-surface="studio"])
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select) {
+  border-radius: 0.5rem;
+  caret-color: var(--primary);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+:where(html[data-surface="studio"]) :is(input, textarea)::placeholder {
+  color: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
+}
+:where(html[data-surface="studio"])
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):hover:not(:disabled, :focus) {
+  border-color: color-mix(in oklab, var(--indigo-ink) 35%, var(--border));
+}
+:where(html[data-surface="studio"])
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus {
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+  outline: none;
+}
+:where(html[data-surface="studio"])
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+:where(html[data-surface="studio"]) :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+  accent-color: var(--primary);
+}
+:where(html[data-surface="studio"][data-theme="light"]) select {
+  color-scheme: light;
+}
+
+/* Switch-styled checkbox used by Studio toggles. */
+.studio-switch {
+  position: relative;
+  width: 2.25rem;
+  height: 1.3rem;
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--input);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.studio-switch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: var(--muted-foreground);
+  transform: translateY(-50%);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.75, 0.2, 1),
+    background-color 160ms ease;
+}
+.studio-switch:checked {
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+  background: var(--primary);
+}
+.studio-switch:checked::after {
+  background: var(--primary-foreground);
+  transform: translate(0.95rem, -50%);
+}
+.studio-switch:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 70%, transparent);
+  outline-offset: 2px;
+}
+
+:where(html[data-surface="studio"]) :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 75%, transparent);
+  outline-offset: 2px;
+}
+
+/* --- Overlays: modals and drawers ----------------------------------------- */
+:where(html[data-surface="studio"]) .novelos-overlay-backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+}
+:where(html[data-surface="studio"]) :is(.novelos-drawer-left, .novelos-drawer-right, .novelos-drawer-bottom) {
+  border-color: var(--border);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--indigo-ink) 8%, transparent), transparent 12rem),
+    var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-overlay);
+}
+:where(html[data-surface="studio"]) .novelos-drawer-right {
+  border-radius: 1rem 0 0 1rem;
+}
+:where(html[data-surface="studio"]) .novelos-drawer-left {
+  border-radius: 0 1rem 1rem 0;
+}
+:where(html[data-surface="studio"]) .novelos-drawer-bottom {
+  border-radius: 1rem 1rem 0 0;
+}
+:where(html[data-surface="studio"]) .novelos-modal-surface {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--indigo-ink) 14%, transparent), transparent 16rem),
+    var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-overlay);
+}
+@media (max-width: 639px) {
+  :where(html[data-surface="studio"]) :is(.novelos-drawer-left, .novelos-drawer-right) {
+    border-radius: 0;
+  }
+}
+
+/* Static (non-animated) overlay pieces for dialogs that manage their own
+   motion. Token based, so they also read correctly outside the Studio. */
+.studio-scrim {
+  background: var(--scrim, rgb(0 0 0 / 0.7));
+  backdrop-filter: blur(3px);
+}
+.studio-dialog-surface {
+  border-color: var(--border);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--indigo-ink) 8%, transparent), transparent 12rem),
+    var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-overlay, 0 28px 80px rgb(0 0 0 / 0.55));
+}
+
+/* --- AI assistant launcher: a small round button in the corner so it
+   never covers row actions (Sửa/Viết) at the bottom-right of lists.
+   The text label under the spirit mark made the fixed box tall enough
+   to sit on top of the last rows; the button keeps its aria-label. --- */
+html[data-surface="studio"] .novelos-support-launcher {
+  width: 3.25rem !important;
+  height: 3.25rem !important;
+  min-width: 3.25rem !important;
+  min-height: 3.25rem !important;
+  right: 1rem !important;
+  bottom: 1rem !important;
+  opacity: 0.92;
+}
+html[data-surface="studio"] .novelos-support-launcher:hover,
+html[data-surface="studio"] .novelos-support-launcher:focus-visible {
+  opacity: 1;
+}
+html[data-surface="studio"] .novelos-support-launcher__label {
+  display: none;
+}
+html[data-surface="studio"] .novelos-support-launcher .novelos-cultivation-spirit {
+  transform: scale(0.8);
+}
+@media (max-width: 767px) {
+  /* Above the editor mobile command bar and list row actions. */
+  html[data-surface="studio"] .novelos-support-launcher {
+    right: 0.75rem !important;
+    bottom: 5.25rem !important;
+  }
+}
+
+/* --- AI assistant launcher label ------------------------------------------ */
+html[data-surface="studio"] .novelos-support-launcher__label {
+  border-color: color-mix(in oklab, var(--indigo-ink) 45%, transparent);
+  background: color-mix(in oklab, var(--indigo-ink) 18%, var(--popover));
+  color: var(--popover-foreground);
+  text-shadow: none;
+}
+html[data-surface="studio"] :is(.novelos-support-launcher:hover, .novelos-support-launcher:focus-visible) .novelos-support-launcher__label {
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+  background: color-mix(in oklab, var(--primary) 16%, var(--popover));
+  color: var(--popover-foreground);
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 35%, transparent));
+}
+
+/* --- Light-theme legibility ------------------------------------------------
+   The remapped emerald/amber/indigo/slate text utilities mix the accent with
+   white, which reads well on the night palette but drops below 4.5:1 on the
+   lavender paper. Pull them back onto the solid tokens there. */
+:where(html[data-surface="studio"][data-theme="light"]) :is(.text-emerald-50, .text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400) {
+  color: var(--jade);
+}
+:where(html[data-surface="studio"][data-theme="light"]) :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400) {
+  color: var(--amber-ink);
+}
+:where(html[data-surface="studio"][data-theme="light"]) :is(.text-indigo-100, .text-indigo-200, .text-indigo-300, .text-indigo-400) {
+  color: var(--indigo-ink);
+}
+:where(html[data-surface="studio"][data-theme="light"]) :is(.text-red-100, .text-red-200, .text-red-300, .text-red-400) {
+  color: var(--destructive);
+}
+
+/* --- Rich editor (chapter manuscript) -------------------------------------- */
+:where(html[data-surface="studio"]) .novelos-rich-editor h2 {
+  color: color-mix(in oklab, var(--indigo-ink) 55%, var(--foreground));
+}
+:where(html[data-surface="studio"]) .novelos-rich-editor blockquote {
+  border-left-color: color-mix(in oklab, var(--primary) 55%, transparent);
+}
+:where(html[data-surface="studio"]) .novelos-rich-editor:focus {
+  outline-color: color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+/* --- Tables ---------------------------------------------------------------- */
+:where(html[data-surface="studio"]) table thead th {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+:where(html[data-surface="studio"]) table tbody tr:hover {
+  background: color-mix(in oklab, var(--indigo-ink) 6%, transparent);
+}
+
+/* --- Graph / outline canvas ------------------------------------------------ */
+:where(html[data-surface="studio"]) .outline-hierarchy-canvas {
+  background-color: color-mix(in oklab, var(--card) 80%, var(--background));
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--indigo-ink) 22%, transparent) 1px,
+    transparent 1px
+  );
+}
+:where(html[data-surface="studio"]) .outline-hierarchy-selected {
+  box-shadow:
+    inset 3px 0 0 var(--primary),
+    0 10px 28px color-mix(in oklab, var(--indigo-ink) 14%, transparent);
+}
+:where(html[data-surface="studio"]) .story-graph-flow {
+  --graph-dot: color-mix(in oklab, var(--indigo-ink) 24%, transparent);
+}
+
+/* --- Author UX pass 2026-12-20: mobile reading, tap targets, launcher --- */
+.rich-markdown {
+  max-width: 72ch;
+}
+
+@media (max-width: 1279px) {
+  /* Chapter rail + context glance stacked above the manuscript and pushed
+     the prose down nearly a screen. Chapter jumping lives in the header;
+     context opens as the bottom sheet instead. */
+  .editor-chapter-rail,
+  .editor-context-glance {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Minimum 44px tap targets for author controls. The attribute selectors
+     outrank Tailwind min-h-7..10 utilities, which would otherwise win. */
+  button,
+  button[class~="min-h-7"],
+  button[class~="min-h-8"],
+  button[class~="min-h-9"],
+  button[class~="min-h-10"],
+  a[role="button"],
+  summary {
+    min-height: 2.75rem;
+  }
+  /* 16px form text stops iOS Safari auto-zoom on focus. Scoped to the
+     small-text utilities so larger editor text is never shrunk. */
+  input,
+  select,
+  textarea,
+  input[class~="text-xs"],
+  input[class~="text-sm"],
+  select[class~="text-xs"],
+  select[class~="text-sm"],
+  textarea[class~="text-xs"],
+  textarea[class~="text-sm"] {
+    font-size: 1rem;
+  }
+  /* Keep the floating AI assistant from covering Duyệt/Lưu and the last
+     lines of a chapter on phones: small round button above the safe area. */
+  .novelos-support-launcher {
+    width: 3rem !important;
+    height: 3rem !important;
+    min-height: 3rem !important;
+    right: 0.75rem !important;
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    opacity: 0.88;
+  }
+  .novelos-support-launcher__label {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .editor-mobile-commandbar {
+    padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  }
+  .editor-mobile-commandbar > * {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  .editor-manuscript-surface {
+    padding-bottom: 6rem;
+  }
+}
+
+/* --- Stitch author design system 2026-12-20 -------------------------------
+   Warm paper, cards, serif prose at 72ch, one teal accent, roomy spacing.
+   Mapped onto repo tokens above; these classes are the shared author
+   vocabulary for cards, chips, buttons and empty/error/loading states. */
+:root {
+  --author-space-xs: 0.375rem;
+  --author-space-sm: 0.75rem;
+  --author-space-md: 1.5rem;
+  --author-space-lg: 2.5rem;
+  --author-prose-width: 72ch;
+}
+.author-card {
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgb(28 28 25 / 0.05);
+}
+.author-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+.author-chip[data-selected="true"] {
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.author-btn-primary,
+.author-btn-secondary,
+.author-btn-danger {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.625rem;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.author-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.author-btn-secondary {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+.author-btn-danger {
+  border: 1px solid color-mix(in oklab, var(--destructive) 45%, transparent);
+  background: color-mix(in oklab, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+}
+.author-btn-primary:disabled,
+.author-btn-secondary:disabled,
+.author-btn-danger:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.author-empty,
+.author-error,
+.author-loading {
+  border: 1px dashed var(--border);
+  border-radius: 0.875rem;
+  background: var(--panel);
+  padding: var(--author-space-md);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.625rem;
+  text-align: center;
+}
+.author-error {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--destructive) 40%, transparent);
+  background: color-mix(in oklab, var(--destructive) 8%, var(--card));
+  color: var(--foreground);
+}
+.author-prose {
+  max-width: var(--author-prose-width);
+  font-family: var(--font-prose);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.rich-markdown {
+  line-height: 1.7;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  /* One column on phones: roomy cards, full-width primary actions. */
+  .author-card {
+    padding: 1.25rem;
+  }
+  .author-btn-primary {
+    width: 100%;
+  }
+}

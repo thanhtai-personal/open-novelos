@@ -1,0 +1,18 @@
+{
+  "name": "NovelOS",
+  "short_name": "NovelOS",
+  "description": "Story operating system for planning, writing, and governing long-form fiction.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0b1020",
+  "background_color": "#0b1020",
+  "icons": [
+    {
+      "src": "/icons/novelos-mark.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

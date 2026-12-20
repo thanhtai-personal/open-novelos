@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-translationese-cleaner-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-anti-pattern",
+    "keywords": [
+      "translationese",
+      "văn convert",
+      "dịch máy"
+    ],
+    "triggerPhrases": [
+      "translationese",
+      "văn convert",
+      "dịch máy"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "prose_revise"
+    ],
+    "writingFacets": [
+      "translationese",
+      "văn convert",
+      "dịch máy"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

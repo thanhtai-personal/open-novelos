@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-skill-orchestration-guide",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "governance",
+    "keywords": [
+      "skill orchestration",
+      "runtime stage mapping",
+      "creative workflow",
+      "authority boundary",
+      "workflow profile"
+    ],
+    "triggerPhrases": [
+      "skill workflow mapping",
+      "creative pipeline",
+      "runtime stage ownership"
+    ],
+    "negativeTriggers": [
+      "technical request",
+      "admin request",
+      "non-fiction chat"
+    ],
+    "taskTypes": [
+      "skill_update"
+    ],
+    "writingFacets": [],
+    "priority": 0
+  }
+}

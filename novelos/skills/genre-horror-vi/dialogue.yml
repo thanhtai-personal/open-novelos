@@ -1,0 +1,5 @@
+rules:
+  - "Giữ khoảng trống và thông tin lệch nhau."
+  - "Không giải thích nỗi sợ ngay khi nó xuất hiện."
+character_voice_precedence: true
+addressing_continuity: true

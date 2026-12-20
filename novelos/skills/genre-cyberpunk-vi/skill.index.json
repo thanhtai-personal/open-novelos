@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-cyberpunk-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "cyberpunk",
+      "Cyberpunk",
+      "siêu đô thị",
+      "cấy ghép",
+      "tập đoàn",
+      "lưới dữ liệu"
+    ],
+    "triggerPhrases": [
+      "cyberpunk",
+      "Cyberpunk",
+      "siêu đô thị",
+      "cấy ghép",
+      "tập đoàn",
+      "lưới dữ liệu"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "cyberpunk",
+      "cyberpunk",
+      "Cyberpunk",
+      "siêu đô thị",
+      "cấy ghép",
+      "tập đoàn",
+      "lưới dữ liệu"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "cyberpunk"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

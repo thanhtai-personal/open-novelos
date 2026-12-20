@@ -1,0 +1,5 @@
+rules:
+  - "Ưu tiên khẩu ngữ tự nhiên và khác biệt thế hệ."
+  - "Tiếng Anh chỉ giữ khi môi trường nhân vật thực sự dùng."
+character_voice_precedence: true
+addressing_continuity: true

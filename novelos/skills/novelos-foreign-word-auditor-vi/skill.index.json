@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-foreign-word-auditor-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-anti-pattern",
+    "keywords": [
+      "foreign word",
+      "tiếng Anh",
+      "Việt hóa"
+    ],
+    "triggerPhrases": [
+      "foreign word",
+      "tiếng Anh",
+      "Việt hóa"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "prose_revise"
+    ],
+    "writingFacets": [
+      "foreign word",
+      "tiếng Anh",
+      "Việt hóa"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

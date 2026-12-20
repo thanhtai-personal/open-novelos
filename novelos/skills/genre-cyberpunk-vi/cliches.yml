@@ -1,0 +1,11 @@
+patterns:
+  - "mưa neon bất tận"
+  - "tập đoàn toàn năng"
+  - "hacker thiên tài"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

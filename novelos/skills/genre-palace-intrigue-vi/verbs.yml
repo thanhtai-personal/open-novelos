@@ -1,0 +1,12 @@
+preferred:
+  - "thỉnh an"
+  - "ban"
+  - "triệu"
+  - "lui"
+  - "dò xét"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

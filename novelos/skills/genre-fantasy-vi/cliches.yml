@@ -1,0 +1,11 @@
+patterns:
+  - "ma lực cuộn trào"
+  - "định mệnh được chọn"
+  - "bóng tối thức tỉnh"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

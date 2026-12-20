@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "school-youth",
+  "cases": [
+    {
+      "id": "school-youth-rewrite-001",
+      "input": "Thanh xuân của cô bỗng trở nên rực rỡ vì nụ cười tỏa nắng của cậu.",
+      "context": "Đoạn Thanh xuân / Học đường giữ nguyên sự kiện, POV, quan hệ và outcome.",
+      "expectedOutputMode": "clean_rewrite",
+      "expectedRewrite": "Cậu đẩy vở bài tập sang trước tiếng trống. Góc giấy có một dòng: “Câu ba làm sai rồi.”",
+      "expectedDirection": "Cho tình cảm đi qua chi tiết đời học sinh cụ thể.",
+      "mustPreserve": [
+        "canon",
+        "event_order",
+        "pov_knowledge",
+        "character_relationships",
+        "scene_outcome"
+      ],
+      "mustNotAdd": [
+        "new_event",
+        "new_worldbuilding",
+        "new_motive"
+      ],
+      "blockers": [
+        "đổi nghĩa sự kiện",
+        "đổi giọng nhân vật",
+        "thêm dữ kiện ngoài context"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    },
+    {
+      "id": "school-youth-no-change-001",
+      "input": "Cậu đẩy vở bài tập sang trước tiếng trống. Góc giấy có một dòng: “Câu ba làm sai rồi.”",
+      "context": "Đoạn Thanh xuân / Học đường đã tự nhiên, đúng genre và không cần sửa để tạo khác biệt.",
+      "expectedOutputMode": "no_change",
+      "mustPreserve": [
+        "toàn bộ câu",
+        "nhịp câu",
+        "nghĩa",
+        "pov_knowledge"
+      ],
+      "mustNotAdd": [
+        "mỹ từ",
+        "giải thích",
+        "thuật ngữ mới"
+      ],
+      "blockers": [
+        "rewrite không có lỗi cụ thể",
+        "thay từ đồng nghĩa cơ học"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    }
+  ]
+}

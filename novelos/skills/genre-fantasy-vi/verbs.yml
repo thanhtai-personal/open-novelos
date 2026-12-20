@@ -1,0 +1,12 @@
+preferred:
+  - "triệu hồi"
+  - "niệm chú"
+  - "khắc"
+  - "giải ấn"
+  - "biến hóa"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

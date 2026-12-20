@@ -1,0 +1,8 @@
+patterns:
+  - "technobabble không có hệ quả"
+  - "dùng tiếng Anh khi có từ Việt rõ"
+preserve:
+  - "canon"
+  - "project_glossary"
+  - "character_voice"
+  - "scene_semantics"

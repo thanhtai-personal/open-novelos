@@ -1,0 +1,42 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "novelos-author",
+  "version": "1.0.0",
+  "description": "Authoring workflows and session controls for NovelOS story projects.",
+  "author": {
+    "name": "NovelOS",
+    "url": "https://example.com"
+  },
+  "homepage": "https://example.com",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "NovelOS",
+        "shortDescription": "Write and manage NovelOS",
+        "longDescription": "Plan, draft, revise, review, and manage NovelOS story projects directly through connected tools with live Cloud authority and explicit approval boundaries. Show Author Hub on first NovelOS use in each conversation.",
+        "developerName": "NovelOS",
+        "category": "Creativity",
+        "capabilities": [
+          "Direct project selection",
+          "Story planning",
+          "Chapter drafting",
+          "Continuity checks",
+          "Review actions"
+        ],
+        "websiteURL": "https://example.com",
+        "privacyPolicyURL": "https://example.com",
+        "termsOfServiceURL": "https://example.com",
+        "supportURL": "https://example.com",
+        "defaultPrompt": [
+          "Open my NovelOS Author Hub and show my accessible story projects.",
+          "Help me expand the next level of my current NovelOS outline.",
+          "Draft the next chapter from the approved story state and save it for review."
+        ],
+        "brandColor": "#267B5C",
+        "brandColorDark": "#96D5B8",
+        "composerIcon": "./assets/novelos-mark.png",
+        "logo": "./assets/novelos-mark.png"
+      }
+    }
+  }
+}

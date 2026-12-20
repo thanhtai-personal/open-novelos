@@ -1,0 +1,8 @@
+patterns:
+  - "nhồi Hán-Việt"
+  - "cổ hóa mọi lời kể"
+preserve:
+  - "canon"
+  - "project_glossary"
+  - "character_voice"
+  - "scene_semantics"

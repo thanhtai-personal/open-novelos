@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-romance-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "romance",
+      "Ngôn tình / Romance",
+      "rung động",
+      "tin cậy",
+      "khoảng cách",
+      "hẹn hò"
+    ],
+    "triggerPhrases": [
+      "romance",
+      "Ngôn tình / Romance",
+      "rung động",
+      "tin cậy",
+      "khoảng cách",
+      "hẹn hò"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "romance",
+      "romance",
+      "Ngôn tình / Romance",
+      "rung động",
+      "tin cậy",
+      "khoảng cách",
+      "hẹn hò"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "romance"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

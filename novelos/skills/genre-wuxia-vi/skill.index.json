@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-wuxia-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "wuxia",
+      "Kiếm hiệp",
+      "giang hồ",
+      "võ lâm",
+      "nội lực",
+      "khinh công"
+    ],
+    "triggerPhrases": [
+      "wuxia",
+      "Kiếm hiệp",
+      "giang hồ",
+      "võ lâm",
+      "nội lực",
+      "khinh công"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "wuxia",
+      "wuxia",
+      "Kiếm hiệp",
+      "giang hồ",
+      "võ lâm",
+      "nội lực",
+      "khinh công"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "wuxia"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

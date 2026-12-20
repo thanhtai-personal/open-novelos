@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "xianxia",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "tu luyện",
+      "meaning": "rèn luyện thân, tâm hoặc năng lực theo hệ thống sức mạnh của thế giới truyện",
+      "register": "neutral-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "hanVietCharacters": [
+        {
+          "character": "修",
+          "reading": "tu",
+          "pinyin": "*"
+        },
+        {
+          "character": "練",
+          "reading": "luyện",
+          "pinyin": "*"
+        }
+      ],
+      "sourceProvenance": [
+        "novelos-internal-curation",
+        "hanviet-pinyin-wordlist"
+      ]
+    },
+    {
+      "term": "linh lực",
+      "meaning": "năng lượng siêu nhiên vận hành theo quy tắc đã được canon xác lập",
+      "register": "neutral-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "hanVietCharacters": [
+        {
+          "character": "靈",
+          "reading": "linh",
+          "pinyin": "*"
+        },
+        {
+          "character": "力",
+          "reading": "lực",
+          "pinyin": "*"
+        }
+      ],
+      "sourceProvenance": [
+        "novelos-internal-curation",
+        "hanviet-pinyin-wordlist"
+      ]
+    },
+    {
+      "term": "cảnh giới",
+      "meaning": "mốc năng lực hoặc trạng thái tu luyện có điều kiện và giới hạn rõ",
+      "register": "neutral-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "hanVietCharacters": [
+        {
+          "character": "境",
+          "reading": "cảnh",
+          "pinyin": "*"
+        },
+        {
+          "character": "界",
+          "reading": "giới",
+          "pinyin": "*"
+        }
+      ],
+      "sourceProvenance": [
+        "novelos-internal-curation",
+        "hanviet-pinyin-wordlist"
+      ]
+    },
+    {
+      "term": "tông môn",
+      "meaning": "tổ chức truyền thừa gồm môn quy, quan hệ thầy trò và nguồn lực chung",
+      "register": "neutral-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "hanVietCharacters": [
+        {
+          "character": "宗",
+          "reading": "tông",
+          "pinyin": "zong1"
+        },
+        {
+          "character": "門",
+          "reading": "môn",
+          "pinyin": "*"
+        }
+      ],
+      "sourceProvenance": [
+        "novelos-internal-curation",
+        "hanviet-pinyin-wordlist"
+      ]
+    },
+    {
+      "term": "pháp bảo",
+      "meaning": "vật phẩm siêu nhiên có công dụng, điều kiện dùng và giới hạn riêng",
+      "register": "neutral-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "hanVietCharacters": [
+        {
+          "character": "法",
+          "reading": "pháp",
+          "pinyin": "*"
+        },
+        {
+          "character": "寶",
+          "reading": "bảo",
+          "pinyin": "bao3"
+        }
+      ],
+      "sourceProvenance": [
+        "novelos-internal-curation",
+        "hanviet-pinyin-wordlist"
+      ]
+    },
+    {
+      "term": "kiếm ý",
+      "meaning": "ý niệm hoặc lĩnh ngộ gắn với kiếm, không đồng nghĩa mọi loại kiếm khí",
+      "register": "neutral-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "hanVietCharacters": [
+        {
+          "character": "劍",
+          "reading": "kiếm",
+          "pinyin": "*"
+        },
+        {
+          "character": "意",
+          "reading": "ý",
+          "pinyin": "yi4"
+        }
+      ],
+      "sourceProvenance": [
+        "novelos-internal-curation",
+        "hanviet-pinyin-wordlist"
+      ]
+    }
+  ]
+}

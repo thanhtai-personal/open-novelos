@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "game-system",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "nhiệm vụ",
+      "meaning": "Từ gợi ý cho Game/System; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "dual-ui-narrative",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "kỹ năng",
+      "meaning": "Từ gợi ý cho Game/System; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "dual-ui-narrative",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thuộc tính",
+      "meaning": "Từ gợi ý cho Game/System; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "dual-ui-narrative",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "hồi chiêu",
+      "meaning": "Từ gợi ý cho Game/System; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "dual-ui-narrative",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "phần thưởng",
+      "meaning": "Từ gợi ý cho Game/System; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "dual-ui-narrative",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "điều kiện",
+      "meaning": "Từ gợi ý cho Game/System; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "dual-ui-narrative",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

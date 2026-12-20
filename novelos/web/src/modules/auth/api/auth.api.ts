@@ -1,0 +1,2 @@
+import { completeGoogleOAuth, getCurrentUser, initializeAuth, loadAuthSession, requestAuthorAccess, signInWithPassword, signOut, startGoogleOAuth, updateProfile, uploadProfileImage } from "@/modules/auth/infrastructure/auth.gateway";
+export const authApi = { loadSession: loadAuthSession, initialize: initializeAuth, getCurrentUser, startGoogleOAuth, signInWithPassword, completeGoogleOAuth, signOut, updateProfile, uploadProfileImage, requestAuthorAccess } as const;

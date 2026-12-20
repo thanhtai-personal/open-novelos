@@ -1,0 +1,5 @@
+rules:
+  - "Áp lực nguồn lực phải hiện trong lựa chọn."
+  - "Niềm tin thay đổi cách xưng hô và chia sẻ thông tin."
+character_voice_precedence: true
+addressing_continuity: true

@@ -1,0 +1,11 @@
+motifs:
+  - "cửa cuốn"
+  - "bồn nước"
+  - "đèn pin"
+  - "đường bỏ hoang"
+  - "máy phát"
+max_repeat_per_chapter: 2
+recent_usage_window: 8
+cliche_penalty: 0.25
+character_specific_imagery: true
+location_specific_imagery: true

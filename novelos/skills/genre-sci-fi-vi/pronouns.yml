@@ -1,0 +1,5 @@
+patterns:
+  - "tôi/anh/chị"
+  - "chức danh nhiệm vụ"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

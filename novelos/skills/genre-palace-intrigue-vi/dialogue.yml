@@ -1,0 +1,5 @@
+rules:
+  - "Lời ngoài lễ phép, ý ngầm nằm ở quyền lợi."
+  - "Xưng hô đổi theo công khai hoặc riêng tư."
+character_voice_precedence: true
+addressing_continuity: true

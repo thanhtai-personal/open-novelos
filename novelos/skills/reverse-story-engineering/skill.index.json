@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-reverse-story-engineering",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "CONTINUITY",
+    "keywords": ["reverse story engineering", "existing chapters", "import manuscript", "reconstruct outline", "evidence extraction"],
+    "triggerPhrases": ["import an existing novel", "reconstruct canon from chapters", "build an outline from prose"],
+    "negativeTriggers": ["write a new story from scratch", "proofread one paragraph"],
+    "taskTypes": ["reverse_engineering", "import_story_chapters", "outline_regeneration", "canon_edit"],
+    "writingFacets": ["provenance", "continuity", "outline_navigation", "graph_integrity"],
+    "priority": 80
+  }
+}

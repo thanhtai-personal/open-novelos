@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-urban-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "urban",
+      "Đô thị",
+      "chung cư",
+      "văn phòng",
+      "ngõ",
+      "ca làm"
+    ],
+    "triggerPhrases": [
+      "urban",
+      "Đô thị",
+      "chung cư",
+      "văn phòng",
+      "ngõ",
+      "ca làm"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "urban",
+      "urban",
+      "Đô thị",
+      "chung cư",
+      "văn phòng",
+      "ngõ",
+      "ca làm"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "urban"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "@novelos/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "dev": "node start.mjs",
+    "prebuild": "node scripts/build-author-plugin-skills-zip.mjs",
+    "build": "vite build --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts",
+    "test:ui": "playwright test",
+    "test:ui:headed": "playwright test --headed",
+    "test:ui:install": "playwright install chromium",
+    "test:ui:report": "playwright show-report",
+    "test:i18n": "node --test src/shared/i18n/locale-policy.test.mjs src/shared/i18n/catalog.test.mjs src/shared/i18n/source-localization-coverage.test.mjs src/shared/security/content-security-policy.test.mjs src/shared/security/browser-sensitive-storage.test.mjs src/shared/security/server-response-security.test.mjs src/modules/help-assistant/presentation/floating-position.test.mjs src/modules/help-assistant/presentation/assistant-launcher.test.mjs src/modules/analytics/domain/analytics-browser-policy.test.mjs",
+    "test:mcp-contracts": "node --test src/modules/auth/presentation/chatgpt-app-placement.test.mjs src/modules/auth/presentation/oauth-consent-security.test.mjs",
+    "test:ai-crawler": "node --test src/shared/security/ai-crawler-landing.test.mjs",
+    "test:landing": "node --test src/modules/auth/domain/landing-parallax.test.mjs src/modules/auth/presentation/landing-core-promise.test.mjs src/modules/auth/presentation/auth-google-only.test.mjs src/modules/auth/presentation/landing-office-integration.test.mjs",
+    "test:analytics": "node --test src/modules/analytics/domain/analytics-browser-policy.test.mjs src/modules/analytics/domain/analytics-route-policy.test.mjs",
+    "test:authoring-ai-policy": "node --test src/modules/authoring/domain/author-ai-response-policy.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:ux": "node --test src/modules/auth/domain/studio-access-policy.test.mjs src/modules/studio/domain/workspace-shell-route-policy.test.mjs src/modules/admin-overview/domain/admin-overview-metrics.test.mjs src/modules/admin-users/presentation/admin-users-ux.test.mjs src/modules/admin-settings/presentation/admin-landing-settings.test.mjs src/modules/auth/presentation/pages/admin-gpt-security-ux.test.mjs src/modules/admin-docs/presentation/admin-docs-ux.test.mjs src/modules/studio/presentation/admin-prd-regression.test.mjs src/modules/analytics/domain/admin-analytics-range.test.mjs src/modules/analytics/presentation/admin-analytics-ux.test.mjs src/modules/admin-skills/presentation/admin-skills-ux.test.mjs src/modules/workspace-sync/presentation/admin-projects-ux.test.mjs src/modules/studio/domain/studio-navigation-layout.test.mjs src/modules/studio/domain/project-tool-directory.test.mjs src/modules/authoring/domain/linked-writing-context.test.mjs src/modules/studio/presentation/components/WorkspaceShell.test.mjs src/modules/cloud-workspace/presentation/components/CloudStudioShell.test.mjs src/modules/cloud-workspace/domain/cloud-editor-navigation.test.mjs src/modules/reviews/domain/review-approval-policy.test.mjs src/modules/studio/presentation/components/AuthorWorkflowUxRegression.test.mjs",
+    "test:creative-office": "node --test src/modules/creative-office/domain/workflow-engine.test.mjs src/modules/creative-office/domain/workflow-definitions.test.mjs src/modules/creative-office/domain/workflow-store.test.mjs src/modules/creative-office/world/office-layout.test.mjs src/modules/creative-office/presentation/OfficeCanvas.simulation.test.mjs src/modules/creative-office/audio/sound-effects.test.mjs src/modules/creative-office/adapters/ambient-driver.test.mjs src/modules/creative-office/workers/office-sprites.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.115.0",
+    "@tailwindcss/vite": "^4.2.1",
+    "@tanstack/react-query": "^5.83.0",
+    "@tanstack/react-router": "^1.170.41",
+    "@tanstack/react-start": "^1.168.60",
+    "@tanstack/router-plugin": "^1.168.42",
+    "@xyflow/react": "^12.11.2",
+    "lucide-react": "^0.575.0",
+    "mammoth": "^1.12.1",
+    "mobx": "^7.0.0",
+    "mobx-react-lite": "^5.0.0",
+    "phaser": "^3.90.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.16.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "js-yaml": "4.3.2",
+    "jszip": "^3.10.1",
+    "nitro": "3.0.260603-beta",
+    "tailwindcss": "^4.2.1",
+    "typescript": "^5.8.3",
+    "vite": "^8.0.16"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "0.9.12",
+    "js-yaml": "4.3.2"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

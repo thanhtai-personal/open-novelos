@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "horror",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "dấu tích",
+      "meaning": "Từ gợi ý cho Kinh dị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "restrained-sensory",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "ám ảnh",
+      "meaning": "Từ gợi ý cho Kinh dị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "restrained-sensory",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "dị vật",
+      "meaning": "Từ gợi ý cho Kinh dị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "restrained-sensory",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tiếng động",
+      "meaning": "Từ gợi ý cho Kinh dị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "restrained-sensory",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "bóng tối",
+      "meaning": "Từ gợi ý cho Kinh dị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "restrained-sensory",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "cấm kỵ",
+      "meaning": "Từ gợi ý cho Kinh dị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "restrained-sensory",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

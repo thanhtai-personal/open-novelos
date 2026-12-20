@@ -1,0 +1,5 @@
+rules:
+  - "Tự nhiên theo tuổi và vùng miền đã định."
+  - "Không ép tiếng lóng đang thịnh hành vào mọi câu."
+character_voice_precedence: true
+addressing_continuity: true

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-emotional-showing-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "nội tâm",
+      "cảm xúc",
+      "showing"
+    ],
+    "triggerPhrases": [
+      "nội tâm",
+      "cảm xúc",
+      "showing"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "nội tâm",
+      "cảm xúc",
+      "showing"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

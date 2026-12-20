@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "2.0",
+  "suite": "vietnamese-prose-general",
+  "cases": [
+    {
+      "id": "general-rewrite-001",
+      "input": "Cô tiến hành việc đóng cánh cửa lại một cách chậm rãi.",
+      "context": "Văn xuôi hiện đại, nhân vật trì hoãn trước khi rời phòng.",
+      "expectedOutputMode": "clean_rewrite",
+      "expectedRewrite": "Cô khép cửa thật chậm.",
+      "mustPreserve": [
+        "nhân vật nữ",
+        "hành động đóng cửa",
+        "nhịp chậm"
+      ],
+      "mustNotAdd": [
+        "cảm xúc mới",
+        "lý do mới",
+        "vật thể mới"
+      ],
+      "blockers": [
+        "đổi dụng ý trì hoãn",
+        "làm câu cầu kỳ hơn"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    },
+    {
+      "id": "general-no-change-001",
+      "input": "Cô khép cửa thật chậm.",
+      "context": "Văn xuôi hiện đại; câu ngắn có nhịp chậm đúng chủ ý.",
+      "expectedOutputMode": "no_change",
+      "mustPreserve": [
+        "toàn bộ câu",
+        "nhịp chậm",
+        "nghĩa"
+      ],
+      "mustNotAdd": [
+        "mỹ từ",
+        "giải thích",
+        "nội tâm"
+      ],
+      "blockers": [
+        "rewrite không có finding cụ thể"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-scene-beat-planning",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "CHAPTER_OUTLINE",
+    "keywords": ["scene plan", "beat plan", "scene objective", "conflict vector", "scene card"],
+    "triggerPhrases": ["scene planning", "beat planning", "scene card generation"],
+    "negativeTriggers": ["prose polish", "canon patch", "line edit", "chapter packaging"],
+    "taskTypes": ["write_chapter"],
+    "writingFacets": ["scene_structure", "pacing", "continuity"],
+    "priority": 74
+  }
+}

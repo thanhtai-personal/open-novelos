@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "mystery",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "hiện trường",
+      "meaning": "không gian liên quan trực tiếp tới sự việc đang được điều tra",
+      "register": "precise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "lời khai",
+      "meaning": "thông tin một người cung cấp, cần đối chiếu thay vì mặc nhiên coi là sự thật",
+      "register": "precise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "chứng cứ",
+      "meaning": "dữ liệu hoặc vật chứng có thể được kiểm tra và liên hệ với giả thuyết",
+      "register": "precise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "động cơ",
+      "meaning": "lý do có thể thúc đẩy hành vi nhưng không tự nó chứng minh thủ phạm",
+      "register": "precise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "ngoại phạm",
+      "meaning": "căn cứ cho thấy một người ở nơi khác vào thời điểm liên quan",
+      "register": "precise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "dấu vết",
+      "meaning": "chi tiết còn lại có thể quan sát, thu thập hoặc đối chiếu",
+      "register": "precise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

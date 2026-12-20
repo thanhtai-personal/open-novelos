@@ -1,0 +1,8 @@
+patterns:
+  - "spam bảng trạng thái"
+  - "con số thay toàn bộ cảm giác"
+preserve:
+  - "canon"
+  - "project_glossary"
+  - "character_voice"
+  - "scene_semantics"

@@ -1,0 +1,11 @@
+patterns:
+  - "công nghệ vượt ngoài hiểu biết"
+  - "tia sáng chói lòa"
+  - "AI bỗng có cảm xúc"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

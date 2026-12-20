@@ -1,0 +1,15 @@
+export function slugify(value: unknown): string;
+export function headingTitle(content: string, fallback?: string): string;
+export function boldField(content: string, label: string): string;
+export function commaList(value: unknown): string[];
+export function frontmatter(content: string): Record<string, string>;
+export function stripFrontmatter(content: string): string;
+export function basename(sourceRef: string): string;
+export function extname(sourceRef: string): string;
+export function basenameWithoutExtension(sourceRef: string): string;
+export function normalizeMarkdown(content: string): string;
+export function readNovelOsSyncId(content: string): string | null;
+export function upsertNovelOsSyncId(content: string, syncId: string): string;
+export function stripNovelOsSyncId(content: string): string;
+export function isSafeWorkspacePath(value: string): boolean;
+export function mapIdeaStatus(status: unknown): string;

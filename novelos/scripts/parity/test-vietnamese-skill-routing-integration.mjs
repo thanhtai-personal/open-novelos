@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {workflowSkillBodies,workflowSkillEntrypoints} from '../../engine/lib/story-runtime.mjs';
+import {composeVietnameseSkillRoute} from '../../engine/lib/vietnamese-skill-runtime.mjs';
+const options={outputLanguage:'vi',query:'Cảnh giao thủ bên đại điện',primaryGenre:'xianxia',writingFacets:['combat','sect_scenery']};
+const routed=workflowSkillEntrypoints('write_chapter',options);
+const bodies=workflowSkillBodies('write_chapter',options);
+assert.ok(routed.includes('@novelos/skills/vietnamese-native-prose/SKILL.md'));
+assert.ok(routed.includes('@novelos/skills/action-combat/SKILL.md'));
+assert.ok(bodies.includes('@novelos/skills/genre-xianxia-vi/SKILL.md'));
+assert.ok(bodies.includes('@novelos/skills/action-combat/SKILL.md'));
+assert.ok(!bodies.some(p=>/vietnamese-native-prose|vietnamese-prose-core|translationese-cleaner/.test(p)));
+assert.ok(bodies.length<=4,'Reduce Writer hydration without reducing source facts');
+const composition=composeVietnameseSkillRoute({taskType:'write_chapter',...options});
+assert.equal(composition.finalMutatingStage,'VIETNAMESE_FINAL');
+assert.equal(composition.capabilities.at(-1)?.stages.at(-1),'vietnamese_final');
+const english=workflowSkillEntrypoints('write_chapter',{outputLanguage:'en'});
+assert.ok(!english.includes('@novelos/skills/vietnamese-native-prose/SKILL.md'));
+console.log(JSON.stringify({ok:true,contract:'vietnamese-skill-routing-integration',routed:routed.length,bodies:bodies.length}));

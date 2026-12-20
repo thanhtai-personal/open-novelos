@@ -1,0 +1,12 @@
+preferred:
+  - "đối chiếu"
+  - "khoanh vùng"
+  - "lật lại"
+  - "ghi nhận"
+  - "suy luận"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

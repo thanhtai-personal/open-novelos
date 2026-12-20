@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "classical",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "canh giờ",
+      "meaning": "đơn vị hoặc mốc thời gian trong bối cảnh tiền hiện đại",
+      "register": "classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thư phòng",
+      "meaning": "phòng đọc, viết hoặc làm việc của nhân vật trong gia trạch",
+      "register": "classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "đình viện",
+      "meaning": "khoảng sân và kiến trúc sân vườn thuộc một khu nhà",
+      "register": "classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thiếp mời",
+      "meaning": "văn thư ngắn dùng để mời theo nghi thức của bối cảnh",
+      "register": "classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "gia quy",
+      "meaning": "quy tắc nội bộ chi phối thành viên của một gia đình hoặc dòng họ",
+      "register": "classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "lễ chế",
+      "meaning": "hệ thống nghi lễ và trật tự ứng xử của xã hội được miêu tả",
+      "register": "classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

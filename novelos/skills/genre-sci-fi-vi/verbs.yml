@@ -1,0 +1,12 @@
+preferred:
+  - "hiệu chỉnh"
+  - "mô phỏng"
+  - "đồng bộ"
+  - "giải mã"
+  - "cô lập"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

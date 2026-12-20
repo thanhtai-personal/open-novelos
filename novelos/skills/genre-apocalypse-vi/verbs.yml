@@ -1,0 +1,12 @@
+preferred:
+  - "lục soát"
+  - "gia cố"
+  - "chia khẩu phần"
+  - "ẩn nấp"
+  - "di tản"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

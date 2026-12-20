@@ -1,0 +1,12 @@
+preferred:
+  - "chạm"
+  - "né"
+  - "ngập ngừng"
+  - "đợi"
+  - "giữ lại"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

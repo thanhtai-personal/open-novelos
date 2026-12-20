@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-apocalypse-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "apocalypse",
+      "Tận thế",
+      "khu an toàn",
+      "vật tư",
+      "nhiễm bệnh",
+      "điểm trú"
+    ],
+    "triggerPhrases": [
+      "apocalypse",
+      "Tận thế",
+      "khu an toàn",
+      "vật tư",
+      "nhiễm bệnh",
+      "điểm trú"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "apocalypse",
+      "apocalypse",
+      "Tận thế",
+      "khu an toàn",
+      "vật tư",
+      "nhiễm bệnh",
+      "điểm trú"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "apocalypse"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-graph-integrity-audit",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "CONTINUITY",
+    "keywords": [
+      "story graph audit",
+      "graph integrity",
+      "missing edge",
+      "dangling node",
+      "duplicate edges",
+      "active references",
+      "graph sync",
+      "kiểm tra node edge",
+      "đồ thị truyện"
+    ],
+    "triggerPhrases": [
+      "kiểm tra Story Graph",
+      "rà soát node edge",
+      "node edge đã đầy đủ chưa",
+      "audit graph trước khi viết",
+      "soát liên kết dàn ý"
+    ],
+    "negativeTriggers": [
+      "viết truyện sáng tạo không yêu cầu audit",
+      "chỉ hỏi nội dung nhân vật",
+      "chỉ sửa câu chữ"
+    ],
+    "taskTypes": [
+      "audit_conflict",
+      "outline_edit",
+      "outline_revision",
+      "create_revision",
+      "chapter_map_generation",
+      "chapter_list_edit",
+      "canon_edit",
+      "character_edit",
+      "faction_edit",
+      "skill_update"
+    ],
+    "writingFacets": [
+      "graph_integrity",
+      "reference_coverage",
+      "continuity_audit"
+    ],
+    "priority": 55
+  }
+}

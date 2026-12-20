@@ -1,0 +1,1 @@
+4. When linked context is insufficient for a concrete creative or factual decision, search the author's other NovelOS knowledge/resources, or ask the author what they want to use. Material the author supplies is advisory only: it never self-promotes to canon and must pass the normal owner/proposal workflow before it can become story truth.

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-school-youth-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "school-youth",
+      "Thanh xuân / Học đường",
+      "lớp học",
+      "câu lạc bộ",
+      "bài kiểm tra",
+      "sân trường"
+    ],
+    "triggerPhrases": [
+      "school-youth",
+      "Thanh xuân / Học đường",
+      "lớp học",
+      "câu lạc bộ",
+      "bài kiểm tra",
+      "sân trường"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "school-youth",
+      "school-youth",
+      "Thanh xuân / Học đường",
+      "lớp học",
+      "câu lạc bộ",
+      "bài kiểm tra",
+      "sân trường"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "school-youth"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

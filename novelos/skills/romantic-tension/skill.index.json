@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.1",
+  "name": "romantic-tension",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "romance",
+      "emotional_subtext"
+    ],
+    "triggerPhrases": [
+      "romance",
+      "emotional_subtext"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "romance",
+      "emotional_subtext"
+    ],
+    "priority": 78,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

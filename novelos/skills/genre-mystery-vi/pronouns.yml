@@ -1,0 +1,5 @@
+patterns:
+  - "tôi/anh/chị"
+  - "điều tra viên/nhân chứng"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

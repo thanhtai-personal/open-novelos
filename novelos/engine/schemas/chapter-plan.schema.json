@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Chapter Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "kind",
+    "status",
+    "chapter",
+    "title",
+    "summary",
+    "purpose",
+    "beats",
+    "ending",
+    "constraints",
+    "continuityChecks",
+    "avoid",
+    "outlineNodeIds",
+    "canonNodeIds",
+    "sourceRefs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "kind": {
+      "const": "chapter-plan"
+    },
+    "status": {
+      "enum": [
+        "proposal",
+        "approved"
+      ]
+    },
+    "chapter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pov": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ending": {
+      "type": "string"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "continuityChecks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "avoid": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outlineNodeIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+      },
+      "description": "Optional candidate outline envelope. Empty is valid for no-outline/freeform writing; linked-list/readiness checks are warnings, not write permission."
+    },
+    "sourceRefs": {
+      "type": "object",
+      "required": [
+        "characters",
+        "world",
+        "canon"
+      ],
+      "properties": {
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "world": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "canon": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "Derived file provenance for canonNodeIds only. Primary relationships are graph edges."
+    },
+    "authorInstruction": {
+      "type": "string"
+    },
+    "knowledgeVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sourceTaskId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "approvedAt": {
+      "type": "string"
+    },
+    "canonNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Candidate canon graph nodes derived directly from the retained outline arc node(s); caller does not author this list independently."
+    },
+    "workflowWarnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Non-blocking planning/readiness diagnostics."
+    }
+  },
+  "additionalProperties": true
+}

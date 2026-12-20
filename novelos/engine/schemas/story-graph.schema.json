@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Unified Story Node-Edge Graph",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "status",
+    "counts",
+    "coverage",
+    "linkedLists",
+    "issues",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "healthy",
+        "warning",
+        "error",
+        "unknown"
+      ]
+    },
+    "counts": {
+      "type": "object"
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "indexedSourceFiles",
+        "sourceNodes",
+        "ungraphedSourceFiles",
+        "pendingSemanticMigrations"
+      ],
+      "properties": {
+        "indexedSourceFiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceNodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ungraphedSourceFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pendingSemanticMigrations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "linkedLists": {
+      "type": "object",
+      "required": [
+        "outline",
+        "chapter"
+      ],
+      "properties": {
+        "outline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "nodeCount",
+              "headIds",
+              "tailIds",
+              "nodeIds"
+            ]
+          }
+        },
+        "chapter": {
+          "type": "object",
+          "required": [
+            "nodeCount",
+            "headIds",
+            "tailIds",
+            "nodeIds"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "subtype",
+          "label",
+          "status",
+          "provenance",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subtype": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

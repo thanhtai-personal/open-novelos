@@ -1,0 +1,2 @@
+import { authApi } from "@/modules/auth/api/auth.api";
+export const authService = { loadSession: authApi.loadSession, initialize: authApi.initialize, getCurrentUser: authApi.getCurrentUser, startGoogleOAuth: authApi.startGoogleOAuth, signInWithPassword: authApi.signInWithPassword, completeGoogleOAuth: authApi.completeGoogleOAuth, signOut: authApi.signOut, updateProfile: authApi.updateProfile, uploadProfileImage: authApi.uploadProfileImage, requestAuthorAccess: authApi.requestAuthorAccess } as const;

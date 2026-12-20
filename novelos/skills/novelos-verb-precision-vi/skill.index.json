@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-verb-precision-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "động từ",
+      "verb precision",
+      "miêu tả"
+    ],
+    "triggerPhrases": [
+      "động từ",
+      "verb precision",
+      "miêu tả"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "động từ",
+      "verb precision",
+      "miêu tả"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

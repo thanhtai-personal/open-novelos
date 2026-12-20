@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Novel OS Job Request",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "type",
+    "status",
+    "skill",
+    "prompt",
+    "createdAt"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "pending",
+        "running",
+        "completed",
+        "failed"
+      ]
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "urgent"
+      ]
+    },
+    "inputFiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outputFiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

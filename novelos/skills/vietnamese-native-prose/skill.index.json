@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-vietnamese-native-prose",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "STYLE",
+    "keywords": [
+      "Vietnamese prose",
+      "xưng hô",
+      "register",
+      "native Vietnamese",
+      "văn xuôi tiếng Việt"
+    ],
+    "triggerPhrases": [
+      "final Vietnamese fiction",
+      "Vietnamese prose quality",
+      "native Vietnamese pass",
+      "Vietnamese outline",
+      "human-facing outline prose"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical request",
+      "non-fiction chat"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "outline_generation",
+      "outline_edit",
+      "create_outline_proposal",
+      "outline_revision",
+      "outline_regeneration",
+      "outline_rewrite",
+      "create_revision",
+      "chapter_list_edit",
+      "chapter_map_generation"
+    ],
+    "writingFacets": [
+      "vietnamese",
+      "dialogue",
+      "relationship",
+      "prose_rhythm"
+    ],
+    "priority": 95,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+patterns:
+  - "trộn thuật ngữ Đông Tây vô chủ ý"
+  - "phép thuật giải quyết mọi giá phải trả"
+preserve:
+  - "canon"
+  - "project_glossary"
+  - "character_voice"
+  - "scene_semantics"

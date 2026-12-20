@@ -1,0 +1,6 @@
+patterns:
+  - "thần thiếp/bệ hạ"
+  - "nô tỳ/nương nương"
+  - "bổn cung/ngươi"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

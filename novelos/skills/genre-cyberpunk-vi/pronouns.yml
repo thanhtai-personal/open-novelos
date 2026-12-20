@@ -1,0 +1,6 @@
+patterns:
+  - "tôi/cậu"
+  - "tao/mày theo voice"
+  - "mã hiệu"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

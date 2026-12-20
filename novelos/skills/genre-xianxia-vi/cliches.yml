@@ -1,0 +1,11 @@
+patterns:
+  - "một tia dị sắc lóe qua"
+  - "uy áp khủng bố"
+  - "đồng tử co rút"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

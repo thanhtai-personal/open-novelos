@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-fantasy-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "fantasy",
+      "Huyền huyễn / Fantasy",
+      "ma lực",
+      "khế ước",
+      "huyết mạch",
+      "phù văn"
+    ],
+    "triggerPhrases": [
+      "fantasy",
+      "Huyền huyễn / Fantasy",
+      "ma lực",
+      "khế ước",
+      "huyết mạch",
+      "phù văn"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "fantasy",
+      "fantasy",
+      "Huyền huyễn / Fantasy",
+      "ma lực",
+      "khế ước",
+      "huyết mạch",
+      "phù văn"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "fantasy"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

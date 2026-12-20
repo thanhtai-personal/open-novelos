@@ -1,0 +1,11 @@
+interface:
+  display_name: "NovelOS Outline Workflow"
+  short_description: "Build and refine NovelOS story outlines"
+
+dependencies:
+  tools:
+    - type: mcp
+      value: novelos-author
+      description: NovelOS author project and review operations
+      transport: streamable_http
+      url: https://example.com/api/v1/mcp

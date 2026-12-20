@@ -1,0 +1,11 @@
+patterns:
+  - "nụ cười không chạm đáy mắt"
+  - "mượn đao giết người"
+  - "thâm cung như biển"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

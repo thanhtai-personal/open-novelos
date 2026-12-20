@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-xianxia-vi",
+  "version": 3,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "xianxia",
+      "Tiên hiệp",
+      "tu luyện",
+      "linh lực",
+      "cảnh giới",
+      "tông môn"
+    ],
+    "triggerPhrases": [
+      "xianxia",
+      "Tiên hiệp",
+      "tu luyện",
+      "linh lực",
+      "cảnh giới",
+      "tông môn"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "xianxia",
+      "xianxia",
+      "Tiên hiệp",
+      "tu luyện",
+      "linh lực",
+      "cảnh giới",
+      "tông môn"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "xianxia"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "referenceFiles": [
+      "lexicon.yml",
+      "register.yml",
+      "pronouns.yml",
+      "imagery.yml",
+      "verbs.yml",
+      "dialogue.yml",
+      "cliches.yml",
+      "avoid.yml",
+      "examples.md",
+      "tests.yml"
+    ]
+  }
+}

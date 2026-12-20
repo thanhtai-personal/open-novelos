@@ -1,0 +1,5 @@
+rules:
+  - "Để điều chưa nói hiện qua lựa chọn và im lặng."
+  - "Voice profile thắng công thức ngôn tình."
+character_voice_precedence: true
+addressing_continuity: true

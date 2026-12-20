@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-palace-intrigue-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "palace-intrigue",
+      "Cung đấu",
+      "nội đình",
+      "phi tần",
+      "cung nhân",
+      "thỉnh an"
+    ],
+    "triggerPhrases": [
+      "palace-intrigue",
+      "Cung đấu",
+      "nội đình",
+      "phi tần",
+      "cung nhân",
+      "thỉnh an"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "palace-intrigue",
+      "palace-intrigue",
+      "Cung đấu",
+      "nội đình",
+      "phi tần",
+      "cung nhân",
+      "thỉnh an"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "palace-intrigue"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

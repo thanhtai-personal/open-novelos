@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "wuxia",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "giang hồ",
+      "meaning": "Từ gợi ý cho Kiếm hiệp; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "classical-light",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "võ lâm",
+      "meaning": "Từ gợi ý cho Kiếm hiệp; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "classical-light",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "nội lực",
+      "meaning": "Từ gợi ý cho Kiếm hiệp; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "classical-light",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "khinh công",
+      "meaning": "Từ gợi ý cho Kiếm hiệp; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "classical-light",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "môn phái",
+      "meaning": "Từ gợi ý cho Kiếm hiệp; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "classical-light",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tiêu cục",
+      "meaning": "Từ gợi ý cho Kiếm hiệp; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "classical-light",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

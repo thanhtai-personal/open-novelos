@@ -1,0 +1,39 @@
+name: NovelOS Author MCP workspaces
+
+on:
+  pull_request:
+    paths:
+      - "novelos/server/src/modules/author-mcp/**"
+      - "novelos/server/database/migrations/*author_mcp*"
+      - ".github/workflows/novelos-author-mcp-workspaces.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "novelos/server/src/modules/author-mcp/**"
+      - "novelos/server/database/migrations/*author_mcp*"
+      - ".github/workflows/novelos-author-mcp-workspaces.yml"
+
+jobs:
+  author-mcp-workspaces:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/server/package-lock.json
+      - run: npm ci
+      - name: Run focused Author MCP tests
+        run: npm test -- author-mcp --runInBand
+      - name: Run OAuth connector regression tests
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/auth/oauth-authorization.service.spec.ts
+          src/common/config/app-config.service.spec.ts
+      - name: Build server
+        run: npm run build

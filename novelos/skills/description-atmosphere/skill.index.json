@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.1",
+  "name": "description-atmosphere",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "description",
+      "selective detail",
+      "narrative focus",
+      "descriptive economy",
+      "soundscape",
+      "atmosphere",
+      "prose vitality",
+      "lived scene",
+      "character behavior",
+      "embodied sensation",
+      "cultivation experience",
+      "rhythmic variation",
+      "foreshadowing"
+    ],
+    "triggerPhrases": [
+      "description",
+      "selective description",
+      "miêu tả có chủ đích",
+      "chọn chi tiết miêu tả",
+      "narrative focus",
+      "soundscape",
+      "văn phong thiếu sức sống",
+      "truyện khô và nhạt",
+      "không khí tiên môn",
+      "miêu tả có sức sống",
+      "lời văn báo cáo",
+      "làm cảnh sống động",
+      "foreshadowing opening",
+      "atmospheric identity"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "description",
+      "soundscape",
+      "pacing",
+      "selective_detail",
+      "prose_vitality",
+      "atmosphere",
+      "character_presence",
+      "rhythm",
+      "cultivation_embodiment"
+    ],
+    "priority": 78,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

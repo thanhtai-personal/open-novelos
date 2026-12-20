@@ -1,0 +1,6 @@
+patterns:
+  - "tôi/anh/chị"
+  - "mình/cậu"
+  - "tao/mày khi profile cho phép"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

@@ -1,0 +1,6 @@
+patterns:
+  - "tôi/anh"
+  - "ta/ngươi"
+  - "thần/bệ hạ"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

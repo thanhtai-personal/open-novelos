@@ -1,0 +1,5 @@
+patterns:
+  - "tôi/anh/chị"
+  - "ta/ngươi theo era"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

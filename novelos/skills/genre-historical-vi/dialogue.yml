@@ -1,0 +1,5 @@
+rules:
+  - "Xưng hô theo thiết chế và giai tầng đã chọn."
+  - "Đánh dấu chỗ chưa chắc sử liệu."
+character_voice_precedence: true
+addressing_continuity: true

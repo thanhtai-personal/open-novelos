@@ -1,0 +1,5 @@
+patterns:
+  - "người chơi/hệ thống"
+  - "tôi/cậu trong prose"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

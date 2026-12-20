@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "romance",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "rung động",
+      "meaning": "Từ gợi ý cho Ngôn tình / Romance; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "intimate-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tin cậy",
+      "meaning": "Từ gợi ý cho Ngôn tình / Romance; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "intimate-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "khoảng cách",
+      "meaning": "Từ gợi ý cho Ngôn tình / Romance; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "intimate-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "hẹn hò",
+      "meaning": "Từ gợi ý cho Ngôn tình / Romance; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "intimate-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "chia tay",
+      "meaning": "Từ gợi ý cho Ngôn tình / Romance; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "intimate-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "hòa giải",
+      "meaning": "Từ gợi ý cho Ngôn tình / Romance; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "intimate-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

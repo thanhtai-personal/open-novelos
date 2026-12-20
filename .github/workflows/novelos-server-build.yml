@@ -1,0 +1,281 @@
+name: NovelOS server build
+
+on:
+  pull_request:
+    paths:
+      - "novelos/server/**"
+      - "novelos/web/src/modules/cloud-workspace/**"
+      - "novelos/web/src/modules/reviews/**"
+      - "novelos/web/src/modules/admin-skills/**"
+      - "novelos/web/src/modules/studio/domain/studio.types.ts"
+      - ".github/workflows/novelos-server-build.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "novelos/server/**"
+      - "novelos/web/src/modules/cloud-workspace/**"
+      - "novelos/web/src/modules/reviews/**"
+      - "novelos/web/src/modules/admin-skills/**"
+      - "novelos/web/src/modules/studio/domain/studio.types.ts"
+      - ".github/workflows/novelos-server-build.yml"
+
+jobs:
+  graph-audit-validation:
+    name: Graph audit isolated verification
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install server dependencies
+        run: npm ci
+      - name: Test Graph audit and Story Context integration
+        run: npm test -- --runInBand --runTestsByPath src/modules/story-workflow/story-graph-read-planner.service.spec.ts src/modules/story-workflow/story-graph-relations-audit.util.spec.ts src/modules/story-workflow/story-context.service.spec.ts
+      - name: Test World Timeline source, revisions and foreshadow end-to-end
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/story-workflow/story-world-state.service.spec.ts
+          src/modules/story-workflow/story-world-state-projection.util.spec.ts
+          src/modules/story-workflow/provisional-chapter-world-state.spec.ts
+      - name: Plan 02 Skill stage and final-pass regression
+        run: >-
+          node --test
+          ../engine/lib/vietnamese-final-pass.test.mjs
+          ../engine/lib/creative-workflow-contract.test.mjs
+          ../scripts/parity/test-plan02-orchestration-e2e.mjs
+      - name: Plan 02 routing compatibility
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/story-workflow/skill-routing.policy.spec.ts
+          src/modules/story-workflow/story-skill-routing.service.spec.ts
+          src/modules/story-workflow/outline-language-routing.policy.spec.ts
+          src/modules/story-workflow/ai-prose-review.policy.spec.ts
+      - name: Validate final-only Vietnamese specialist catalog
+        run: node ../scripts/parity/test-vietnamese-final-indexes.mjs
+      - name: Build Nest server
+        run: npm run build
+
+  postgres-integration:
+    name: SelfHosted PostgreSQL pool integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: novelos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d novelos_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SELFHOSTED_ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/novelos_test
+      NOVELOS_APP_DATABASE_PASSWORD: ci-novelos-app-password-long-enough-2026
+      SELFHOSTED_DATABASE_REQUIRED: "true"
+    defaults:
+      run:
+        working-directory: novelos/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/server/package-lock.json
+      - name: Install server dependencies
+        run: npm ci
+      - name: Bootstrap least-privilege SelfHosted runtime role
+        run: npm run db:selfhosted:role:apply
+      - name: Plan, apply, and verify SelfHosted-native schema on ephemeral PostgreSQL
+        run: |
+          npm run db:selfhosted:plan
+          npm run db:selfhosted:migrate
+          npm run db:selfhosted:verify
+      - name: Verify real PostgreSQL pool, parameters, commit, and rollback
+        env:
+          SELFHOSTED_DATABASE_URL: postgres://novelos_app:ci-novelos-app-password-long-enough-2026@127.0.0.1:5432/novelos_test
+        run: npm test -- --runInBand --runTestsByPath src/common/postgres/postgres.service.integration.spec.ts
+
+  story-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Apply baseline and every NovelOS migration
+        run: |
+          psql -X -q -v ON_ERROR_STOP=1 -f novelos/server/database/tests/fixtures/supabase_roles.sql
+          psql -X -q -v ON_ERROR_STOP=1 -f novelos/server/database/baseline.sql
+          for migration in novelos/server/database/migrations/*.sql; do
+            if [[ "$migration" == *"/165_project_skill_index_to_database.sql" ]]; then
+              psql -X -q -v ON_ERROR_STOP=1 -f novelos/server/database/tests/fixtures/project_skill_index_ci.sql
+            fi
+            psql -X -q -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Verify advisory outline, import, graph, and delegated chapter approval
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/133_advisory_outline_workflow.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/134_import_existing_story_chapters.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/135_author_directed_ai_chapter_approval.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/158_adaptive_ai_prose_review.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/160_ai_raw_soft_deleted_chapter_slug.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/161_current_story_graph_nodes_exclude_deleted_owners.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/169_active_outline_version_liveness.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/171_story_document_page_limit.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/136_bounded_story_document_reads.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/147_workspace_record_browse_indexes.sql
+          psql -X -v ON_ERROR_STOP=1 -f novelos/server/database/tests/163_project_idea_proposal_source_keys.sql
+
+  build-server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/server/package-lock.json
+      - run: npm ci
+      - name: Validate append-only database migration plan
+        run: npm run test:database-bootstrap
+      - name: Test Supabase source and SQL dependency audit
+        run: npm run test:db-audit
+      - name: Test SelfHosted migration runner and schema safety
+        run: npm run test:selfhosted-migrations
+      - name: Test SelfHosted PostgreSQL configuration contract
+        run: npm test -- --runInBand --runTestsByPath src/common/config/app-config.service.spec.ts src/common/postgres/postgres.service.spec.ts src/modules/health/health.service.spec.ts
+      - name: Build NestJS after PostgreSQL infrastructure changes
+        run: npm run build
+      - name: Test SelfHosted Auth repository and gated AuthService paths
+        run: npm test -- --runInBand --runTestsByPath src/modules/auth/auth.repository.spec.ts src/modules/auth/auth-selfhosted-cutover.spec.ts src/modules/auth/admin-gpt-api-key.service.spec.ts src/common/postgres/postgres.service.spec.ts src/modules/health/health.service.spec.ts src/modules/workspace-sync/infrastructure/data-access/workspace-project.data-access.spec.ts src/modules/story-workflow/infrastructure/data-access/story-project.data-access.spec.ts src/modules/story-workflow/infrastructure/data-access/ai-supporter-learning.data-access.spec.ts src/modules/ai/ai-project-settings.service.spec.ts src/modules/story-workflow/infrastructure/data-access/story-resource-candidates.data-access.spec.ts src/modules/story-workflow/publisher-open-id.service.spec.ts
+      - name: Run focused outline workflow tests
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/story-workflow/story-outline-workflow.policy.spec.ts
+          src/modules/story-workflow/ai-story-workflow.policy.spec.ts
+          src/modules/story-workflow/ai-prose-review.policy.spec.ts
+          src/modules/story-workflow/outline-semantic-structure.util.spec.ts
+          src/modules/story-workflow/outline-chapter-span.policy.spec.ts
+          src/modules/story-workflow/story-current-chapter-map.policy.spec.ts
+          src/modules/story-workflow/story-proposals.service.spec.ts
+          src/modules/story-workflow/creative-workflow-contract.spec.ts
+          src/modules/story-workflow/story-chapter-import.service.spec.ts
+          src/modules/story-workflow/story-chapters-read.service.spec.ts
+          src/modules/story-workflow/story-graph-read-planner.service.spec.ts
+          src/modules/story-workflow/story-graph-relations-audit.util.spec.ts
+          src/modules/story-workflow/story-skill-routing.service.spec.ts
+          src/modules/story-workflow/ai-world-state.policy.spec.ts
+          src/modules/story-workflow/story-reviews-access.spec.ts
+          src/modules/story-workflow/story-error.util.spec.ts
+          src/modules/story-workflow/approved-chapter-map-graph-recovery.spec.ts
+          src/modules/story-workflow/current-cloud-chapter-map-reconciliation.spec.ts
+          src/modules/author-mcp/author-mcp-outline-graph-projection.spec.ts
+          src/modules/story-workflow/infrastructure/data-access/story-records.data-access.spec.ts
+          src/modules/story-workflow/infrastructure/data-access/story-records-outline-refinement-edges.spec.ts
+          src/modules/workspace-sync/l7-chapter-map-handoff-migration.spec.ts
+      - name: Run MCP search and pagination regressions
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/story-workflow/story-skills-pagination.spec.ts
+          src/modules/story-workflow/story-global-skill-recovery.spec.ts
+          src/modules/story-workflow/story-search-database.spec.ts
+          src/modules/story-workflow/story-skills.service.spec.ts
+          src/modules/story-workflow/story-resources.service.spec.ts
+          src/modules/story-workflow/story-context.service.spec.ts
+          src/modules/story-workflow/story-world-state.service.spec.ts
+          src/modules/story-workflow/story-world-state-projection.util.spec.ts
+          src/modules/story-workflow/infrastructure/data-access/story-resources.data-access.spec.ts
+          src/modules/story-workflow/infrastructure/data-access/story-records-search.spec.ts
+          src/modules/author-mcp/author-mcp-operation.service.spec.ts
+      - name: Run AI Context Integrity graph data and freshness regressions
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/workspace-sync/infrastructure/data-access/story-graph-ai-context-integrity.spec.ts
+          src/modules/workspace-sync/story-graph-page-data-access.spec.ts
+          src/modules/workspace-sync/story-graph-node-liveness-migration.spec.ts
+          src/modules/workspace-sync/story-graph-outline-version-liveness-migration.spec.ts
+          src/modules/workspace-sync/infrastructure/data-access/story-graph-projection-egress.spec.ts
+          src/modules/workspace-sync/story-graph-sync.service.spec.ts
+      - name: Verify adaptive Critic-Reviser engine contract
+        run: node --test ../engine/lib/ai-prose-review-cycle.test.mjs
+      - name: Run chapter GLOBAL skill sync regression tests
+        run: node --test ./scripts/story/sync-story-resources.test.mjs
+      - name: Validate internal GraphQL read canary policies and chapter access
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/story-query-graphql/story-query-graphql.config.spec.ts
+          src/modules/story-query-graphql/story-query-graphql-query-policy.spec.ts
+          src/modules/story-query-graphql/story-query-graphql.cursor.spec.ts
+          src/modules/story-query-graphql/story-query-graphql.service.spec.ts
+          src/modules/story-query-graphql/story-query-graphql.graph-cursor.spec.ts
+          src/modules/story-query-graphql/story-query-graphql.graph.spec.ts
+          src/modules/story-query-graphql/story-query-graphql.document.spec.ts
+          src/modules/story-query-graphql/story-query-graphql-world-state.spec.ts
+          src/modules/author-mcp/author-mcp-graphql-canary.spec.ts
+      - name: Validate GraphQL research benchmark metrics
+        run: npm run perf:author:test
+      - name: Run workspace browse regressions and performance metrics policy
+        run: |
+          npm test -- --runInBand --runTestsByPath src/modules/workspace-sync/infrastructure/data-access/workspace-record-browse.data-access.spec.ts
+          node --test ../web/src/modules/cloud-workspace/domain/cloud-studio-capabilities.test.mjs
+          npm run perf:workspace:test
+      - name: Verify selected author chapter version and legacy fallback
+        run: >-
+          npm test -- --runInBand --runTestsByPath
+          src/modules/story-workflow/chapter-editor-selection.policy.spec.ts
+          src/modules/story-workflow/chapter-content-source.policy.spec.ts
+          src/modules/stories/story-publication-chapter-edit.spec.ts
+          src/modules/workspace-sync/infrastructure/data-access/workspace-record-browse.data-access.spec.ts
+      - name: Run Cloud outline graph projection regression tests
+        run: >-
+          node --test
+          ../web/src/modules/cloud-workspace/domain/cloud-story-graph-projection.test.mjs
+          ../web/src/modules/studio/domain/chapter-projection-graph.test.mjs
+          ../web/src/modules/studio/presentation/utils/outlineHierarchyList.test.mjs
+      - name: Run Admin Skills pagination regression
+        run: node --test ../web/src/modules/admin-skills/presentation/components/AdminSkillCatalog.test.mjs
+      - name: Run review advisory validation regression
+        run: node --test ../web/src/modules/reviews/domain/review-approval-policy.test.mjs
+      - name: Run Cloud SPA routing and editor navigation regressions
+        run: >-
+          node --test
+          ../web/src/modules/cloud-workspace/domain/cloud-editor-navigation.test.mjs
+          ../web/src/modules/cloud-workspace/domain/cloud-record-edit.test.mjs
+          ../web/src/modules/cloud-workspace/presentation/components/CloudRecordEditor.test.mjs
+      - run: npm run build
+      - name: Install web dependencies
+        run: npm ci --prefix ../web
+      - name: Run Admin Skills pagination behavior regressions
+        run: node --test ../web/src/modules/admin-skills/presentation/hooks/useAdminSkillCatalogPagination.test.mjs
+      - name: Typecheck Cloud workspace
+        run: npm run typecheck --prefix ../web

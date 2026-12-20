@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-fiction-critic",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "CRITIQUE",
+    "keywords": [
+      "fiction critic",
+      "chapter audit",
+      "writing feedback",
+      "POV leak",
+      "character agency"
+    ],
+    "triggerPhrases": [
+      "post-draft review",
+      "writing feedback",
+      "chapter audit"
+    ],
+    "negativeTriggers": [
+      "rewrite prose",
+      "line edit",
+      "canon patch"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "writing_feedback",
+      "audit_conflict"
+    ],
+    "writingFacets": [
+      "continuity",
+      "pacing",
+      "dialogue",
+      "vietnamese",
+      "description",
+      "selective_detail"
+    ],
+    "priority": 72
+  }
+}

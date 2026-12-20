@@ -1,0 +1,5 @@
+rules:
+  - "UI text ngắn, chuẩn hóa; prose vẫn tự nhiên."
+  - "Không để nhân vật nói như giao diện."
+character_voice_precedence: true
+addressing_continuity: true

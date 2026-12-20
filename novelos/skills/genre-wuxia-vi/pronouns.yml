@@ -1,0 +1,6 @@
+patterns:
+  - "tại hạ/các hạ"
+  - "vãn bối/tiền bối"
+  - "huynh/đệ"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

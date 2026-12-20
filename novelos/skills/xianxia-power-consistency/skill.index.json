@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-xianxia-power-consistency",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "XIANXIA_AUTHENTICITY",
+    "keywords": [
+      "power consistency",
+      "combat logic",
+      "tu vi",
+      "chiến lực",
+      "injury continuity",
+      "kiểm tra chiến lực",
+      "resource accounting",
+      "power scale"
+    ],
+    "triggerPhrases": [
+      "kiểm tra chiến lực",
+      "power consistency",
+      "battle continuity",
+      "combat consistency"
+    ],
+    "negativeTriggers": [
+      "technical maintenance",
+      "database schema",
+      "admin request"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "writing_feedback",
+      "outline_edit"
+    ],
+    "writingFacets": [
+      "combat",
+      "cultivation",
+      "continuity",
+      "power_consistency",
+      "xianxia"
+    ],
+    "priority": 67,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "xianxia"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "canModifyProse": false,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "capabilityClass": "SOURCE_SUPPORT",
+    "mutationScopes": [],
+    "runtimeStages": [
+      "critic"
+    ],
+    "supportedModes": [
+      "DIAGNOSE"
+    ]
+  }
+}

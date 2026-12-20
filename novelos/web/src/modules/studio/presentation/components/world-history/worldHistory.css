@@ -1,0 +1,162 @@
+.world-history {
+  --chronicle-ink: color-mix(in oklab, var(--background) 72%, black);
+  --chronicle-line: color-mix(in oklab, var(--jade) 26%, var(--border));
+  display: grid;
+  gap: 1rem;
+}
+
+.world-history-hero {
+  position: relative;
+  display: grid;
+  min-height: 12rem;
+  overflow: hidden;
+  border-block: 1px solid color-mix(in oklab, var(--jade) 24%, var(--border));
+  padding: clamp(1.25rem, 3vw, 2.25rem) 0;
+  background: transparent;
+}
+
+.world-history-hero::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: clamp(2rem, 9vw, 9rem);
+  width: 5.5rem;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, var(--amber-ink) 52%, transparent);
+  border-radius: 50%;
+  opacity: .72;
+  transform: translateY(-50%);
+}
+
+.world-history-hero-copy { position: relative; z-index: 1; max-width: 48rem; }
+.world-history-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--jade);
+  font-size: .7rem;
+  font-weight: 650;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.world-history-hero h1 {
+  margin: .55rem 0 0;
+  color: var(--foreground);
+  font-family: var(--font-prose);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+.world-history-hero p { max-width: 43rem; margin: .75rem 0 0; color: var(--muted-foreground); font-size: .88rem; line-height: 1.65; }
+.world-history-metrics { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-self: end; gap: .6rem 1.4rem; margin: 1.5rem 0 0; }
+.world-history-metrics div { display: grid; grid-template-columns: auto auto; align-items: center; gap: .15rem .5rem; }
+.world-history-metrics dt { display: flex; align-items: center; gap: .35rem; color: var(--muted-foreground); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
+.world-history-metrics dd { grid-row: 1; grid-column: 2; margin: 0; color: var(--foreground); font-size: 1.25rem; font-weight: 700; }
+
+.world-tier-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); border-block: 1px solid var(--border-soft); }
+.world-tier-card {
+  --tier-accent: var(--indigo-ink);
+  display: grid;
+  min-height: 7.25rem;
+  align-content: space-between;
+  gap: .5rem;
+  border: 0;
+  border-left: 2px solid color-mix(in oklab, var(--tier-accent) 28%, var(--border));
+  padding: 1rem;
+  color: var(--foreground);
+  text-align: left;
+  background: transparent;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.world-tier-card[data-dimension="3"] { --tier-accent: var(--jade); }
+.world-tier-card[data-dimension="4"] { --tier-accent: var(--indigo-ink); }
+.world-tier-card[data-dimension="5"] { --tier-accent: var(--amber-ink); }
+.world-tier-card-all { --tier-accent: var(--muted-foreground); }
+.world-tier-card:hover { border-color: color-mix(in oklab, var(--tier-accent) 58%, var(--border)); background: color-mix(in oklab, var(--secondary) 34%, transparent); }
+.world-tier-card[data-active="true"] { border-left-color: color-mix(in oklab, var(--tier-accent) 75%, white); background: color-mix(in oklab, var(--tier-accent) 6%, transparent); }
+.world-tier-card strong { font-family: var(--font-prose); font-size: .92rem; line-height: 1.35; }
+.world-tier-card small { color: var(--muted-foreground); font-size: .69rem; line-height: 1.4; }
+.world-tier-dimension { display: flex; align-items: center; gap: .4rem; color: var(--tier-accent); font-size: .7rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+
+.world-history-layout { display: grid; min-width: 0; gap: 1rem; }
+.world-epoch-rail, .world-history-detail { border-block: 1px solid var(--border-soft); background: transparent; }
+.world-epoch-rail { min-width: 0; padding: 1rem .8rem; }
+.world-epoch-rail > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 .55rem .9rem; border-bottom: 1px solid var(--border-soft); }
+.world-epoch-rail > header span { display: flex; align-items: center; gap: .4rem; color: var(--jade); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
+.world-epoch-rail > header strong { color: var(--muted-foreground); font-size: .7rem; font-weight: 500; }
+.world-epoch-rail ol { max-height: 42rem; margin: .75rem 0 0; padding: 0; overflow: auto; list-style: none; }
+.world-epoch-rail li { position: relative; }
+.world-epoch-rail li:not(:last-child)::after { content: ""; position: absolute; z-index: 0; top: 2.8rem; bottom: -.6rem; left: 1.55rem; width: 1px; background: var(--chronicle-line); }
+.world-epoch-rail button { position: relative; z-index: 1; display: grid; width: 100%; grid-template-columns: 2.15rem minmax(0,1fr); align-items: center; gap: .75rem; border: 1px solid transparent; border-radius: var(--radius-md); padding: .65rem .7rem; color: var(--muted-foreground); text-align: left; background: transparent; }
+.world-epoch-rail button:hover { color: var(--foreground); background: color-mix(in oklab, var(--secondary) 58%, transparent); }
+.world-epoch-rail button[data-active="true"] { border-color: color-mix(in oklab, var(--jade) 26%, var(--border)); color: var(--foreground); background: color-mix(in oklab, var(--jade) 8%, var(--card)); }
+.world-epoch-marker { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; border: 1px solid var(--chronicle-line); border-radius: 50%; color: color-mix(in oklab, var(--muted-foreground) 72%, var(--foreground)); font-size: .61rem; font-weight: 700; background: var(--panel); }
+.world-epoch-rail button[data-current="true"] .world-epoch-marker { border-color: var(--amber-ink); color: var(--amber-ink); outline: 2px solid color-mix(in oklab, var(--amber-ink) 10%, transparent); outline-offset: 2px; }
+.world-epoch-copy { min-width: 0; }
+.world-epoch-copy strong { display: block; overflow: hidden; color: inherit; font-family: var(--font-prose); font-size: .78rem; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.world-epoch-copy small { display: block; margin-top: .2rem; overflow: hidden; color: var(--muted-foreground); font-size: .65rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.world-history-detail { min-width: 0; padding: clamp(1.1rem, 2.5vw, 1.8rem); }
+.world-history-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.35rem; border-bottom: 1px solid var(--border-soft); }
+.world-history-kicker { display: flex; flex-wrap: wrap; gap: .45rem; color: var(--muted-foreground); font-size: .67rem; letter-spacing: .09em; text-transform: uppercase; }
+.world-history-kicker span + span { border-left: 1px solid var(--border); padding-left: .45rem; }
+.world-history-kicker span[data-current="true"] { color: var(--amber-ink); }
+.world-history-detail h2 { margin: .55rem 0 0; color: var(--foreground); font-family: var(--font-prose); font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.22; }
+.world-history-detail-header p { max-width: 50rem; margin: .7rem 0 0; color: color-mix(in oklab, var(--muted-foreground) 88%, var(--foreground)); font-size: .84rem; line-height: 1.65; }
+.world-history-source-button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .45rem; border: 1px solid color-mix(in oklab, var(--jade) 28%, var(--border)); border-radius: var(--radius-md); padding: .55rem .75rem; color: var(--jade); font-size: .72rem; background: color-mix(in oklab, var(--jade) 6%, transparent); }
+.world-history-source-button:hover { border-color: color-mix(in oklab, var(--jade) 65%, var(--border)); background: color-mix(in oklab, var(--jade) 11%, transparent); }
+.world-history-context-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .7rem; margin-top: 1rem; }
+.world-history-context-grid section { border-left: 2px solid var(--border-soft); padding: .3rem 0 .3rem .9rem; }
+.world-history-section-label { display: flex; align-items: center; gap: .4rem; color: var(--jade); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; }
+.world-history-context-grid strong { display: block; margin-top: .55rem; color: var(--foreground); font-size: .8rem; }
+.world-history-context-grid p { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .7rem; line-height: 1.5; }
+.world-history-section { margin-top: 1.25rem; }
+.world-history-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .65rem; }
+.world-history-section-heading > span { display: flex; align-items: center; gap: .45rem; color: var(--foreground); font-size: .78rem; font-weight: 650; }
+.world-history-section-heading > span svg { color: var(--jade); }
+.world-history-section-heading small { color: var(--muted-foreground); font-size: .66rem; }
+.world-event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .6rem; }
+.world-event-card, .world-capability-list > div { border-left: 2px solid color-mix(in oklab, var(--amber-ink) 62%, var(--border)); padding: .7rem .8rem; background: color-mix(in oklab, var(--amber-ink) 7%, var(--panel)); }
+.world-event-card strong, .world-capability-list strong { color: var(--foreground); font-family: var(--font-prose); font-size: .76rem; }
+.world-event-card p, .world-capability-list p { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .69rem; line-height: 1.55; }
+.world-capability-list { display: grid; gap: .55rem; }
+.world-capability-list > div { border-left-color: color-mix(in oklab, var(--indigo-ink) 72%, var(--border)); background: color-mix(in oklab, var(--indigo-ink) 8%, var(--panel)); }
+.world-epoch-outline-graph { margin-top: 1.35rem; border-top: 1px solid var(--border-soft); padding-top: 1.1rem; }
+.world-epoch-outline-graph > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .7rem; }
+.world-epoch-outline-graph > header p { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .67rem; }
+.world-epoch-outline-graph code { color: color-mix(in oklab, var(--jade) 72%, var(--foreground)); font-family: ui-monospace, monospace; }
+.world-epoch-outline-graph .story-graph-flow .react-flow__edge-text,
+.world-epoch-outline-graph .story-graph-flow .react-flow__edge-textbg { opacity: 0; }
+.world-epoch-outline-graph > footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .65rem; padding: 0; border: 0; color: var(--muted-foreground); font-family: inherit; font-size: .68rem; }
+.world-epoch-outline-graph > footer div { display: flex; gap: .4rem; }
+.world-epoch-outline-graph > footer button { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--border); border-radius: var(--radius-md); padding: .45rem .65rem; color: var(--foreground); background: color-mix(in oklab, var(--card) 72%, transparent); }
+.world-epoch-outline-graph > footer button:hover:not(:disabled) { border-color: color-mix(in oklab, var(--jade) 44%, var(--border)); color: var(--jade); }
+.world-epoch-outline-graph > footer button:disabled { cursor: not-allowed; opacity: .38; }
+.world-history-muted { margin: 0; color: var(--muted-foreground); font-size: .72rem; line-height: 1.55; }
+.world-history-detail footer { margin-top: 1.3rem; padding-top: .8rem; border-top: 1px solid var(--border-soft); color: color-mix(in oklab, var(--muted-foreground) 64%, transparent); font-family: ui-monospace, monospace; font-size: .61rem; }
+.world-history-reveal { animation: world-history-reveal 260ms cubic-bezier(.2,.75,.2,1) both; }
+.world-history-empty { display: grid; max-width: 46rem; gap: 1rem; margin: 4rem auto; }
+
+@keyframes world-history-reveal {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 64rem) {
+  .world-history-hero { grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 2rem; }
+  .world-history-metrics { flex-direction: column; align-items: flex-end; margin: 0; }
+  .world-history-layout { grid-template-columns: minmax(17rem, .72fr) minmax(0, 2fr); align-items: start; }
+  .world-epoch-rail { position: sticky; top: 1rem; }
+}
+
+@media (max-width: 47.99rem) {
+  .world-history-hero::after { right: -2.2rem; opacity: .34; }
+  .world-history-hero p { max-width: 82%; }
+  .world-history-context-grid { grid-template-columns: 1fr; }
+  .world-history-detail-header { display: grid; }
+  .world-history-source-button { width: fit-content; }
+  .world-epoch-rail ol { max-height: none; overflow: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-history-reveal { animation-duration: 1ms; }
+}

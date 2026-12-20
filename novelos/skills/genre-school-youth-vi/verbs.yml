@@ -1,0 +1,12 @@
+preferred:
+  - "chuyền giấy"
+  - "né"
+  - "rủ"
+  - "đợi"
+  - "xóa tin nhắn"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-horror-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "horror",
+      "Kinh dị",
+      "dấu tích",
+      "ám ảnh",
+      "dị vật",
+      "tiếng động"
+    ],
+    "triggerPhrases": [
+      "horror",
+      "Kinh dị",
+      "dấu tích",
+      "ám ảnh",
+      "dị vật",
+      "tiếng động"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "horror",
+      "horror",
+      "Kinh dị",
+      "dấu tích",
+      "ám ảnh",
+      "dị vật",
+      "tiếng động"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "horror"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.1",
+  "name": "chapter-ending",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "chapter ending",
+      "hook"
+    ],
+    "triggerPhrases": [
+      "chapter ending",
+      "hook"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "chapter ending",
+      "hook"
+    ],
+    "priority": 78,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Novel OS Derived State",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "authority"
+  ],
+  "properties": {
+    "authority": {
+      "const": "derived-only"
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  }
+}

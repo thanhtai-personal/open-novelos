@@ -1,0 +1,130 @@
+{
+  "name": "@server/root",
+  "version": "0.0.1",
+  "description": "Central NestJS API for NovelOS and publishing clients",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "build": "nest build --path tsconfig.build.json",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch --path tsconfig.build.json",
+    "start:debug": "nest start --debug --watch --path tsconfig.build.json",
+    "start:prod": "node dist/main.js",
+    "test:deployment": "node --test ./scripts/deployment/package-scripts.test.mjs",
+    "lint:architecture": "node ./scripts/architecture/enforce-server-source-rules.mjs",
+    "release:gate": "npm run lint && npm run build",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix && npm run lint:architecture",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "story:import:dry-run": "node ./scripts/story/import-markdown-to-supabase.mjs --dry-run",
+    "story:import": "node ./scripts/story/import-markdown-to-supabase.mjs",
+    "story:resources:dry-run": "node ./scripts/story/sync-story-resources.mjs --dry-run",
+    "story:resources:sync": "node ./scripts/story/sync-story-resources.mjs",
+    "story:resources:sync:chapter-skills": "node ./scripts/story/sync-story-resources.mjs --chapter-skills-only",
+    "story:resources:sync:global": "node ./scripts/story/sync-story-resources.mjs --global-only",
+    "test:story-sync": "node --test ./scripts/story/story-sync-utils.test.mjs ./scripts/story/sync-story-resources.test.mjs",
+    "db:fresh:plan": "node --env-file-if-exists=.env ./scripts/database/bootstrap-fresh-database.mjs --plan",
+    "db:fresh:bundle": "node --env-file-if-exists=.env ./scripts/database/bootstrap-fresh-database.mjs --bundle",
+    "db:fresh:apply": "node --env-file-if-exists=.env ./scripts/database/bootstrap-fresh-database.mjs --apply",
+    "db:fresh:verify": "node --env-file-if-exists=.env ./scripts/database/bootstrap-fresh-database.mjs --verify",
+    "test:database-bootstrap": "node --test ./scripts/database/database-plan.test.mjs",
+    "perf:workspace:api": "node ./scripts/performance/workspace-api-benchmark.mjs",
+    "perf:workspace:test": "node --test ./scripts/performance/workspace-api-benchmark.test.mjs",
+    "perf:workspace:synthetic": "node ./scripts/performance/workspace-synthetic-benchmark.mjs",
+    "perf:workspace:synthetic:test": "node --test ./scripts/performance/workspace-synthetic-benchmark.test.mjs",
+    "perf:author:graphql": "node ./scripts/performance/author-graphql-research-benchmark.mjs",
+    "perf:author:test": "node --test ./scripts/performance/author-graphql-research-benchmark.test.mjs",
+    "db:migrate:adopt": "node --env-file-if-exists=.env ./scripts/database/migrate-database.mjs --adopt-through=009",
+    "db:migrate:plan": "node --env-file-if-exists=.env ./scripts/database/migrate-database.mjs --plan",
+    "db:migrate": "node --env-file-if-exists=.env ./scripts/database/migrate-database.mjs",
+    "db:migrate:verify": "node --env-file-if-exists=.env ./scripts/database/migrate-database.mjs --verify",
+    "db:audit:supabase": "node ./scripts/database/audit-supabase-usage.mjs",
+    "test:db-audit": "node --test ./scripts/database/audit-supabase-usage.test.mjs",
+    "db:selfhosted:plan": "node --env-file-if-exists=.env ./scripts/database/migrate-selfhosted.mjs --plan",
+    "db:selfhosted:migrate": "node --env-file-if-exists=.env ./scripts/database/migrate-selfhosted.mjs --apply",
+    "db:selfhosted:verify": "node --env-file-if-exists=.env ./scripts/database/migrate-selfhosted.mjs --verify",
+    "db:selfhosted:legacy:plan": "node --env-file-if-exists=.env ./scripts/database/selfhosted-legacy.mjs --plan",
+    "db:selfhosted:legacy:migrate": "node --env-file-if-exists=.env ./scripts/database/selfhosted-legacy.mjs --apply",
+    "db:selfhosted:legacy:verify": "node --env-file-if-exists=.env ./scripts/database/selfhosted-legacy.mjs --verify",
+    "db:selfhosted:legacy:grants": "node --env-file-if-exists=.env ./scripts/database/selfhosted-legacy.mjs --grants",
+    "test:selfhosted-migrations": "node --test ./scripts/database/database-target.test.mjs ./scripts/database/migrate-selfhosted.test.mjs ./scripts/database/bootstrap-selfhosted-runtime-role.test.mjs",
+    "db:selfhosted:role:plan": "node --env-file-if-exists=.env ./scripts/database/bootstrap-selfhosted-runtime-role.mjs --plan",
+    "db:selfhosted:role:apply": "node --env-file-if-exists=.env ./scripts/database/bootstrap-selfhosted-runtime-role.mjs --apply"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.2.6",
+    "@nestjs/throttler": "^6.5.0",
+    "@supabase/supabase-js": "^2.101.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "helmet": "^8.3.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^3.25.76",
+    "graphql": "^16.11.0",
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@eslint/js": "^9.18.0",
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.1",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^7.0.0",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-prettier": "^5.2.2",
+    "globals": "^17.0.0",
+    "jest": "^30.0.0",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.0.0",
+    "ts-jest": "^29.2.5",
+    "ts-loader": "^9.5.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "@types/pg": "8.15.5"
+  },
+  "overrides": {
+    "multer": "2.3.0"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@server/root/(.*)$": "<rootDir>/$1"
+    }
+  },
+  "exports": {
+    "./*": {
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  }
+}

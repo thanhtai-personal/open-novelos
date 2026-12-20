@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-novel-writing",
+  "version": 9,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "CHAPTER_WRITING",
+    "keywords": [
+      "write chapter",
+      "draft prose",
+      "fiction writing",
+      "scene writing"
+    ],
+    "triggerPhrases": [
+      "write chapter",
+      "draft chapter",
+      "fiction prose"
+    ],
+    "negativeTriggers": [
+      "outline edit",
+      "prose revise only",
+      "chapter packaging"
+    ],
+    "taskTypes": [
+      "write_chapter"
+    ],
+    "writingFacets": [
+      "combat",
+      "dialogue",
+      "pacing",
+      "vietnamese",
+      "description",
+      "selective_detail"
+    ],
+    "priority": 70,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

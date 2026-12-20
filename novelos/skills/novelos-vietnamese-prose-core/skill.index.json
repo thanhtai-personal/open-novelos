@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-vietnamese-prose-core",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-rule",
+    "keywords": [
+      "tiếng Việt",
+      "văn xuôi",
+      "nhịp câu"
+    ],
+    "triggerPhrases": [
+      "tiếng Việt",
+      "văn xuôi",
+      "nhịp câu"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "tiếng Việt",
+      "văn xuôi",
+      "nhịp câu"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

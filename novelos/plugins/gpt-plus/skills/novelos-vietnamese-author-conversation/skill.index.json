@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-vietnamese-author-conversation",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "supporting",
+    "keywords": [
+      "author conversation",
+      "Vietnamese communication",
+      "trò chuyện với tác giả",
+      "giải thích dễ hiểu",
+      "natural Vietnamese",
+      "creative discussion",
+      "skill visibility",
+      "thuật ngữ sáng tác tiếng Việt"
+    ],
+    "triggerPhrases": [
+      "author-facing conversation in Vietnamese",
+      "trao đổi với tác giả bằng tiếng Việt",
+      "creative discussion with the author",
+      "announce active creative skills"
+    ],
+    "negativeTriggers": [
+      "manuscript prose rewrite",
+      "fiction quality pass"
+    ],
+    "taskTypes": [
+      "author_conversation"
+    ],
+    "writingFacets": [],
+    "priority": 74,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-native-prose",
+      "novelos-outline-engineering",
+      "novelos-project-source-management"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [],
+    "canModifyProse": false,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

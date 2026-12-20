@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "school-youth",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "lớp học",
+      "meaning": "Từ gợi ý cho Thanh xuân / Học đường; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-youth",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "câu lạc bộ",
+      "meaning": "Từ gợi ý cho Thanh xuân / Học đường; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-youth",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "bài kiểm tra",
+      "meaning": "Từ gợi ý cho Thanh xuân / Học đường; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-youth",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "sân trường",
+      "meaning": "Từ gợi ý cho Thanh xuân / Học đường; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-youth",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "nhóm chat",
+      "meaning": "Từ gợi ý cho Thanh xuân / Học đường; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-youth",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "kỳ thi",
+      "meaning": "Từ gợi ý cho Thanh xuân / Học đường; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-youth",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

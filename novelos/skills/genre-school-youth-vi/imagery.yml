@@ -1,0 +1,11 @@
+motifs:
+  - "bảng phấn"
+  - "hành lang"
+  - "ghế đá"
+  - "áo mưa"
+  - "tiếng trống"
+max_repeat_per_chapter: 2
+recent_usage_window: 8
+cliche_penalty: 0.25
+character_specific_imagery: true
+location_specific_imagery: true

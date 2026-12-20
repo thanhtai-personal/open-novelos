@@ -1,0 +1,8 @@
+patterns:
+  - "giấu dữ kiện POV đã thấy"
+  - "suy luận nhảy cóc"
+preserve:
+  - "canon"
+  - "project_glossary"
+  - "character_voice"
+  - "scene_semantics"

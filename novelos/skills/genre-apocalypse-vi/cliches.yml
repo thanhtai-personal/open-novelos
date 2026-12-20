@@ -1,0 +1,11 @@
+patterns:
+  - "nhân tính đáng sợ hơn quái vật"
+  - "thế giới đã kết thúc"
+  - "kẻ mạnh sống sót"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

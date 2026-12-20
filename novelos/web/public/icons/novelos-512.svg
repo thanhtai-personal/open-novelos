@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NovelOS">
+  <rect width="512" height="512" rx="112" fill="#0b1020"/>
+  <path d="M120 373V139l59-35 77 45 77-45 59 35v234l-59 35-77-45-77 45z" fill="#172554" stroke="#a5b4fc" stroke-width="19" stroke-linejoin="round"/>
+  <path d="M179 155v176l77-45 77 45V155l-77 45z" fill="#312e81" stroke="#c7d2fe" stroke-width="13" stroke-linejoin="round"/>
+  <circle cx="256" cy="235" r="35" fill="#fbbf24"/>
+  <path d="M256 179v112M200 235h112" stroke="#0b1020" stroke-width="13" stroke-linecap="round"/>
+</svg>

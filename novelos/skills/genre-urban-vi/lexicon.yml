@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "urban",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "chung cư",
+      "meaning": "Từ gợi ý cho Đô thị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "văn phòng",
+      "meaning": "Từ gợi ý cho Đô thị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "ngõ",
+      "meaning": "Từ gợi ý cho Đô thị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "ca làm",
+      "meaning": "Từ gợi ý cho Đô thị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tin nhắn",
+      "meaning": "Từ gợi ý cho Đô thị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "kẹt xe",
+      "meaning": "Từ gợi ý cho Đô thị; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "colloquial-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

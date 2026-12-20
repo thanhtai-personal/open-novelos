@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-register-control-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "style",
+    "keywords": [
+      "register",
+      "khẩu ngữ",
+      "cổ phong"
+    ],
+    "triggerPhrases": [
+      "register",
+      "khẩu ngữ",
+      "cổ phong"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "register",
+      "khẩu ngữ",
+      "cổ phong"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

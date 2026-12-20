@@ -1,0 +1,12 @@
+preferred:
+  - "triển khai"
+  - "yểm trợ"
+  - "cơ động"
+  - "khóa mục tiêu"
+  - "rút lui"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "fantasy",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "ma lực",
+      "meaning": "Từ gợi ý cho Huyền huyễn / Fantasy; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "neutral-literary",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "khế ước",
+      "meaning": "Từ gợi ý cho Huyền huyễn / Fantasy; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "neutral-literary",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "huyết mạch",
+      "meaning": "Từ gợi ý cho Huyền huyễn / Fantasy; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "neutral-literary",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "phù văn",
+      "meaning": "Từ gợi ý cho Huyền huyễn / Fantasy; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "neutral-literary",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thánh điện",
+      "meaning": "Từ gợi ý cho Huyền huyễn / Fantasy; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "neutral-literary",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "dị giới",
+      "meaning": "Từ gợi ý cho Huyền huyễn / Fantasy; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "neutral-literary",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "military",
+  "cases": [
+    {
+      "id": "military-rewrite-001",
+      "input": "Chỉ huy hét lớn rằng mọi người hãy tấn công bằng toàn bộ sức mạnh.",
+      "context": "Đoạn Quân sự giữ nguyên sự kiện, POV, quan hệ và outcome.",
+      "expectedOutputMode": "clean_rewrite",
+      "expectedRewrite": "“Tổ hai ghìm sườn trái. Tổ một theo tôi qua rãnh.”",
+      "expectedDirection": "Chuyển khẩu hiệu chung thành mệnh lệnh có vị trí và mục tiêu.",
+      "mustPreserve": [
+        "canon",
+        "event_order",
+        "pov_knowledge",
+        "character_relationships",
+        "scene_outcome"
+      ],
+      "mustNotAdd": [
+        "new_event",
+        "new_worldbuilding",
+        "new_motive"
+      ],
+      "blockers": [
+        "đổi nghĩa sự kiện",
+        "đổi giọng nhân vật",
+        "thêm dữ kiện ngoài context"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    },
+    {
+      "id": "military-no-change-001",
+      "input": "“Tổ hai ghìm sườn trái. Tổ một theo tôi qua rãnh.”",
+      "context": "Đoạn Quân sự đã tự nhiên, đúng genre và không cần sửa để tạo khác biệt.",
+      "expectedOutputMode": "no_change",
+      "mustPreserve": [
+        "toàn bộ câu",
+        "nhịp câu",
+        "nghĩa",
+        "pov_knowledge"
+      ],
+      "mustNotAdd": [
+        "mỹ từ",
+        "giải thích",
+        "thuật ngữ mới"
+      ],
+      "blockers": [
+        "rewrite không có lỗi cụ thể",
+        "thay từ đồng nghĩa cơ học"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    }
+  ]
+}

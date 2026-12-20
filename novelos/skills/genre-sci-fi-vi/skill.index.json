@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-sci-fi-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "sci-fi",
+      "Khoa học viễn tưởng",
+      "quỹ đạo",
+      "mô-đun",
+      "giao thức",
+      "sinh quyển"
+    ],
+    "triggerPhrases": [
+      "sci-fi",
+      "Khoa học viễn tưởng",
+      "quỹ đạo",
+      "mô-đun",
+      "giao thức",
+      "sinh quyển"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "sci-fi",
+      "sci-fi",
+      "Khoa học viễn tưởng",
+      "quỹ đạo",
+      "mô-đun",
+      "giao thức",
+      "sinh quyển"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "sci-fi"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

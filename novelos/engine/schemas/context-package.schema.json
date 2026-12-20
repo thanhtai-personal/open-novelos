@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Novel OS Context Package",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "taskType",
+    "sourceHashes",
+    "sourceHash",
+    "knowledgeVersion",
+    "authoritySources"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "taskType": {
+      "type": "string"
+    },
+    "chapterId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^chapter-\\d{4,}$"
+    },
+    "authoritySources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "supportingSources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sourceHashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "sourceHash": {
+      "type": "string",
+      "description": "Stable fingerprint of the context source set."
+    },
+    "knowledgeVersion": {
+      "type": "string",
+      "description": "Current Story Runtime knowledge version at context creation."
+    },
+    "stale": {
+      "type": "boolean"
+    }
+  }
+}

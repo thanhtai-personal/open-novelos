@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "fantasy",
+  "cases": [
+    {
+      "id": "fantasy-rewrite-001",
+      "input": "Mana trong đan điền của hắn bắt đầu circulate dữ dội.",
+      "context": "Đoạn Huyền huyễn / Fantasy giữ nguyên sự kiện, POV, quan hệ và outcome.",
+      "expectedOutputMode": "clean_rewrite",
+      "expectedRewrite": "Ma lực dồn về lõi khế ước, làm những đường phù văn nóng rực.",
+      "expectedDirection": "Chọn một hệ thuật ngữ nhất quán và mô tả cơ chế bằng tiếng Việt.",
+      "mustPreserve": [
+        "canon",
+        "event_order",
+        "pov_knowledge",
+        "character_relationships",
+        "scene_outcome"
+      ],
+      "mustNotAdd": [
+        "new_event",
+        "new_worldbuilding",
+        "new_motive"
+      ],
+      "blockers": [
+        "đổi nghĩa sự kiện",
+        "đổi giọng nhân vật",
+        "thêm dữ kiện ngoài context"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    },
+    {
+      "id": "fantasy-no-change-001",
+      "input": "Ma lực dồn về lõi khế ước, làm những đường phù văn nóng rực.",
+      "context": "Đoạn Huyền huyễn / Fantasy đã tự nhiên, đúng genre và không cần sửa để tạo khác biệt.",
+      "expectedOutputMode": "no_change",
+      "mustPreserve": [
+        "toàn bộ câu",
+        "nhịp câu",
+        "nghĩa",
+        "pov_knowledge"
+      ],
+      "mustNotAdd": [
+        "mỹ từ",
+        "giải thích",
+        "thuật ngữ mới"
+      ],
+      "blockers": [
+        "rewrite không có lỗi cụ thể",
+        "thay từ đồng nghĩa cơ học"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.1",
+  "name": "dialogue-subtext",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-craft",
+    "keywords": [
+      "dialogue",
+      "emotional_subtext"
+    ],
+    "triggerPhrases": [
+      "dialogue",
+      "emotional_subtext"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "dialogue",
+      "emotional_subtext"
+    ],
+    "priority": 78,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

@@ -1,0 +1,5 @@
+rules:
+  - "Chọn mức light, classical hoặc archaic theo cảnh."
+  - "Ưu tiên dễ hiểu trước từ cổ hiếm."
+character_voice_precedence: true
+addressing_continuity: true

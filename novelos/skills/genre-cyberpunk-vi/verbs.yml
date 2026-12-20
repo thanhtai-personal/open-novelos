@@ -1,0 +1,12 @@
+preferred:
+  - "xâm nhập"
+  - "ghi đè"
+  - "bẻ khóa"
+  - "cấy"
+  - "truy vết"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

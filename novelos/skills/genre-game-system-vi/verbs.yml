@@ -1,0 +1,12 @@
+preferred:
+  - "kích hoạt"
+  - "mở khóa"
+  - "nâng cấp"
+  - "nhận"
+  - "hủy"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

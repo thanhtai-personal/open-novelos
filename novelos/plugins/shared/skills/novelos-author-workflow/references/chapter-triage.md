@@ -1,0 +1,14 @@
+# Chapterization versus manuscript inventory
+
+Read before any task about a chapter list, a missing chapter, World Timeline coverage or a Chapter Point.
+
+## Distinguish chapterization from manuscript inventory (mandatory triage)
+
+Before any task about a "chapter list", "missing chapter", World Timeline coverage or Chapter Point, classify what the author actually wants:
+
+- **Outline/chapterization:** an approved `CHAPTER_OUTLINE` maps narrative chapter cards to exact approved L(k) ancestor versions. A chapter card/Chapter Point is a planning/graph identity; it is not a prose document or proof of a written chapter. For author-directed chapterization, use `prepareOutlineContext` and official outline validation/proposal/review/approval with the currently authorized grant. Read approved owners and exact lineage after changes. Do not run software debugging as a replacement for chapterization.
+- **Written manuscript inventory:** `listStoryChapters` is a CHAPTER-owner index only. Its `id`/`documentId` and `chapterNumber` identify the owner; it does not select a prose version. Ignore list `version`/`status` fields. Read the exact owner using `getStoryDocument(documentId, chapterId, chapterBranch=CURRENT)`, which selects editor Active → current reader Public → highest-numbered RAW within that owner's version group. Never select the latest EDIT/APPROVED by number or infer a version from list order. Compare the exact owner ID, returned version ID, `baseVersionId` and complete pagination; do not infer from an empty list that chapter cards or manuscripts need recreating.
+- **Continuity/World Timeline:** reconstruct only from existing prose and source-backed worldDelta; a provisional RAW is not a missing settled checkpoint. If a list/search disagrees with an exact successful owner read, record a read-model discrepancy and retain the verified manuscript as evidence. Do not create outline/chapter owners, publish, settle or mutate unrelated data to "fix" a read.
+- **Software defect:** only after the relevant live read and normal API workflow demonstrate an actual data/read inconsistency should source changes be considered, and only when the author has authorized a coding fix. Source edits, GitHub issues/PRs or migrations are **not** NovelOS content operations. Do not rename a chapterization task into debugging or make a code deployment the default gate for creative work.
+
+Check these categories independently before proposing an operation: `APPROVED CHAPTER_OUTLINE` chapter-card coverage; actual CHAPTER owner and its selected Active/Public/RAW source; ACTIVE Story Graph/Chapter Point; settled versus provisional timeline. State which layer is missing, not a generic "chapter list missing". When the required content API exists, repair the minimal missing owner/card/link using that API and re-read; do not pad with an L3 per chapter, invent nodes, duplicate Chapter Points or hard-delete a valid manuscript.

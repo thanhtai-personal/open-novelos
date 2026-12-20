@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-cliche-detector-vi",
+  "version": 4,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-anti-pattern",
+    "keywords": [
+      "cliché",
+      "sáo mòn",
+      "repetition"
+    ],
+    "triggerPhrases": [
+      "cliché",
+      "sáo mòn",
+      "repetition"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "cliché",
+      "sáo mòn",
+      "repetition"
+    ],
+    "priority": 84,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [
+      "novelos-vietnamese-prose-core"
+    ],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "vietnamese_final"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "allowedStages": [
+      "VIETNAMESE_FINAL"
+    ],
+    "supportedModes": [
+      "POLISH"
+    ]
+  }
+}

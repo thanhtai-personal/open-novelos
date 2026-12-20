@@ -1,0 +1,11 @@
+patterns:
+  - "mưa bom bão đạn"
+  - "chiến đấu đến hơi thở cuối"
+  - "tinh thần thép"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

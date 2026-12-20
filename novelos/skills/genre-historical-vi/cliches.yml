@@ -1,0 +1,11 @@
+patterns:
+  - "bánh xe lịch sử"
+  - "thời loạn xuất anh hùng"
+  - "thiên mệnh đã định"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

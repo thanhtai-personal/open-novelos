@@ -1,0 +1,11 @@
+preferred:
+  - "vận khí"
+  - "kết ấn"
+  - "ngự kiếm"
+  - "phá cảnh"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

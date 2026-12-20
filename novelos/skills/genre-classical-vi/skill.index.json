@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-classical-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "classical",
+      "Cổ phong",
+      "canh giờ",
+      "thư phòng",
+      "đình viện",
+      "thiếp mời"
+    ],
+    "triggerPhrases": [
+      "classical",
+      "Cổ phong",
+      "canh giờ",
+      "thư phòng",
+      "đình viện",
+      "thiếp mời"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "classical",
+      "classical",
+      "Cổ phong",
+      "canh giờ",
+      "thư phòng",
+      "đình viện",
+      "thiếp mời"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "classical"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

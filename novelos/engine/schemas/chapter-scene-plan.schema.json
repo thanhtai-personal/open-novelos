@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Chapter Scene Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "kind",
+    "chapter",
+    "title",
+    "source",
+    "scenes",
+    "cursor",
+    "updatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "kind": {
+      "const": "chapter-scene-plan"
+    },
+    "chapter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "chapter-card",
+        "author",
+        "ai",
+        "migration"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "outlineNodeIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "canonNodeIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "Planning-only references. They are not narrative.nodeUsage and cannot settle canon by themselves."
+    },
+    "requiredHookCarryForward": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "registerHint": {
+      "enum": ["colloquial", "neutral", "formal", "classical", "archaic", "technical", "concise"]
+    },
+    "freshness": {
+      "type": "object",
+      "required": ["sourceHash", "knowledgeVersion"],
+      "properties": {
+        "sourceHash": { "type": "string" },
+        "knowledgeVersion": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "title",
+          "purpose",
+          "status",
+          "beats"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "pov": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "timeAnchor": {
+            "type": "string"
+          },
+          "registerHint": {
+            "enum": ["colloquial", "neutral", "formal", "classical", "archaic", "technical", "concise"]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "entryState": {
+            "type": "string"
+          },
+          "characterDesire": {
+            "type": "string"
+          },
+          "resistance": {
+            "type": "string"
+          },
+          "turn": {
+            "type": "string"
+          },
+          "exitState": {
+            "type": "string"
+          },
+          "characterIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "canonNodeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "writing",
+              "written",
+              "approved"
+            ]
+          },
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "order",
+                "type",
+                "intent",
+                "outcome",
+                "status",
+                "locked"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "enum": [
+                    "action",
+                    "reaction",
+                    "dialogue",
+                    "revelation",
+                    "decision",
+                    "reversal",
+                    "escalation"
+                  ]
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "characterIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "canonNodeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "status": {
+                  "enum": [
+                    "planned",
+                    "partial",
+                    "satisfied",
+                    "deviated"
+                  ]
+                },
+                "locked": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "cursor": {
+      "type": "object"
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

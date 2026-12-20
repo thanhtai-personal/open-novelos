@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "sci-fi",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "quỹ đạo",
+      "meaning": "Từ gợi ý cho Khoa học viễn tưởng; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "technical-clear",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "mô-đun",
+      "meaning": "Từ gợi ý cho Khoa học viễn tưởng; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "technical-clear",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "giao thức",
+      "meaning": "Từ gợi ý cho Khoa học viễn tưởng; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "technical-clear",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "sinh quyển",
+      "meaning": "Từ gợi ý cho Khoa học viễn tưởng; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "technical-clear",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "tín hiệu",
+      "meaning": "Từ gợi ý cho Khoa học viễn tưởng; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "technical-clear",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "trí tuệ nhân tạo",
+      "meaning": "Từ gợi ý cho Khoa học viễn tưởng; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "technical-clear",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

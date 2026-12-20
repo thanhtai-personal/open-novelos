@@ -1,0 +1,12 @@
+preferred:
+  - "rón rén"
+  - "khựng"
+  - "rỉ"
+  - "cào"
+  - "nín thở"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

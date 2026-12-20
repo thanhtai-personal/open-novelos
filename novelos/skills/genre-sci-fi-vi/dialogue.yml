@@ -1,0 +1,5 @@
+rules:
+  - "Thuật ngữ phải phục vụ quyết định trong cảnh."
+  - "Giải thích theo mức hiểu của POV."
+character_voice_precedence: true
+addressing_continuity: true

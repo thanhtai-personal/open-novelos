@@ -1,0 +1,5 @@
+rules:
+  - "Lời ngắn, trọng danh dự và vị thế."
+  - "Không đồng nhất mọi nhân vật thành khẩu khí cổ."
+character_voice_precedence: true
+addressing_continuity: true

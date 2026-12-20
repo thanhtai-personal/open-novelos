@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-community-genre-pack-governance",
+  "version": 3,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "governance",
+    "keywords": [
+      "community pack",
+      "shared genre pack",
+      "skill governance"
+    ],
+    "triggerPhrases": [
+      "community pack",
+      "shared genre pack",
+      "skill governance"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "community pack",
+      "shared genre pack",
+      "skill governance"
+    ],
+    "priority": 90,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "critic"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

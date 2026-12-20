@@ -1,0 +1,71 @@
+name: NovelOS web typecheck
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Public preview deployment URL for responsive smoke"
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - "novelos/web/**"
+      - "novelos/plugins/claude/skills/**"
+      - "novelos/plugins/gpt-plus/skills/**"
+      - "novelos/plugins/grok/SKILL.md"
+      - ".github/workflows/novelos-web-typecheck.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "novelos/web/**"
+      - "novelos/plugins/claude/skills/**"
+      - "novelos/plugins/gpt-plus/skills/**"
+      - "novelos/plugins/grok/SKILL.md"
+      - ".github/workflows/novelos-web-typecheck.yml"
+
+jobs:
+  typecheck-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/web/package-lock.json
+      - run: npm ci
+      - name: Build author plugin archives and validate vendor-neutral Grok references
+        run: |
+          npm run prebuild
+          node --test \
+            src/modules/auth/presentation/pages/AdminGptSettingsPage.test.mjs \
+            src/modules/auth/presentation/pages/AdminGptSettingsPage.grok-skill.test.mjs \
+            src/modules/auth/presentation/pages/AdminGptSettingsPage.claude-plugin.test.mjs
+      - run: npm run typecheck
+      - name: Check author workflow UX regressions
+        run: npm run test:ux
+
+  responsive-public-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/web/package-lock.json
+      - run: npm ci
+      - name: Install Chromium for responsive smoke
+        run: npx playwright install --with-deps chromium
+      - name: Check public responsive viewports and theme/language
+        run: npx playwright test e2e/workflow-responsive.spec.ts
+        env:
+          NOVELOS_E2E_BASE_URL: ${{ inputs.base_url }}

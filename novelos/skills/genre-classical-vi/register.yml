@@ -1,0 +1,13 @@
+default: "classical"
+allowed:
+  - "colloquial"
+  - "neutral"
+  - "formal"
+  - "classical"
+  - "archaic"
+  - "technical"
+han_viet:
+  target: 0.18
+  soft_max: 0.28
+  hard_max: 0.40
+measurement: "weighted_by_common_literary_technical_rare_class_not_raw_token_ratio"

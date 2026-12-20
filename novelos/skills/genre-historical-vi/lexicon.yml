@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "historical",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "niên hiệu",
+      "meaning": "Từ gợi ý cho Lịch sử; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-period",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "quan lại",
+      "meaning": "Từ gợi ý cho Lịch sử; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-period",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "điền hộ",
+      "meaning": "Từ gợi ý cho Lịch sử; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-period",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "quân dịch",
+      "meaning": "Từ gợi ý cho Lịch sử; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-period",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "sắc lệnh",
+      "meaning": "Từ gợi ý cho Lịch sử; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-period",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thuế khóa",
+      "meaning": "Từ gợi ý cho Lịch sử; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-period",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+preferred:
+  - "chen"
+  - "lách"
+  - "quẹt thẻ"
+  - "nhắn"
+  - "tấp vào"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

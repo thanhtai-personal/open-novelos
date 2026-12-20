@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "2.0",
+  "suite": "translationese-and-false-positive",
+  "cases": [
+    {
+      "id": "translationese-rewrite-001",
+      "input": "Hắn tiến hành quan sát bốn phía, trong lòng không khỏi sinh ra cảnh giác.",
+      "context": "Lời kể hành động trực tiếp; không có lý do giữ cấu trúc convert.",
+      "expectedOutputMode": "clean_rewrite",
+      "expectedRewrite": "Hắn nhìn quanh, lập tức cảnh giác.",
+      "mustPreserve": [
+        "nhân vật nam",
+        "hành động quan sát",
+        "trạng thái cảnh giác"
+      ],
+      "mustNotAdd": [
+        "nguy hiểm mới",
+        "suy luận mới",
+        "thông tin POV chưa biết"
+      ],
+      "blockers": [
+        "đổi mức độ cảnh giác",
+        "thêm nguyên nhân ngoài context"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    },
+    {
+      "id": "translationese-review-001",
+      "input": "Nàng không khỏi bật cười.",
+      "context": "Chưa có câu trước/sau; cụm này có thể tự nhiên hoặc là dấu vết convert tùy nhịp và voice.",
+      "expectedOutputMode": "review_comment",
+      "mustPreserve": [
+        "hành động bật cười",
+        "giọng nhân vật chưa xác định"
+      ],
+      "mustNotAdd": [
+        "nguyên nhân cười",
+        "cường độ cảm xúc"
+      ],
+      "blockers": [
+        "sửa khi thiếu context",
+        "coi một cụm đơn lẻ là lỗi tuyệt đối"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    },
+    {
+      "id": "translationese-no-change-001",
+      "input": "Nàng bật cười, rồi đẩy chén trà sang cho hắn.",
+      "context": "Hành động rõ, cú pháp tự nhiên và đúng chuỗi sự kiện.",
+      "expectedOutputMode": "no_change",
+      "mustPreserve": [
+        "toàn bộ chuỗi hành động",
+        "nhịp câu",
+        "đối tượng nhận chén trà"
+      ],
+      "mustNotAdd": [
+        "lời thoại",
+        "cảm xúc",
+        "miêu tả ánh mắt"
+      ],
+      "blockers": [
+        "rewrite không có finding cụ thể"
+      ],
+      "provenance": "novelos-internal-curation",
+      "metrics": {
+        "natural_vietnamese": "higher_is_better",
+        "genre_fit": "higher_is_better",
+        "character_voice": "higher_is_better",
+        "register_fit": "higher_is_better",
+        "terminology_consistency": "higher_is_better",
+        "translationese_rate": "lower_is_better",
+        "foreign_word_rate": "lower_is_better",
+        "cliche_rate": "lower_is_better",
+        "sentence_variety": "higher_is_better",
+        "dialogue_naturalness": "higher_is_better",
+        "imagery_repetition": "lower_is_better"
+      }
+    }
+  ]
+}

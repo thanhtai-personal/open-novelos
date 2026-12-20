@@ -1,0 +1,5 @@
+rules:
+  - "Tách tiếng lóng đường phố và thuật ngữ kỹ thuật."
+  - "Tên công nghệ được project glossary bảo vệ."
+character_voice_precedence: true
+addressing_continuity: true

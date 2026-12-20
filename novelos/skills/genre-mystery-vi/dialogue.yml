@@ -1,0 +1,5 @@
+rules:
+  - "Câu hỏi phải có mục đích và phản ứng phải có giá trị."
+  - "Không để người kể xác nhận kết luận trước chứng cứ."
+character_voice_precedence: true
+addressing_continuity: true

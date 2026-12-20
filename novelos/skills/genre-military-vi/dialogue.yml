@@ -1,0 +1,5 @@
+rules:
+  - "Mệnh lệnh ngắn; báo cáo phân biệt dữ kiện và ước đoán."
+  - "Cấp bậc không xóa giọng cá nhân."
+character_voice_precedence: true
+addressing_continuity: true

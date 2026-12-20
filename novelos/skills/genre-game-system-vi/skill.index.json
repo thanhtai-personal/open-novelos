@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.1",
+  "name": "genre-game-system-vi",
+  "version": 2,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "writing-genre",
+    "keywords": [
+      "game-system",
+      "Game/System",
+      "nhiệm vụ",
+      "kỹ năng",
+      "thuộc tính",
+      "hồi chiêu"
+    ],
+    "triggerPhrases": [
+      "game-system",
+      "Game/System",
+      "nhiệm vụ",
+      "kỹ năng",
+      "thuộc tính",
+      "hồi chiêu"
+    ],
+    "negativeTriggers": [
+      "admin request",
+      "technical maintenance"
+    ],
+    "taskTypes": [
+      "write_chapter",
+      "prose_revise",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "game-system",
+      "game-system",
+      "Game/System",
+      "nhiệm vụ",
+      "kỹ năng",
+      "thuộc tính",
+      "hồi chiêu"
+    ],
+    "priority": 86,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "game-system"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "writer",
+      "critic",
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

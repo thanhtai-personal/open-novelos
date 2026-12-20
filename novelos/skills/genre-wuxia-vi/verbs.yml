@@ -1,0 +1,12 @@
+preferred:
+  - "xuất kiếm"
+  - "điểm huyệt"
+  - "lướt"
+  - "đỡ"
+  - "triệt chiêu"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

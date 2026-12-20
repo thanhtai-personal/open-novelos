@@ -1,0 +1,28 @@
+{
+  "genre": "school-youth",
+  "language": "vi",
+  "runtimeStages": [
+    "writer",
+    "critic",
+    "reviser"
+  ],
+  "canModifyProse": true,
+  "canModifyCanon": false,
+  "canCommitState": false,
+  "provenance": {
+    "policy": "first-party-curated",
+    "sourceManifest": "docs/writing-intelligence/sources.json"
+  },
+  "files": [
+    "lexicon.yml",
+    "register.yml",
+    "pronouns.yml",
+    "imagery.yml",
+    "verbs.yml",
+    "dialogue.yml",
+    "cliches.yml",
+    "avoid.yml",
+    "examples.md",
+    "tests.yml"
+  ]
+}

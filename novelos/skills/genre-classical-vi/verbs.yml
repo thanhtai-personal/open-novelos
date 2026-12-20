@@ -1,0 +1,12 @@
+preferred:
+  - "vén"
+  - "khép"
+  - "châm"
+  - "nghiêng"
+  - "dừng bút"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

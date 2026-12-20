@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-graph-edge-modeling",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "ARC_OUTLINE",
+    "keywords": [
+      "story graph",
+      "edge modeling",
+      "typed edges",
+      "references",
+      "refinesFrom",
+      "sequence_next",
+      "outline_links_canon",
+      "appearance",
+      "resource usage",
+      "liên kết node",
+      "tạo edge"
+    ],
+    "triggerPhrases": [
+      "tạo edge cho node",
+      "gắn references vào graph",
+      "nối canon vào dàn ý",
+      "kiểm tra quan hệ node edge",
+      "edge nào cần tạo"
+    ],
+    "negativeTriggers": [
+      "chỉ chỉnh văn phong",
+      "đọc tài liệu tham khảo không cập nhật dàn ý",
+      "viết nội dung chương không thay đổi graph"
+    ],
+    "taskTypes": [
+      "outline_edit",
+      "outline_generation",
+      "create_outline_proposal",
+      "outline_revision",
+      "outline_regeneration",
+      "create_revision",
+      "chapter_map_generation",
+      "chapter_list_edit",
+      "canon_edit",
+      "character_edit",
+      "faction_edit",
+      "audit_conflict",
+      "skill_update"
+    ],
+    "writingFacets": [
+      "typed_graph_edges",
+      "lineage",
+      "reference_vs_usage"
+    ],
+    "priority": 64
+  }
+}

@@ -1,0 +1,5 @@
+rules:
+  - "Khóa mode eastern hoặc western trước khi chọn thuật ngữ."
+  - "Tên riêng và hệ phép thuật phải theo project glossary."
+character_voice_precedence: true
+addressing_continuity: true

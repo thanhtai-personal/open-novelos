@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Story Graph Authoring Source",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "entity",
+        "operation",
+        "node"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "story-graph-source/v1"
+        },
+        "entity": {
+          "const": "node"
+        },
+        "operation": {
+          "const": "upsert"
+        },
+        "node": {
+          "$ref": "#/$defs/node"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "entity",
+        "operation",
+        "id"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "story-graph-source/v1"
+        },
+        "entity": {
+          "enum": [
+            "node",
+            "edge"
+          ]
+        },
+        "operation": {
+          "const": "delete"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "entity",
+        "operation",
+        "edge"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "story-graph-source/v1"
+        },
+        "entity": {
+          "const": "edge"
+        },
+        "operation": {
+          "const": "upsert"
+        },
+        "edge": {
+          "$ref": "#/$defs/edge"
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "subtype",
+        "label",
+        "status",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtype": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "context": {
+          "type": "boolean"
+        },
+        "asOfChapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stageDetail": {
+          "type": "string"
+        },
+        "symmetric": {
+          "type": "boolean"
+        },
+        "activeFromChapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "activeToChapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endedBy": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

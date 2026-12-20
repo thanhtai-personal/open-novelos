@@ -1,0 +1,11 @@
+patterns:
+  - "kiếm quang như điện"
+  - "cười dài một tiếng"
+  - "chắp tay nói"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

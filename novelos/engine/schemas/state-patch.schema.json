@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Novel OS State Patch",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "status",
+    "targetFile",
+    "targetHash",
+    "sourceChapter",
+    "reason"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "applied"
+      ]
+    },
+    "targetFile": {
+      "type": "string"
+    },
+    "targetHash": {
+      "type": "string"
+    },
+    "sourceChapter": {
+      "type": "string",
+      "pattern": "^chapter-\\d{4,}$"
+    },
+    "proposedContent": {
+      "type": "string"
+    },
+    "diff": {
+      "type": "string"
+    }
+  }
+}

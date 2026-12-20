@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "palace-intrigue",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "nội đình",
+      "meaning": "Từ gợi ý cho Cung đấu; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "phi tần",
+      "meaning": "Từ gợi ý cho Cung đấu; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "cung nhân",
+      "meaning": "Từ gợi ý cho Cung đấu; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "thỉnh an",
+      "meaning": "Từ gợi ý cho Cung đấu; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "ban thưởng",
+      "meaning": "Từ gợi ý cho Cung đấu; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "cấm túc",
+      "meaning": "Từ gợi ý cho Cung đấu; chỉ dùng khi nghĩa đã khớp canon và ngữ cảnh.",
+      "register": "formal-classical",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "medium"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

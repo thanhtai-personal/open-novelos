@@ -1,0 +1,6 @@
+patterns:
+  - "thần/bệ hạ"
+  - "hạ quan/đại nhân"
+  - "con/thầy"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

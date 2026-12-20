@@ -1,0 +1,12 @@
+preferred:
+  - "ban chiếu"
+  - "trưng thu"
+  - "đóng ấn"
+  - "điều quân"
+  - "chầu"
+selection_dimensions:
+  - "direction"
+  - "speed"
+  - "force"
+  - "intent"
+  - "pov"

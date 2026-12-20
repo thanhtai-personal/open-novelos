@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "plan-chapter-0001-v1",
+  "chapterId": "chapter-0001",
+  "version": 1,
+  "status": "draft",
+  "title": "Fixture",
+  "goal": "Smoke test",
+  "startingState": [],
+  "endingState": [],
+  "requiredBeats": [],
+  "optionalBeats": [],
+  "forbiddenChanges": [],
+  "characters": [],
+  "locations": [],
+  "items": [],
+  "knowledgeConstraints": [],
+  "foreshadowingOpen": [],
+  "foreshadowingPayoff": [],
+  "canonSources": [
+    "canon/README.md"
+  ],
+  "contextId": "fixture",
+  "unknowns": [],
+  "risks": [],
+  "createdAt": "2026-08-04T00:00:00.000Z",
+  "updatedAt": "2026-08-04T00:00:00.000Z"
+}

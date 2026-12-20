@@ -1,0 +1,6 @@
+patterns:
+  - "mình/cậu"
+  - "tớ/cậu"
+  - "tao/mày theo quan hệ"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

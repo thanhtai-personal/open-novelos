@@ -1,0 +1,47 @@
+.react-flow__node .story-graph-node-card {
+  --graph-node-accent: var(--muted-foreground);
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid color-mix(in oklab, var(--graph-node-accent) 42%, var(--border));
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--graph-node-accent) 5%, var(--card));
+  color: var(--foreground);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.story-graph-node-card[data-kind="outline"] { --graph-node-accent: var(--jade); }
+.story-graph-node-card[data-kind="chapter"],
+.story-graph-node-card[data-kind="geography"] { --graph-node-accent: var(--info); }
+.story-graph-node-card[data-kind="foreshadow"],
+.story-graph-node-card[data-kind="world"],
+.story-graph-node-card[data-kind="timeline"] { --graph-node-accent: var(--indigo-ink); }
+.story-graph-node-card[data-kind="character"],
+.story-graph-node-card[data-kind="faction"] { --graph-node-accent: var(--amber-ink); }
+
+.react-flow__node .story-graph-node-card[data-status-active="true"] {
+  border-color: color-mix(in oklab, var(--graph-node-accent) 70%, var(--border));
+}
+
+.react-flow__node.selected {
+  z-index: 40 !important;
+}
+
+.react-flow__node.selected .story-graph-node-card {
+  border-color: var(--graph-node-accent);
+  background: color-mix(in oklab, var(--graph-node-accent) 10%, var(--card));
+  outline: 2px solid color-mix(in oklab, var(--graph-node-accent) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.react-flow__node:focus-visible .story-graph-node-card {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node .story-graph-node-card {
+    transition-duration: 1ms;
+  }
+}

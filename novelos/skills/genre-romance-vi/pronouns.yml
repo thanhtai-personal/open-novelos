@@ -1,0 +1,6 @@
+patterns:
+  - "anh/em"
+  - "mình/cậu"
+  - "tôi/cô"
+voice_profile_precedence: true
+forbid_unmotivated_switch: true

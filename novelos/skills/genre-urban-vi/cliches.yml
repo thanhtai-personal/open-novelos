@@ -1,0 +1,11 @@
+patterns:
+  - "thành phố không ngủ"
+  - "dòng người hối hả"
+  - "sếp tổng lạnh lùng"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Settled Chapter Graph Usage",
+  "type": "object",
+  "required": [
+    "chapter",
+    "chapterNodeId",
+    "outlineNodeIds",
+    "terminalOutlineNodeId",
+    "transition",
+    "canonNodeIds",
+    "canonBindings",
+    "sourceRefs"
+  ],
+  "properties": {
+    "chapter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chapterNodeId": {
+      "type": "string",
+      "pattern": "^CHAPTER-[0-9]{4,}$"
+    },
+    "outlineNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Actual outline nodes used by final prose. Empty is valid for freeform/no-outline writing."
+    },
+    "terminalOutlineNodeId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Last retained outline node, or null in freeform mode."
+    },
+    "transition": {
+      "enum": [
+        "start",
+        "stay",
+        "advance",
+        "bridge",
+        "freeform",
+        "off-plan"
+      ]
+    },
+    "canonNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Actual canon/character/world/geography/faction graph nodes used by final prose."
+    },
+    "canonBindings": {
+      "type": "object",
+      "description": "Per-retained-outline provenance. Every actual canon node must be supplied by at least one retained outline node.",
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "sourceRefs": {
+      "type": "object",
+      "required": [
+        "characters",
+        "world",
+        "canon"
+      ],
+      "properties": {
+        "characters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "world": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "canon": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Derived file provenance for actual canonNodeIds."
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Final-prose evidence for every retained outline/canon node. Planning refs never satisfy this field.",
+      "items": {
+        "type": "object",
+        "required": ["nodeId", "sourcePath", "start", "end"],
+        "properties": {
+          "nodeId": { "type": "string" },
+          "sourcePath": { "type": "string", "pattern": "^manuscript/" },
+          "start": { "type": "integer", "minimum": 0 },
+          "end": { "type": "integer", "minimum": 0 },
+          "excerpt": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "taskId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contextKnowledgeVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "settledKnowledgeVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "workflowWarnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Non-blocking workflow/continuity diagnostics recorded at settlement."
+    }
+  },
+  "additionalProperties": true
+}

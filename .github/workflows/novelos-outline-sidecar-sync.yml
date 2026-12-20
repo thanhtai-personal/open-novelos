@@ -1,0 +1,30 @@
+name: NovelOS outline canon sidecar sync
+
+on:
+  pull_request:
+    paths:
+      - "novelos/web/src/modules/workspace-sync/**"
+      - ".github/workflows/novelos-outline-sidecar-sync.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "novelos/web/src/modules/workspace-sync/**"
+      - ".github/workflows/novelos-outline-sidecar-sync.yml"
+
+jobs:
+  sidecar-sync:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/web/package-lock.json
+      - run: npm ci --prefix web
+      - run: node --test web/src/modules/workspace-sync/domain/outline-sidecar-sync.test.mjs web/src/modules/workspace-sync/domain/local-story-graph-rebuild.test.mjs
+      - run: npm run typecheck --prefix web

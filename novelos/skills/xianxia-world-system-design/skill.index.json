@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.1",
+  "name": "novelos-xianxia-world-system-design",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "XIANXIA_AUTHENTICITY",
+    "keywords": [
+      "xianxia worldbuilding",
+      "cultivation rule",
+      "realm design",
+      "sect transmission",
+      "tu luyện",
+      "thiết kế cảnh giới",
+      "công pháp",
+      "world system"
+    ],
+    "triggerPhrases": [
+      "xianxia world system",
+      "thiết kế hệ thống tu luyện",
+      "xây dựng cảnh giới",
+      "pressure test cultivation"
+    ],
+    "negativeTriggers": [
+      "technical maintenance",
+      "database schema",
+      "admin request"
+    ],
+    "taskTypes": [
+      "outline_edit",
+      "write_chapter",
+      "writing_feedback"
+    ],
+    "writingFacets": [
+      "worldbuilding",
+      "cultivation",
+      "xianxia",
+      "system_design"
+    ],
+    "priority": 65,
+    "languages": [
+      "vi"
+    ],
+    "genres": [
+      "xianxia"
+    ],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "canModifyProse": false,
+    "canModifyCanon": false,
+    "canCommitState": false,
+    "capabilityClass": "SOURCE_SUPPORT",
+    "mutationScopes": [],
+    "runtimeStages": [
+      "writer",
+      "critic"
+    ],
+    "supportedModes": [
+      "GENERATE",
+      "DIAGNOSE"
+    ]
+  }
+}

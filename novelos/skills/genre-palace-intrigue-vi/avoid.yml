@@ -1,0 +1,8 @@
+patterns:
+  - "âm mưu không có hậu quả"
+  - "mọi nữ nhân cùng một giọng"
+preserve:
+  - "canon"
+  - "project_glossary"
+  - "character_voice"
+  - "scene_semantics"

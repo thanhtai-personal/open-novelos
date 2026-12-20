@@ -1,0 +1,190 @@
+/* Advanced landing CSS: progressive enhancements inspired by modern CSS patterns.
+   Scoped to NovelOS so the writing workspace and authenticated UI stay untouched. */
+
+/* Smooth anchor travel belongs to the document, not to a nested scroll container. */
+html:has(.landing-page) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+.landing-page {
+  --novel-focus: color-mix(in srgb, var(--landing-jade) 62%, transparent);
+  --novel-auth-surface: rgba(7, 16, 21, 0.88);
+}
+
+html[data-theme="light"] .landing-page {
+  --novel-auth-surface: rgba(251, 248, 240, 0.92);
+}
+
+/* Named areas make the hero intent explicit and keep the mobile reflow readable. */
+.landing-hero__content {
+  grid-template-areas: "story threshold";
+}
+
+.landing-hero__copy {
+  grid-area: story;
+}
+
+.landing-hero__auth {
+  --novel-border-duration: 12s;
+  grid-area: threshold;
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--novel-auth-surface), var(--novel-auth-surface)) padding-box,
+    linear-gradient(
+      118deg,
+      color-mix(in srgb, var(--landing-gold) 18%, transparent),
+      var(--landing-gold),
+      var(--landing-jade),
+      color-mix(in srgb, var(--landing-indigo) 72%, transparent),
+      color-mix(in srgb, var(--landing-gold) 18%, transparent)
+    ) border-box;
+  background-size: 100% 100%, 240% 240%;
+  animation:
+    landing-auth-arrive 900ms 260ms var(--landing-motion-ease) both,
+    novel-threshold-border var(--novel-border-duration) ease-in-out 1.2s infinite alternate;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 color-mix(in srgb, white 4%, transparent);
+  transition: box-shadow 280ms ease, transform 280ms var(--landing-motion-ease);
+}
+
+/* :has() lets the parent communicate form state without React presentation state. */
+.landing-hero__auth:has(.landing-input:focus-visible) {
+  --novel-border-duration: 3.6s;
+  box-shadow:
+    0 26px 76px rgba(0, 0, 0, 0.2),
+    0 0 0 3px color-mix(in srgb, var(--landing-jade) 10%, transparent),
+    0 0 48px color-mix(in srgb, var(--landing-jade) 10%, transparent);
+}
+
+.landing-hero__auth:has(.landing-input--error) {
+  box-shadow:
+    0 24px 72px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(210, 138, 132, 0.32),
+    0 0 34px rgba(210, 138, 132, 0.08);
+}
+
+/* A seal-like notch gives section markers a wuxia manuscript silhouette. */
+.landing-index {
+  width: fit-content;
+  padding: 5px 12px 5px 9px;
+  background: color-mix(in srgb, var(--landing-gold) 8%, transparent);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 4px 50%);
+}
+
+/* :is() keeps the keyboard treatment consistent across mixed button/link controls. */
+.landing-page :is(
+  .landing-button,
+  .landing-text-link,
+  .landing-header-icon,
+  .landing-menu-item,
+  .landing-footer a
+):focus-visible {
+  outline: 2px solid var(--novel-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--landing-jade) 7%, transparent);
+}
+
+.landing-page :is(#features, #workflow, #start) {
+  scroll-margin-top: 76px;
+}
+
+/* Give visual story frames depth without creating a nested scroll/parallax surface. */
+@media (hover: hover) and (pointer: fine) {
+  .landing-visual-frame {
+    transform-style: preserve-3d;
+    transform-origin: center;
+    transition:
+      transform 520ms var(--landing-motion-ease),
+      border-color 500ms ease,
+      box-shadow 500ms ease;
+  }
+
+  .landing-visual-frame:hover {
+    transform: perspective(1100px) rotateX(0.8deg) rotateY(-0.9deg) translateY(-4px);
+  }
+
+  .landing-story-split--reverse .landing-visual-frame:hover {
+    transform: perspective(1100px) rotateX(0.8deg) rotateY(0.9deg) translateY(-4px);
+  }
+
+  .landing-feature-cards:has(.landing-feature-card:hover) .landing-feature-card:not(:hover) {
+    opacity: 0.78;
+    transform: translateY(1px) scale(0.995);
+  }
+}
+
+.landing-feature-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-feature-card::after {
+  position: absolute;
+  inset: auto -30% -72% 30%;
+  height: 130px;
+  pointer-events: none;
+  content: "";
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--landing-jade) 10%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 420ms ease, transform 560ms var(--landing-motion-ease);
+}
+
+.landing-feature-card:hover::after {
+  opacity: 1;
+  transform: translate3d(-12%, -18%, 0) scale(1.08);
+}
+
+/* Text-wrap keeps literary headings composed instead of producing awkward last words. */
+.landing-page :is(
+  .landing-hero h1,
+  .landing-section-heading h2,
+  .landing-story-copy h2,
+  .landing-local-cloud h2,
+  .landing-final-cta h2
+) {
+  text-wrap: balance;
+}
+
+@keyframes novel-threshold-border {
+  from { background-position: 0 0, 0% 50%; }
+  to { background-position: 0 0, 100% 50%; }
+}
+
+@media (max-width: 900px) {
+  .landing-hero__content {
+    grid-template-areas:
+      "story"
+      "threshold";
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-index {
+    padding-inline: 8px 11px;
+  }
+
+  .landing-hero__auth {
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing-page) {
+    scroll-behavior: auto;
+  }
+
+  .landing-hero__auth {
+    animation: none;
+  }
+
+  .landing-visual-frame,
+  .landing-visual-frame:hover,
+  .landing-story-split--reverse .landing-visual-frame:hover {
+    transform: none;
+  }
+}

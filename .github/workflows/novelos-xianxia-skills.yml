@@ -1,0 +1,39 @@
+name: NovelOS xianxia skill contracts
+
+on:
+  pull_request:
+    paths:
+      - "novelos/skills/**"
+      - "novelos/engine/lib/vietnamese-skill-runtime.mjs"
+      - "novelos/scripts/skills/generate-vietnamese-writing-skills.mjs"
+      - "novelos/scripts/parity/test-xianxia-skill-augmentation.mjs"
+      - "novelos/docs/writing-intelligence/XIANXIA_SKILL_PROVENANCE.md"
+      - "novelos/package.json"
+      - ".github/workflows/novelos-xianxia-skills.yml"
+
+jobs:
+  xianxia-skill-contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: novelos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: novelos/package-lock.json
+      - run: npm ci
+      - name: Verify xianxia genre pack is reproducible
+        run: |
+          node scripts/skills/generate-vietnamese-writing-skills.mjs
+          git diff --exit-code -- skills/genre-xianxia-vi/SKILL.md skills/genre-xianxia-vi/skill.index.json
+      - name: Test xianxia routing provenance and authority
+        run: npm run check:xianxia-skills
+      - name: Test same-pass outline and graph link contracts
+        run: npm run check:graph-authoring-skills
+      - name: Test existing creative routing
+        run: npm run check:creative-skill-routing
+      - name: Test Vietnamese skill composition
+        run: npm run check:vietnamese-writing-skills

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovelOS Vietnamese Genre Pack",
+  "type": "object",
+  "required": [
+    "genre",
+    "language",
+    "runtimeStages",
+    "canModifyProse",
+    "canModifyCanon",
+    "canCommitState",
+    "provenance",
+    "files"
+  ],
+  "properties": {
+    "genre": { "type": "string", "minLength": 1 },
+    "language": { "const": "vi" },
+    "runtimeStages": {
+      "type": "array",
+      "items": { "enum": ["writer", "critic", "reviser"] },
+      "uniqueItems": true
+    },
+    "canModifyProse": { "const": true },
+    "canModifyCanon": { "const": false },
+    "canCommitState": { "const": false },
+    "provenance": {
+      "type": "object",
+      "required": ["policy", "sourceManifest"],
+      "properties": {
+        "policy": { "const": "first-party-curated" },
+        "sourceManifest": { "const": "docs/writing-intelligence/sources.json" }
+      },
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 10,
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": true
+}

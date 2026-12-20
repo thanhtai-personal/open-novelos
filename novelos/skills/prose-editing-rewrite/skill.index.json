@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "name": "novelos-prose-editing-rewrite",
+  "version": 5,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "REVISION",
+    "keywords": [
+      "prose revise",
+      "line edit",
+      "rewrite",
+      "clarity",
+      "xưng hô"
+    ],
+    "triggerPhrases": [
+      "prose revise",
+      "line edit",
+      "chapter rewrite"
+    ],
+    "negativeTriggers": [
+      "outline edit",
+      "canon patch",
+      "chapter packaging"
+    ],
+    "taskTypes": [
+      "prose_revise",
+      "write_chapter"
+    ],
+    "writingFacets": [
+      "vietnamese",
+      "dialogue",
+      "prose_rhythm",
+      "continuity"
+    ],
+    "priority": 71,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [
+      "reviser"
+    ],
+    "canModifyProse": true,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

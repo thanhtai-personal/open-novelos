@@ -1,0 +1,11 @@
+patterns:
+  - "sự thật gây sốc"
+  - "hung thủ không ai ngờ"
+  - "mọi thứ đã rõ"
+penalty_factors:
+  - "frequency"
+  - "proximity"
+  - "novel_wide_repetition"
+  - "character_repetition"
+  - "scene_repetition"
+absolute_ban: false

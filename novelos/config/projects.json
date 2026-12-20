@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "defaultProjectId": "demo-story",
+  "projects": [
+    {
+      "id": "demo-story",
+      "name": "Demo Story",
+      "language": "vi",
+      "status": "example",
+      "root": "projects/demo-story",
+      "runtimeRoot": ".novelos",
+      "manuscriptRoot": "manuscript",
+      "websiteRoot": "web",
+      "description": "Example project configuration. Replace with a local project."
+    }
+  ]
+}

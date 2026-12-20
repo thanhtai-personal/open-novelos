@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "2.0",
+  "genre": "apocalypse",
+  "projectGlossaryPrecedence": true,
+  "entries": [
+    {
+      "term": "khu an toàn",
+      "meaning": "địa điểm được bảo vệ tương đối, có ranh giới và điều kiện tiếp nhận",
+      "register": "concise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "vật tư",
+      "meaning": "nguồn hàng thiết yếu có số lượng, nơi lưu trữ và tốc độ tiêu hao",
+      "register": "concise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "nhiễm bệnh",
+      "meaning": "trạng thái phơi nhiễm hoặc mắc bệnh theo cơ chế của canon",
+      "register": "concise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "điểm trú",
+      "meaning": "nơi ẩn náu tạm thời, không mặc nhiên an toàn lâu dài",
+      "register": "concise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "đội tuần tra",
+      "meaning": "nhóm chịu trách nhiệm quan sát, cảnh báo và bảo vệ một khu vực",
+      "register": "concise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    },
+    {
+      "term": "khẩu phần",
+      "meaning": "phần lương thực hoặc nhu yếu phẩm được phân phối theo định mức",
+      "register": "concise-neutral",
+      "frequency": "common",
+      "allowedInNarration": true,
+      "allowedInDialogue": true,
+      "risks": {
+        "translationese": "low",
+        "archaic": "low"
+      },
+      "sourceProvenance": [
+        "novelos-internal-curation"
+      ]
+    }
+  ]
+}

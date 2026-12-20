@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.1",
+  "name": "skill-creator",
+  "version": 1,
+  "status": "ACTIVE",
+  "indexing": {
+    "category": "IDEATION",
+    "keywords": [
+      "skill",
+      "tạo skill",
+      "create skill",
+      "sửa skill",
+      "update skill",
+      "meta-skill",
+      "skill-creator",
+      "project skill",
+      "system skill",
+      "indexing",
+      "instructionMd",
+      "createProjectSkill"
+    ],
+    "triggerPhrases": [
+      "tạo skill",
+      "tạo một skill",
+      "tạo skill mới",
+      "create a skill",
+      "sửa skill",
+      "cập nhật skill",
+      "update skill",
+      "viết skill",
+      "skill mới",
+      "new skill"
+    ],
+    "negativeTriggers": [
+      "viết chương",
+      "viết Chapter 2",
+      "kiểm tra canon",
+      "duyệt dàn ý",
+      "tính toán doanh thu",
+      "sửa code",
+      "làm video",
+      "nhập liệu KATA",
+      "tra cứu sao GitHub"
+    ],
+    "taskTypes": [
+      "skill_update"
+    ],
+    "writingFacets": [
+      "skill-creation",
+      "meta-skill",
+      "indexing"
+    ],
+    "priority": 0,
+    "languages": [
+      "vi"
+    ],
+    "genres": [],
+    "compatibleWith": [],
+    "conflictsWith": [],
+    "requires": [],
+    "runtimeStages": [],
+    "canModifyProse": false,
+    "canModifyCanon": false,
+    "canCommitState": false
+  }
+}

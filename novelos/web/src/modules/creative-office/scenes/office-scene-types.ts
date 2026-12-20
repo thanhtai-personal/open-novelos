@@ -96,6 +96,8 @@ export interface CreateOfficeSceneOptions {
    * blends into the page instead of sitting in a box.
    */
   backgroundColor?: string;
+  /** Faint smoke drift around the foundation's edge (landing only). */
+  smoke?: boolean;
 }
 
 export interface CreatedOfficeScene {

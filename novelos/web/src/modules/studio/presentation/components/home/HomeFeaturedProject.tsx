@@ -6,7 +6,7 @@ import {
   PenLine,
 } from "lucide-react";
 import type { ProjectListItem } from "@/modules/studio/presentation/hooks/useProjects";
-import { HomeMetric } from "@/modules/studio/presentation/components/path/to/workspace";
+import { HomeMetric } from "@/modules/studio/presentation/components/home/HomeDashboardSupport";
 import { statusLabel } from "@/modules/studio/presentation/utils/studio-formatters";
 import { useUiLanguage } from "@/shared/i18n/ui-language";
 import { AppLink } from "@/shared/presentation/AppLink";

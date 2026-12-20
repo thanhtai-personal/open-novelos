@@ -1,7 +1,7 @@
 import { ArrowRight, FolderPlus } from "lucide-react";
 import { useState } from "react";
 import { WorkspaceShell } from "@/modules/studio/presentation/components/WorkspaceShell";
-import { HomeAdminDesk } from "@/modules/studio/presentation/components/path/to/workspace";
+import { HomeAdminDesk } from "@/modules/studio/presentation/components/home/HomeAdminDesk";
 import {
   HomeKnowledgeCard,
   HomeNextStepCard,
@@ -9,8 +9,8 @@ import {
   HomeProjectShelf,
   HomeReviewInbox,
   type HomeDeskLinks,
-} from "@/modules/studio/presentation/components/path/to/workspace";
-import { useHomeProjectSignals } from "@/modules/studio/presentation/components/path/to/workspace";
+} from "@/modules/studio/presentation/components/home/HomeAuthorDesk";
+import { useHomeProjectSignals } from "@/modules/studio/presentation/components/home/useHomeProjectSignals";
 import { useProjects } from "@/modules/studio/presentation/hooks/useProjects";
 import { useWorkspaceAccount } from "@/modules/auth/presentation/hooks/useWorkspaceAccount";
 import { authorProjectActionHref, selectResumeProject } from "@/modules/studio/domain/author-project-navigation";

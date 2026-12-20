@@ -252,7 +252,7 @@ export function AuthorEditorTab({ studio }: { studio: StudioController }) {
         </button>
       </div>
 
-      {chapterPickerOpen ? (
+      {chapterPickerOpen && author.workspace ? (
         <div className="fixed inset-0 z-[90] md:hidden">
           <button
             type="button"
@@ -276,9 +276,9 @@ export function AuthorEditorTab({ studio }: { studio: StudioController }) {
                 <button
                   key={row.chapter}
                   type="button"
-                  aria-current={row.chapter === author.workspace.chapter || undefined}
+                  aria-current={row.chapter === author.workspace?.chapter || undefined}
                   onClick={() => { setChapterPickerOpen(false); void author.switchChapter(row.chapter); }}
-                  className={`flex min-h-11 items-center gap-2 rounded px-3 text-left text-sm ${row.chapter === author.workspace.chapter ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
+                  className={`flex min-h-11 items-center gap-2 rounded px-3 text-left text-sm ${row.chapter === author.workspace?.chapter ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
                 >
                   <span className="shrink-0 font-mono text-[11px] uppercase">{t("Chương", "Chapter")} {row.chapter}</span>
                   <span className="line-clamp-2 min-w-0 break-words leading-snug">{row.title || t("Chưa đặt tên", "Untitled")}</span>

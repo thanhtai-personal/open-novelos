@@ -1,5 +1,5 @@
 import { Lightbulb } from "lucide-react";
-import { HomeDeskCard } from "@/modules/studio/presentation/components/path/to/workspace";
+import { HomeDeskCard } from "@/modules/studio/presentation/components/home/HomeDashboardSupport";
 import { useUiLanguage } from "@/shared/i18n/ui-language";
 
 export function HomeIdeaInboxCard({ href }: { href: string }) {

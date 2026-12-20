@@ -8,7 +8,7 @@ services:
       context: ../../../../
       dockerfile: novelos/server/Dockerfile
     env_file:
-      - /opt/novelos/repo/novelos/server/.env
+      - ${NOVELOS_SERVER_ENV_FILE:-../../../server/.env}
     ports:
       - "127.0.0.1:3056:3056"
     init: true

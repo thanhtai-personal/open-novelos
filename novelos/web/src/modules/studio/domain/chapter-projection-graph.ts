@@ -55,7 +55,7 @@ function normalizeProjectionDerivedFrom(value: unknown): string {
   return PROJECTION_DERIVED_FROM[String(value ?? "").trim()] ?? "ai";
 }
 
-function normalizeProjectionEvidence(evidence: unknown, sourceHash = ""): Array<Record<string, unknown>> {
+function normalizeProjectionEvidence(evidence: unknown, sourceHash = ""): Array<Record<string, string>> {
   if (!Array.isArray(evidence)) return [];
   return evidence.flatMap((row) => {
     if (row && typeof row === "object" && !Array.isArray(row)) {

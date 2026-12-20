@@ -2,7 +2,7 @@ import { ArrowRight, BookOpenText, Check, FolderPlus, GitBranch, Inbox, Lightbul
 import type { ReactNode } from "react";
 import type { StoryReviewListItem } from "@/modules/reviews/domain/review.types";
 import type { ProjectListItem } from "@/modules/studio/presentation/hooks/useProjects";
-import type { HomeRecordCounts } from "@/modules/studio/presentation/components/path/to/workspace";
+import type { HomeRecordCounts } from "@/modules/studio/presentation/components/home/useHomeProjectSignals";
 import type { HomeStoryProgress } from "@/modules/studio/api/home-progress.api";
 import { statusLabel } from "@/modules/studio/presentation/utils/studio-formatters";
 import { useUiLanguage } from "@/shared/i18n/ui-language";

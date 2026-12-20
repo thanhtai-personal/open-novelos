@@ -5,7 +5,7 @@
 
 Theo định hướng này, NovelOS không được xem đơn thuần là AI novel generator hay trình quản lý manuscript. AI là một worker bên trong hệ thống; story world mới là đơn vị sản phẩm trung tâm. Manuscript là phần câu chuyện độc giả đã trải nghiệm, còn canon, narrative state và author intent cùng mô tả thế giới đang là gì và có thể đi tới đâu.
 
-NovelOS là source độc lập với website truyện. Frontend NovelOS và backend dùng chung được tách thành hai source boundary song song. Story project nằm ngoài source app; workspace **Demo Story** hiện ở `C:\DATA\truyen\demo-story` (`../../demo-story` tính từ thư mục này):
+NovelOS là source độc lập với website truyện. Frontend NovelOS và backend dùng chung được tách thành hai source boundary song song. Story project nằm ngoài source app; workspace truyện demo nằm ngoài repo này (đường dẫn do người vận hành cấu hình):
 
 ```text
 novelos/
@@ -20,7 +20,7 @@ novelos/
 └─ skills/              # NovelOS system story skills
 ```
 
-`novelos/web/` là **web app NovelOS**. Không nhầm với `C:\DATA\truyen\demo-story\web\`, là website public của truyện Demo Story.
+`novelos/web/` là **web app NovelOS**. Không nhầm với website public của từng truyện, nằm ngoài source này.
 
 Tìm tài liệu theo chủ đề tại [mục lục NovelOS](docs/README.md); hành vi đang chạy nằm trong [bộ tài liệu hệ thống](docs/system/README.md). Quyền tác giả, thứ tự duyệt dàn ý và ba nhánh chương được mô tả tại [quy trình sáng tác chuẩn](docs/system/10_CREATIVE_WORKFLOW.md).
 
@@ -33,10 +33,10 @@ Tìm tài liệu theo chủ đề tại [mục lục NovelOS](docs/README.md); h
 
 ## Project đầu tiên
 
-`config/projects.json` đăng ký `demo-story` với root `../../demo-story`, trỏ tới workspace độc lập `C:\DATA\truyen\demo-story`. Manifest `novelos.json` và `.novelos/` được giữ nguyên để NovelOS nhận lại cùng workspace và dữ liệu.
+`config/projects.json` đăng ký `demo-story` với root `../../demo-story`, trỏ tới một workspace độc lập nằm ngoài repo (đường dẫn do người vận hành cấu hình). Manifest `novelos.json` và `.novelos/` của workspace đó được giữ nguyên để NovelOS nhận lại cùng workspace và dữ liệu.
 
 ```text
-C:\DATA\truyen\demo-story\
+<story-workspace>/
 ├─ canon/
 ├─ characters/
 ├─ ideas/              # creative backlog; non-canon; CRUD qua NovelOS CLI

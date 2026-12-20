@@ -8,11 +8,11 @@ import type { CreateMotifProposalDto } from '@server/root/modules/story-workflow
 import type { CreateOutlineProposalDto } from '@server/root/modules/story-workflow/dto/create-outline-proposal.dto';
 import type { CreateRevisionDto } from '@server/root/modules/story-workflow/dto/create-revision.dto';
 import type { UpdateIdeaDto } from '@server/root/modules/story-workflow/dto/update-idea.dto';
-import type { StoryProjectDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-project.data-access';
-import type { StoryRecordsDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-records.data-access';
-import type { StoryGraphReadPlannerService } from '@server/root/modules/story-workflow/story-graph-read-planner.service';
-import type { StoryResourcesService } from '@server/root/modules/story-workflow/story-resources.service';
-import type { StoryWorldStateService } from '@server/root/modules/story-workflow/story-world-state.service';
+import { StoryProjectDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-project.data-access';
+import { StoryRecordsDataAccess } from '@server/root/modules/story-workflow/infrastructure/data-access/story-records.data-access';
+import { StoryGraphReadPlannerService } from '@server/root/modules/story-workflow/story-graph-read-planner.service';
+import { StoryResourcesService } from '@server/root/modules/story-workflow/story-resources.service';
+import { StoryWorldStateService } from '@server/root/modules/story-workflow/story-world-state.service';
 import { createCanon, createCanonDocument, createEntity } from './story-proposals/story-canon-proposals';
 import { createChapter } from './story-proposals/story-chapter-create';
 import { createIdea, createMotif, createProjectMotif, revisionTargetDocumentType, updateIdea } from './story-proposals/story-idea-motif-proposals';

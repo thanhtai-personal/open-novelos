@@ -437,13 +437,13 @@ export function NovelOsPublicPolicyPage({
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   {t(
-                    "NovelOS được phát triển và duy trì bởi the NovelOS maintainers. Tài khoản GitHub quản lý repository mã nguồn NovelOS là example-owner.",
-                    "NovelOS is developed and maintained by the NovelOS maintainers. The GitHub account maintaining the NovelOS source repository is example-owner.",
+                    "NovelOS được phát triển và duy trì bởi the NovelOS maintainers. Tài khoản GitHub quản lý repository mã nguồn NovelOS là thanhtai-personal.",
+                    "NovelOS is developed and maintained by the NovelOS maintainers. The GitHub account maintaining the NovelOS source repository is thanhtai-personal.",
                   )}
                 </p>
                 <div className="mt-3 grid gap-2 text-sm">
                   <a
-                    href="https://github.com/example-owner"
+                    href="https://github.com/thanhtai-personal"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex min-h-9 items-center gap-2 text-jade underline-offset-4 hover:underline"
@@ -452,7 +452,7 @@ export function NovelOsPublicPolicyPage({
                     {t("Hồ sơ nhà phát triển trên GitHub", "Developer GitHub profile")}
                   </a>
                   <a
-                    href="https://github.com/example-owner/novelOS"
+                    href="https://github.com/thanhtai-personal/open-novelos"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex min-h-9 items-center gap-2 text-jade underline-offset-4 hover:underline"

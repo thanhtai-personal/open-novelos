@@ -127,7 +127,7 @@ export function buildChapterProposalContentPage(params: {
   }
   const maxChars = Math.max(
     1,
-    Math.min(params.maxChars ?? CHAPTER_CONTENT_PAGE_SIZE, 16_000),
+    Math.min(params.maxChars ?? CHAPTER_CONTENT_PAGE_SIZE, 64_000),
   );
   const nextOffset = params.contentOffset + maxChars;
   return {

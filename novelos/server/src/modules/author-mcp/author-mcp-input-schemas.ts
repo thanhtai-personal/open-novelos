@@ -697,7 +697,7 @@ export const PAYLOAD_FIELDS = {
     .optional()
     .describe('Preview additions without writing; default executes.'),
   contentOffset: z.number().int().nonnegative().optional(),
-  maxChars: z.number().int().min(1).max(16000).optional(),
+  maxChars: z.number().int().min(1).max(64000).optional(),
   expectedRevision: z.string().min(1).optional(),
 } as const;
 
@@ -754,7 +754,7 @@ const LEGACY_PAGE_QUERY = {
 
 const RESOURCE_PAGE_QUERY = {
   contentOffset: z.number().int().nonnegative().optional(),
-  maxChars: z.number().int().min(1).max(16000).optional(),
+  maxChars: z.number().int().min(1).max(64000).optional(),
   expectedRevision: z.string().min(1).optional(),
 };
 

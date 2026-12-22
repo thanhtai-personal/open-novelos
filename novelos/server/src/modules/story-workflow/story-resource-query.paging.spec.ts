@@ -45,11 +45,17 @@ describe('pageResourceMarkdown', () => {
     expect(parts.join('').endsWith('KẾT THÚC')).toBe(true);
   });
 
+  it('accepts a 64000-char page for long chapters', () => {
+    const page = pageResourceMarkdown(body, { maxChars: 64_000 });
+    expect(page.contentMd).toBe(body);
+    expect(page.nextContentOffset).toBeNull();
+  });
+
   it('rejects invalid ranges or a stale revision', () => {
     expect(() => pageResourceMarkdown(body, { contentOffset: -1 })).toThrow(
       BadRequestException,
     );
-    expect(() => pageResourceMarkdown(body, { maxChars: 20_000 })).toThrow(
+    expect(() => pageResourceMarkdown(body, { maxChars: 64_001 })).toThrow(
       BadRequestException,
     );
     expect(() =>

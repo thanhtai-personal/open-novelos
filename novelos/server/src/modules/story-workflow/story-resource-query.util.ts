@@ -110,7 +110,7 @@ export function pageResourceMarkdown(
     contentOffset < 0 ||
     !Number.isSafeInteger(maxChars) ||
     maxChars < 1 ||
-    maxChars > 16_000
+    maxChars > 64_000
   ) {
     throw new BadRequestException('Invalid story resource content page range');
   }

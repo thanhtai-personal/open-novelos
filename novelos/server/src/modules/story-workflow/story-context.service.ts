@@ -1014,7 +1014,7 @@ export class StoryContextService {
           )
         : pagedDocument
           ? boundedInt(maxChars, 5000, 1200, 5000)
-          : boundedInt(maxChars, 8000, 1200, 16000);
+          : boundedInt(maxChars, 8000, 1200, 64000);
     const targetChapter = storyChapterNumber(chapterId);
     const jsonOffset = contentJsonOffset ?? 0;
     if (
@@ -1263,7 +1263,9 @@ export class StoryContextService {
                 ? `Continue reading this document with contentOffset=${response.nextContentOffset}; verify the version and revision are unchanged.`
                 : null
           : undefined,
-      chapterPage ? CHAPTER_PAGE_BYTE_BUDGET : undefined,
+      row.document.document_type === 'CHAPTER' && !jsonPage
+        ? CHAPTER_PAGE_BYTE_BUDGET
+        : undefined,
     );
   }
 
@@ -2200,7 +2202,7 @@ function unavailableGraphPlan(): StoryGraphReadPlan {
   };
 }
 
-const CHAPTER_PAGE_MAX_CHARS = 24_000;
+const CHAPTER_PAGE_MAX_CHARS = 64_000;
 
 const OUTLINE_SCOPE_STOP_WORDS = new Set([
   'and',

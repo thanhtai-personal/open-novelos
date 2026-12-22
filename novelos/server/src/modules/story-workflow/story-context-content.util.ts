@@ -103,11 +103,11 @@ export function boundedSourcePath(
 
 export type ReadByteBudget = { targetBytes: number; maxBytes: number };
 
-// Vietnamese prose is up to 3 UTF-8 bytes per character; a 24k-character
+// Vietnamese prose is up to 3 UTF-8 bytes per character; a 64k-character
 // chapter page needs a wider budget than the default document page.
 export const CHAPTER_PAGE_BYTE_BUDGET: ReadByteBudget = {
-  targetBytes: 76_000,
-  maxBytes: 80_000,
+  targetBytes: 200_000,
+  maxBytes: 208_000,
 };
 
 export function fitMarkdownActionResponse<T extends Record<string, unknown>>(

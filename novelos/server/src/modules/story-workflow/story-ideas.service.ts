@@ -180,7 +180,7 @@ export class StoryIdeasService {
     const content = pageResourceMarkdown(
       row.content_md,
       options,
-      16_000,
+      Number.MAX_SAFE_INTEGER,
       row.updated_at,
     );
     const result = {

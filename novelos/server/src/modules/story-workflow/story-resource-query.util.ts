@@ -100,7 +100,7 @@ export type ResourceContentPageOptions = {
 export function pageResourceMarkdown(
   value: string,
   options: ResourceContentPageOptions = {},
-  defaultMaxChars = 16_000,
+  defaultMaxChars = Number.MAX_SAFE_INTEGER,
   contentRevision?: string,
 ) {
   const contentOffset = options.contentOffset ?? 0;
@@ -109,8 +109,7 @@ export function pageResourceMarkdown(
     !Number.isSafeInteger(contentOffset) ||
     contentOffset < 0 ||
     !Number.isSafeInteger(maxChars) ||
-    maxChars < 1 ||
-    maxChars > 64_000
+    maxChars < 1
   ) {
     throw new BadRequestException('Invalid story resource content page range');
   }

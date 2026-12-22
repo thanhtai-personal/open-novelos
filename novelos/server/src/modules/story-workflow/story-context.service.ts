@@ -999,22 +999,12 @@ export class StoryContextService {
           })
         : null;
 
-    // Chapter prose pages are large enough to read a typical chapter in one
-    // call; repeated small pages cost more than one larger page.
-    const chapterPage =
-      pagedDocument && row.document.document_type === 'CHAPTER';
-    const requestedLimit = jsonPage
-      ? boundedInt(maxChars, 4000, 1200, 4000)
-      : chapterPage
-        ? boundedInt(
-            maxChars,
-            CHAPTER_PAGE_MAX_CHARS,
-            1200,
-            CHAPTER_PAGE_MAX_CHARS,
-          )
-        : pagedDocument
-          ? boundedInt(maxChars, 5000, 1200, 5000)
-          : boundedInt(maxChars, 8000, 1200, 64000);
+    // No read cap: full content by default; maxChars/contentOffset only
+    // page when the client explicitly asks for a page.
+    const requestedLimit =
+      maxChars !== undefined && Number.isFinite(maxChars) && maxChars >= 1
+        ? Math.trunc(maxChars)
+        : Number.MAX_SAFE_INTEGER;
     const targetChapter = storyChapterNumber(chapterId);
     const jsonOffset = contentJsonOffset ?? 0;
     if (
@@ -1320,10 +1310,10 @@ export class StoryContextService {
         contentOffset: jsonPage
           ? options.dataJsonOffset
           : options.contentOffset,
-        maxChars: options.maxChars ?? 8000,
+        maxChars: options.maxChars,
         expectedRevision: options.expectedRevision,
       },
-      8000,
+      Number.MAX_SAFE_INTEGER,
       contentRevision,
     );
     return {
@@ -2202,7 +2192,6 @@ function unavailableGraphPlan(): StoryGraphReadPlan {
   };
 }
 
-const CHAPTER_PAGE_MAX_CHARS = 64_000;
 
 const OUTLINE_SCOPE_STOP_WORDS = new Set([
   'and',

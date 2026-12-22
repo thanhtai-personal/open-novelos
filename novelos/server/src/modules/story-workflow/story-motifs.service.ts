@@ -365,7 +365,7 @@ export class StoryMotifsService {
     const description = pageResourceMarkdown(
       row.description_md,
       options,
-      12_000,
+      Number.MAX_SAFE_INTEGER,
       row.updated_at,
     );
     const result = {

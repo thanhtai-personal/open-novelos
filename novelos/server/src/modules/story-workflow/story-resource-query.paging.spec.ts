@@ -45,8 +45,8 @@ describe('pageResourceMarkdown', () => {
     expect(parts.join('').endsWith('KẾT THÚC')).toBe(true);
   });
 
-  it('accepts a 64000-char page for long chapters', () => {
-    const page = pageResourceMarkdown(body, { maxChars: 64_000 });
+  it('accepts an uncapped page for long chapters', () => {
+    const page = pageResourceMarkdown(body, { maxChars: 10_000_000 });
     expect(page.contentMd).toBe(body);
     expect(page.nextContentOffset).toBeNull();
   });
@@ -55,7 +55,7 @@ describe('pageResourceMarkdown', () => {
     expect(() => pageResourceMarkdown(body, { contentOffset: -1 })).toThrow(
       BadRequestException,
     );
-    expect(() => pageResourceMarkdown(body, { maxChars: 64_001 })).toThrow(
+    expect(() => pageResourceMarkdown(body, { maxChars: 0 })).toThrow(
       BadRequestException,
     );
     expect(() =>

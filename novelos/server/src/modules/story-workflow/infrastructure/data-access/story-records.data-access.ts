@@ -981,7 +981,7 @@ export class StoryRecordsDataAccess {
         p_version_id: versionId,
         p_field: field,
         p_offset: offset,
-        p_limit: limit,
+        p_limit: Math.min(limit, 2_147_483_647),
       });
     if (error) throw mapStoryDatabaseError(error);
     return data as {

@@ -271,7 +271,7 @@ const focusedOperationToolDescriptors: FocusedOperationToolDescriptor[] = [
     'getStoryEntity',
     'getStoryEntity',
     'Read a NovelOS story entity',
-    'Read one exact current story entity. For full Markdown use query.contentOffset=0 and follow nextContentOffset. For complete structured data use query.dataJsonOffset=0 and follow nextDataJsonOffset, joining dataJsonPage before parsing. Send contentRevision as query.expectedRevision on continuations to reject stale reads. query.maxChars is 1..64000. This is read-only.',
+    'Read one exact current story entity. For full Markdown use query.contentOffset=0 and follow nextContentOffset. For complete structured data use query.dataJsonOffset=0 and follow nextDataJsonOffset, joining dataJsonPage before parsing. Send contentRevision as query.expectedRevision on continuations to reject stale reads. query.maxChars has no upper bound; omit it for the full content. This is read-only.',
     true,
     false,
   ],
@@ -495,7 +495,7 @@ const focusedOperationToolDescriptors: FocusedOperationToolDescriptor[] = [
     'getIdea',
     'getIdea',
     'Read a NovelOS idea',
-    'Read one exact author-owned project idea by ID. For long text, set query.contentOffset and query.maxChars (up to 64000), then follow nextContentOffset using expectedRevision to reject stale continuation. This is read-only.',
+    'Read one exact author-owned project idea by ID. For long text, set query.contentOffset and query.maxChars (no upper bound; omit for full content), then follow nextContentOffset using expectedRevision to reject stale continuation. This is read-only.',
     true,
     false,
   ],
@@ -519,7 +519,7 @@ const focusedOperationToolDescriptors: FocusedOperationToolDescriptor[] = [
     'getMotif',
     'getMotif',
     'Read a NovelOS motif',
-    'Read one exact story motif by ID. For long text, set query.contentOffset and query.maxChars (up to 64000), then follow nextContentOffset using expectedRevision to reject stale continuation. This is read-only.',
+    'Read one exact story motif by ID. For long text, set query.contentOffset and query.maxChars (no upper bound; omit for full content), then follow nextContentOffset using expectedRevision to reject stale continuation. This is read-only.',
     true,
     false,
   ],
@@ -652,7 +652,7 @@ const entityReadInputSchema = {
     .object({
       contentOffset: z.number().int().nonnegative().optional(),
       dataJsonOffset: z.number().int().nonnegative().optional(),
-      maxChars: z.number().int().min(1).max(64000).optional(),
+      maxChars: z.number().int().min(1).optional(),
       expectedRevision: z.string().min(1).optional(),
     })
     .optional(),
@@ -2215,7 +2215,7 @@ export class AuthorMcpService {
       {
         title: 'Get a NovelOS story document',
         description:
-          'Read a story document by exact document UUID, admin record ID (sync_id), slug, or sourcePath. For chapters, CURRENT resolves within the exact CHAPTER owner version group: editor Active → current reader Public → highest-numbered RAW. Chapter lists identify owners only; never select prose from list version/status. Pass knownVersionId when this conversation already holds that exact version: if it is unchanged the response has notModified=true and no content. APPROVED explicitly reads the legacy Approved manuscript; ORIGINAL reads the immutable imported source. For any full long story document, start with contentOffset=0 and follow nextContentOffset to read all Markdown; a CHAPTER page holds up to 64000 characters, so most chapters fit in one call. Pages after the first carry only id, version, revision and offsets. An outline contentJson can be abbreviated; read its complete JSON with contentJsonOffset=0, follow nextContentJsonOffset, and concatenate pages before parsing. Check baseVersionId and baseOwnerRevision on every page. The numeric version is only a display number.',
+          'Read a story document by exact document UUID, admin record ID (sync_id), slug, or sourcePath. For chapters, CURRENT resolves within the exact CHAPTER owner version group: editor Active → current reader Public → highest-numbered RAW. Chapter lists identify owners only; never select prose from list version/status. Pass knownVersionId when this conversation already holds that exact version: if it is unchanged the response has notModified=true and no content. APPROVED explicitly reads the legacy Approved manuscript; ORIGINAL reads the immutable imported source. For any full long story document, start with contentOffset=0 and follow nextContentOffset to read all Markdown; there is no read size cap, so a chapter returns in full in one call unless maxChars pages it. Pages after the first carry only id, version, revision and offsets. An outline contentJson can be abbreviated; read its complete JSON with contentJsonOffset=0, follow nextContentJsonOffset, and concatenate pages before parsing. Check baseVersionId and baseOwnerRevision on every page. The numeric version is only a display number.',
         inputSchema: {
           projectId: z.string().min(1),
           // documentId accepts a UUID, slug, or exact sourcePath for compatibility

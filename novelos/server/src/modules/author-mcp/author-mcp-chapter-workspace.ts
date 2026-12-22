@@ -19,8 +19,6 @@ export {
 export const CHAPTER_WORKSPACE_RESOURCE_URI =
   AUTHOR_WORKSPACE_RESOURCE_URIS.chapters;
 
-const CHAPTER_CONTENT_PAGE_SIZE = 12_000;
-
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -127,7 +125,7 @@ export function buildChapterProposalContentPage(params: {
   }
   const maxChars = Math.max(
     1,
-    Math.min(params.maxChars ?? CHAPTER_CONTENT_PAGE_SIZE, 64_000),
+    params.maxChars ?? content.length,
   );
   const nextOffset = params.contentOffset + maxChars;
   return {

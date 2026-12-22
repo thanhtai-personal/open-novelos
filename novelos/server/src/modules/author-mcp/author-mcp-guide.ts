@@ -44,7 +44,7 @@ export const GUIDE_TOPICS = {
     'rejectReview needs review.reject; softDeleteStoryRecord needs story.soft_delete. A grant is permission, not an instruction to act.',
   ],
   'long-reads': [
-    'getStoryDocument: start at contentOffset=0 and follow nextContentOffset until null; a CHAPTER page holds up to 64000 characters. Pages after the first carry only id, version, revision and offsets; stop and restart if baseVersionId changes.',
+    'getStoryDocument: start at contentOffset=0 and follow nextContentOffset until null; there is no read size cap; full content returns unless maxChars pages it. Pages after the first carry only id, version, revision and offsets; stop and restart if baseVersionId changes.',
     'Outline JSON: read with contentJsonOffset=0, follow nextContentJsonOffset, join contentJsonPage fragments, then parse.',
     'getIdea/getMotif/getStoryEntity: follow nextContentOffset and pass contentRevision as expectedRevision on continuation.',
   ],

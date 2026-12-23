@@ -804,3 +804,30 @@ test('Author MCP recoverable trash supports motifs across DTO, data access, and 
   );
   assert.match(dataAccess, /MOTIF:\s*'story_motifs'/);
 });
+
+test('AI chapter RAW save syncs the owner title on rename (migration 189)', () => {
+  const migration = getFreshDatabaseFiles().find((file) =>
+    file.endsWith('189_ai_chapter_raw_title_sync.sql'),
+  );
+  assert.ok(migration, 'title-sync migration must be part of fresh database builds');
+
+  const sql = readFileSync(migration, 'utf8');
+  // The owner UPDATE in save_ai_chapter_raw must write the new title, not
+  // only move the RAW / editor-Active pointers.
+  assert.match(sql, /title = p_title,/);
+  assert.match(sql, /updated_at = now\(\),/);
+  assert.match(sql, /CHAPTER_RAW_TITLE_PATCH_ANCHOR_MISSING/);
+  assert.match(
+    sql,
+    /revoke execute on function public\.save_ai_chapter_raw\([\s\S]*?from public, anon, authenticated/,
+  );
+  assert.doesNotMatch(sql, /update public\.story_graph_nodes/);
+
+  const regression = readFileSync(
+    join(databaseDir, 'tests/189_ai_chapter_raw_title_sync.sql'),
+    'utf8',
+  );
+  assert.match(regression, /Owner title was not synced on second save/);
+  assert.match(regression, /novelos_mcp_page_current_chapters/);
+  assert.match(regression, /Chapter list did not return the new title/);
+});

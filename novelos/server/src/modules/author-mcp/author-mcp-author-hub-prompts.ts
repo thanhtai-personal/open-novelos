@@ -95,7 +95,7 @@ export const AUTHOR_HUB_ACTIONS = [
   },
   {
     id: 'continue-chapter',
-    version: 14,
+    version: 15,
     label: 'Viết chương tiếp',
     description:
       'Scrum dọc một chương: tự hoàn thiện Dàn ý · Story Graph · Canon · World Timeline rồi viết.',
@@ -107,8 +107,9 @@ export const AUTHOR_HUB_ACTIONS = [
       steps: [
         'Gọi `prepareChapterWrite` cho chương kế tiếp (gồm context, tiến độ và chương trước). Nếu `previousChapter.complete=false`, đọc tiếp bằng `getStoryDocument` từ `nextContentOffset` tới hết.',
         'Nếu chương chưa có chapter card/CHAPTER_OUTLINE đã APPROVED: bổ sung nhánh dàn ý tối thiểu cho đúng chương này theo `novelos-outline-workflow` (`prepareOutlineContext` → `validateOutlineCandidate` → `createOutlineProposal` → review). Không tạo dàn ý hàng loạt.',
-        'Trước Writer, đọc nguồn thật: chapter card và outline cha APPROVED; toàn văn chương N−1 (editor Active → current Public → RAW mới nhất); World Timeline và trạng thái nhân vật gần nhất ≤ N−1; tuyến mở/phục bút cần giữ, trả hay hoãn. Chỉ khi còn khoảng trống cụ thể mới tìm idea/motif (`searchIdeas`/`searchMotifs`).',
+        'Trước Writer, đọc nguồn thật: chapter card và outline cha APPROVED; toàn văn chương N−1 (editor Active → current Public → RAW mới nhất); World Timeline và trạng thái nhân vật gần nhất ≤ N−1; tuyến mở/phục bút cần giữ, trả hay hoãn. Chỉ khi còn khoảng trống cụ thể mới tìm idea/motif (`searchIdeas`/`searchMotifs`). Tra đồ thị trước bằng `searchStoryGraph`/`searchStoryKnowledge` để lấy entity/quan hệ/tuyến liên quan và đọc owner theo ID; đồ thị không thay toàn văn chương N−1.',
         'Kiểm tra liên kết ACTIVE Story Graph của các nguồn sẽ dùng. Cạnh thiếu có nguồn đã xác minh thì bổ sung bằng `completeStoryGraphLinks` hoặc proposal; không tạo ID/cạnh giả. Graph stale/không khả dụng thì ghi NOT_VERIFIED.',
+        'Khối văn: tự đánh giá số chương nhớ chắc theo độ dài chương/context thật, trừ 10–20 chương lấy kích cỡ khối, đếm chương trong khối hiện tại theo `novelos-chapter-continuity` (reference `chapter-block-graph.md`). Nếu khối trước vừa hết, củng cố đồ thị dữ liệu của khối đó (timeline/world state, entity/quan hệ/tuyến từ bằng chứng prose, cạnh thiếu, projection) trước khi viết chương này; settle/link từng chương không hoãn tới cuối khối. Tác giả waiver/FAST thì báo rõ đã bỏ lượt củng cố và continuity provisional.',
         HUB_CHAPTER_STAGES,
         HUB_CHAPTER_SAVE,
       ],
@@ -163,7 +164,7 @@ export const AUTHOR_HUB_ACTIONS = [
   },
   {
     id: 'audit-story-graph',
-    version: 7,
+    version: 8,
     label: 'Kiểm tra & hoàn thiện Story Graph',
     description:
       'Hoàn thiện cạnh nối của node hiện có tới đúng dàn ý, canon, nhân vật và tài nguyên được dùng.',
@@ -176,9 +177,10 @@ export const AUTHOR_HUB_ACTIONS = [
         'Với từng node, lập cạnh kỳ vọng từ nguồn: refinesFrom, parentId, data.next, references[] tới canon/nhân vật/địa điểm/tài nguyên thực sự được dùng. Không kế thừa toàn bộ cạnh của node cha, không gắn tài nguyên chỉ vì tên gần giống.',
         'Đối chiếu với Graph thực: ALREADY_CORRECT / NEED_ADD / NEED_REPAIR / UNVERIFIED theo exact ID và bằng chứng.',
         'Gọi `completeStoryGraphLinks` (có thể `dryRun` trước) cho các cạnh có nguồn xác minh; cạnh cần sửa nội dung owner thì qua proposal. Đọc lại Graph, chỉ tính ADDED khi đúng nguồn/đích/loại/chiều.',
+        'Nếu đây là lượt củng cố cuối khối văn (khối = số chương AI nhớ chắc trừ 10–20), phạm vi là khối vừa viết: đối soát timeline/world state xuyên khối; entity/quan hệ/tuyến mở chỉ từ bằng chứng prose, không đóng phục bút chưa trả; owner thiếu đi `createEntityProposal`/`createCanonProposal` pending, chưa duyệt không phải dữ kiện active; verify `searchStoryGraph`/`searchStoryKnowledge` tra được entity/tuyến chính của khối và báo phần còn provisional/thiếu. Không tạo node khối văn.',
       ],
       limits: [
-        'Không rebuild Graph, không tạo node/ID/cạnh giả, không xóa cạnh hay node, không sửa canon hay viết chương.',
+        'Không rebuild Graph khi chưa có quyền `story.graph.reconcile` do tác giả cấp (`reconcileStoryGraph`; AI không tự cấp quyền), không tạo node/ID/cạnh giả, không xóa cạnh hay node, không sửa canon hay viết chương.',
         'Nếu thiếu quyền hoặc API ghi, nêu một lần thao tác còn thiếu rồi dừng; không lặp lại kiểm toán hay chuyển sang PR.',
       ],
       report:
@@ -187,7 +189,7 @@ export const AUTHOR_HUB_ACTIONS = [
   },
   {
     id: 'build-world-timeline',
-    version: 9,
+    version: 10,
     label: 'Xây World Timeline đến chương đã viết',
     description:
       'Đối chiếu trạng thái theo chương từ chính văn; hoàn thiện Character Projections sau khi có đúng hồ sơ nhân vật gốc.',
@@ -196,20 +198,20 @@ export const AUTHOR_HUB_ACTIONS = [
       goal: 'Dựa trên CHÍNH VĂN của các chương đã viết, hoàn thiện lớp trạng thái thế giới theo từng mốc chương: Chapter Point/Active Node, Character Projections của đúng các nhân vật liên quan, provenance theo chapterVersionId và các liên kết định danh cần thiết. Đây là timeline theo chương của narrative state, KHÔNG phải biên niên sử đại kỷ nguyên, không phải timeline sự kiện vĩ mô, cũng không phải timeline dự kiến trong outline.',
       routing: true,
       steps: [
-        'Đọc định nghĩa World Timeline / World State, Character Projection và Chapter Point trong thuật ngữ cốt lõi NovelOS trước khi thao tác. Hiểu đúng: Timeline lưu trạng thái thế giới tại mốc chương; mỗi Character Projection là trạng thái sau chương của một nhân vật thực sự liên quan; Chapter Point là định danh chương ổn định trong ACTIVE Story Graph. Projection là dữ liệu dẫn xuất gắn với chương/nhân vật/version, không phải canon owner mới và không tự mặc định là Graph node độc lập.',
+        'Đọc định nghĩa World Timeline / World State, Character Projection và Chapter Point trong thuật ngữ cốt lõi NovelOS trước khi thao tác. Hiểu đúng: Timeline lưu trạng thái thế giới tại mốc chương; mỗi Character Projection là trạng thái sau chương của một nhân vật thực sự liên quan; Chapter Point là định danh chương ổn định trong ACTIVE Story Graph. Projection là dữ liệu dẫn xuất gắn với chương/nhân vật/version, không phải canon owner mới; nó materialize thành node `character-projection` trong ACTIVE Graph nhưng checkpoint timeline mới là authority, node không phải owner độc lập và không tự tạo tay. Lượt củng cố cuối khối văn (khối = số chương AI nhớ chắc trừ 10–20) dùng chính quy trình này cho khối vừa viết trước khi viết khối mới.',
         'Dùng `novelos-chapter-continuity`. Lấy `getStoryProgress` và `listStoryChapters` (đủ trang); dùng id/documentId và chapterNumber để định danh CHAPTER owner, bỏ qua version/status của inventory. Xác định phạm vi từ chương đầu có chính văn tới chương có chính văn mới nhất hoặc giới hạn tác giả chỉ định.',
         'Với từng CHAPTER owner, đọc toàn văn đúng nguồn CURRENT do NovelOS chọn (editor Active → current Public → RAW mới nhất) bằng `getStoryDocument(documentId, chapterId, chapterBranch=CURRENT)`; giữ nguyên chapterVersionId/baseVersionId xuyên suốt mọi trang. Không chọn EDIT/APPROVED theo số phiên bản và không suy sự kiện từ outline.',
         'Từ chính văn, lập tập nhân vật liên quan theo ba trường hợp: xuất hiện/hành động trong chương; thay đổi trạng thái ngoài trang được chương xác lập; hoặc được nhắc tới với tác động thực sự tới continuity/cốt truyện. Resolve từng người về đúng Character Profile owner. Nếu nhân vật được xác định rõ nhưng chưa có file gốc, trước hết kiểm tra trùng lặp theo canonicalName và sourcePath trong cả story entity lẫn story document; nếu chưa có owner, tạo hồ sơ gốc bằng `createEntityProposal` với `entityType=CHARACTER`, `sourcePath` duy nhất dưới `characters/*.md`, `canonicalName`, `reason`, `proposedData`, `contentMd` và `knowledgeVersion` hiện hành. Proposal tạo review pending, chưa kích hoạt owner: chỉ tiếp tục projection sau khi review được approve hợp lệ (chỉ dùng quyền `review.approve` còn hiệu lực nếu tác giả đã cấp) và đọc lại đúng owner/sourcePath để lấy characterId. Nếu chưa có quyền duyệt, giữ proposal pending và báo BLOCKED cho nhân vật đó; không tạo projection trỏ vào proposal. Nếu danh tính/alias còn mơ hồ thì để unresolved, không tự tạo hồ sơ hoặc nối nhầm. Chỉ tạo projection cho nhân vật liên quan, không tạo cho toàn bộ cast và không tạo chỉ để kế thừa trạng thái cũ.',
         'Với từng projection, ghi trạng thái SAU chương chỉ từ bằng chứng trong chính văn: vị trí, tu vi/năng lực, thương tích/tình trạng, vật sở hữu, hoạt động, mục tiêu, quan hệ và tri thức nếu được xác lập. Trường không đổi có thể kế thừa từ projection hợp lệ gần nhất trước chương; trường không có chứng cứ giữ unknown/rỗng, không bịa. Mỗi projection phải gắn đúng characterId, chapterId, chapterVersionId, source hash và excerpt/evidence.',
         'Đọc checkpoint settled `CHAPTER_STATE_TIMELINE` và dữ liệu provisional `PROVISIONAL_CHAPTER_STATE_TIMELINE`; phân biệt checkpoint, projection current, missing và stale. Checkpoint đã xác nhận phải được giữ nguyên, không settle/rebuild lại chỉ vì manuscript version/hash đổi. Dù checkpoint tồn tại vẫn phải kiểm tra projection theo đúng chapterVersionId hiện hành. Nếu projection thiếu/stale, chỉ dùng `rebuild_character_projections` trên đúng RAW/EDIT source version khi stored worldDelta có evidence và công cụ hỗ trợ; dryRun trước, thực thi phần sửa an toàn rồi `inspect_character_projections` đọc lại. Không thay thế bước này bằng danh sách biến cố rời; chỉ đối chiếu chapter-end state checkpoint và Character Projection có provenance. Nếu thiếu worldDelta/evidence hoặc owner chưa được tạo/duyệt, báo chính xác trạng thái BLOCKED/UNRESOLVED thay vì dựng projection không có căn cứ.',
-        'Với ACTIVE Story Graph, kiểm tra Chapter Point duy nhất của từng chapter, owner/version pointers và các liên kết định danh mà schema/runtime hiện hỗ trợ. Projection được kiểm tra bằng `inspect_character_projections`, không tìm projection như node độc lập trong Graph. Không tạo Chapter Point trùng, không bịa ID/edge, không coi tên nhân vật là identity.',
+        'Với ACTIVE Story Graph, kiểm tra Chapter Point duy nhất của từng chapter, owner/version pointers và các liên kết định danh mà schema/runtime hiện hỗ trợ. Projection được kiểm tra bằng `inspect_character_projections` và tra được trong ACTIVE Graph dưới dạng node `character-projection` (cạnh `projection_at_chapter`/`projection_of_character`); checkpoint vẫn là authority, không sửa node trực tiếp. Không tạo Chapter Point trùng, không bịa ID/edge, không coi tên nhân vật là identity.',
         'Chỉ với chương CHƯA CÓ checkpoint xác nhận, nếu nguồn/version và worldDelta đủ bằng chứng, dùng `settleChapterWorldState` theo gate và quyền mà server trả về; không gửi `refreshExistingTimeline=true`. Nếu source không đủ điều kiện settle, giữ dữ liệu provisional và báo chính xác thiếu gì. Không settle lại checkpoint cũ trong tác vụ này.',
         'Sau mỗi sửa đổi, đọc lại checkpoint/projection/Chapter Point để xác minh đúng chapter, đúng source version, đúng Character Profile ID và evidence. Không tính thành công chỉ vì tool trả success hoặc số lượng projection tăng.',
       ],
       limits: [
         'Không biến task này thành biên niên sử đại kỷ nguyên, timeline biến cố tự do, world simulation hoặc việc bổ sung sự kiện cho outline. Không tạo event ledger độc lập; mục tiêu là trạng thái theo chương và Character Projections có owner/provenance/evidence hợp lệ.',
         'Không sửa chính văn, không tạo EDIT/PUBLIC, không publish, không approve RAW. Không ghi đè checkpoint settled đã tồn tại; không suy diễn sự kiện từ dàn ý, canon, ý tưởng hay motif.',
-        'Không tạo projection cho nhân vật không liên quan; không tạo Canon nhân vật thứ hai; không materialize projection thành Graph node độc lập nếu contract hiện hành không yêu cầu.',
+        'Không tạo projection cho nhân vật không liên quan; không tạo Canon nhân vật thứ hai; projection materialize thành node `character-projection` trong ACTIVE Graph do runtime chiếu từ checkpoint; không tự tạo/sửa node đó bằng tay, không coi nó là owner độc lập.',
         'Không cập nhật lại Timeline đã xác nhận chỉ vì version/hash đổi. Nếu version hiện hành khác version checkpoint, báo chênh lệch và giữ checkpoint; chỉ cập nhật checkpoint cũ khi tác giả ra lệnh rõ cho đúng chương.',
         'Không tạo projection khi Character Profile owner chưa được approve và đọc lại; không gắn projection vào entity proposal pending. Phân loại lỗ hổng trước khi sửa: Nếu không có lỗ hổng: không thay đổi dữ liệu và báo COMPLETE. Nếu có đúng một lỗ hổng: chạy dryRun trước, chỉ sửa đúng lỗ hổng đó, rồi đọc lại owner/projection/Graph để xác minh. Nếu có từ hai lỗ hổng độc lập trở lên: KHÔNG tự sửa hàng loạt; trình tác giả duyệt từng task và không tự approve hoặc publish. Nếu cần quyết định identity/continuity của tác giả, báo các trường hợp để tác giả quyết định.',
       ],

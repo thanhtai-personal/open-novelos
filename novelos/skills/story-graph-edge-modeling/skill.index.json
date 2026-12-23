@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "novelos-graph-edge-modeling",
-  "version": 1,
+  "version": 2,
   "status": "ACTIVE",
   "indexing": {
     "category": "ARC_OUTLINE",

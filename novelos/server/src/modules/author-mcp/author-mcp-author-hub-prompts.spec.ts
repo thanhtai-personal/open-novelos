@@ -35,7 +35,7 @@ describe('Author Hub versioned prompt registry', () => {
     const action = AUTHOR_HUB_ACTIONS.find(
       (item) => item.id === 'audit-story-graph',
     );
-    expect(action?.version).toBe(7);
+    expect(action?.version).toBe(8);
     expect(action?.label).toBe('Kiểm tra & hoàn thiện Story Graph');
     expect(action?.description).toContain(
       'Hoàn thiện cạnh nối của node hiện có',
@@ -100,7 +100,7 @@ describe('Author Hub versioned prompt registry', () => {
     const action = AUTHOR_HUB_ACTIONS.find(
       (item) => item.id === 'build-world-timeline',
     );
-    expect(action?.version).toBe(9);
+    expect(action?.version).toBe(10);
     expect(action?.label).toBe('Xây World Timeline đến chương đã viết');
     for (const required of [
       'getStoryProgress',
@@ -130,7 +130,7 @@ describe('Author Hub versioned prompt registry', () => {
       'Không tạo projection cho nhân vật không liên quan',
     );
     expect(action?.prompt).toContain(
-      'không materialize projection thành Graph node độc lập',
+      'materialize thành node `character-projection` trong ACTIVE Graph',
     );
     expect(action?.prompt).toContain(
       'Không ghi đè checkpoint settled đã tồn tại',
@@ -167,7 +167,7 @@ describe('Author Hub versioned prompt registry', () => {
 
   it('tracks versioned Author Hub prompt contracts', () => {
     expect(AUTHOR_HUB_ACTIONS.map((action) => action.version)).toEqual([
-      7, 14, 8, 6, 7, 9, 6, 5, 1,
+      7, 15, 8, 6, 8, 10, 6, 5, 1,
     ]);
   });
 
@@ -243,7 +243,7 @@ describe('Author Hub versioned prompt registry', () => {
       (item) => item.id === 'continue-chapter',
     );
     expect(action).toBeDefined();
-    expect(action?.version).toBe(14);
+    expect(action?.version).toBe(15);
     for (const prerequisite of [
       'prepareStoryContext',
       'gồm context, tiến độ và chương trước',

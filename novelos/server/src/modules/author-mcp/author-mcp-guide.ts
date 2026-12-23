@@ -27,6 +27,7 @@ export const GUIDE_TOPICS = {
   ],
   'chapter-write': [
     'Call prepareChapterWrite, read every skill in checklist.requiredSkills with getStorySkill, then save with createChapterDraft (new chapter) or createRevision (existing chapter).',
+    'Chapter block (khối văn): size = chapters you reliably remember minus 10-20; count per block and, at block end, consolidate the graph (timeline/world state, prose-evidenced entities/relations/threads, verified links, projections) before writing the next block. Per-chapter settle/link is never deferred to block end; search the graph before writing but still read chapter N-1 in full. Detail: novelos-chapter-continuity reference chapter-block-graph.md.',
     `worldDelta: ${describe(chapterWorldDeltaSchema)}`,
     `proseReview: ${describe(proseReviewSchema)}`,
     `outlineLineage: ${describe(PAYLOAD_FIELDS.outlineLineage)}`,

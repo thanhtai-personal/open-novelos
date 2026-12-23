@@ -65,6 +65,10 @@ Dark tone, heightened drama, or reduced humanitarian framing belong only in
 the respective project's voice/author direction. Never promote these
 preferences to a GLOBAL skill or apply them to unrelated projects.
 
+## Chapter-block graph consolidation (after Settle, not a stage)
+
+Chapter blocks (khối văn) pace work by the writing AI's reliable memory: block size = self-assessed remembered chapters minus 10–20. When a block ends, the AI runs one graph-consolidation pass after that chapter's Settle and before writing the next block. It is an operational rhythm around the existing topology — not a runtime stage, not a second pipeline, and it never defers per-chapter Delta/Settle or same-pass graph links to block end. Author waiver/FAST may skip it, reported as skipped with provisional continuity.
+
 ## Specialist modes
 
 - `DIAGNOSE`: inspect supplied material and emit findings only. Used by Critic.

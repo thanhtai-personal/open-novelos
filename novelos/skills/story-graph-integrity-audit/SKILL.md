@@ -31,6 +31,10 @@ Preserve the proposed **per-unit** expected set of exact current canon/character
 
 A changed parent/source version requires a targeted dependency audit and remap warning without staling unaffected branches. When content is saved but the projection is missing or wrong, classify `GRAPH_NOT_VERIFIED`, name exact missing/wrong relations and reconcile through source owner/runtime before retry. Do not call the node-and-links task complete until ACTIVE projection matches; do not turn editorial warnings into authoring bans.
 
+## Chapter-block consolidation audit
+
+The end-of-block (khối văn) consolidation pass reuses this audit scoped to the block just written: timeline/world-state freshness across the block, prose-evidenced entity/relation/thread coverage, missing verified links, and Character Projection currency. Report what stays provisional, pending or missing; a deliberate canon deviation is not a BLOCKER, and the block boundary itself creates no node or quota.
+
 ## Classification
 - `BLOCKER`: graph data is corrupt or unsafe to use, such as dangling target IDs or historical links passed as current.
 - `WARNING`: a declared creative reference, lineage, or sequence lacks a correctly typed node link; ambiguous reference semantics, weak evidence for appearance/usage, or unresolved lifecycle/freshness to review.

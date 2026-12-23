@@ -51,7 +51,7 @@ Mặc định nhập vai nhân vật chính, kể ở ngôi thứ nhất và gi�
 9. Do not re-read an owner you already hold: pass its version as `knownVersionId` to `getStoryDocument`; `notModified=true` means it is unchanged.
 10. Fill a gap from NovelOS data before asking the author; ask one narrow question only for a real author decision.
 
-For chapter drafting use `novelos-chapter-continuity`; for outlines use `novelos-outline-workflow`; for review decisions use `novelos-review-actions`. If the author waives a creative step, record it in `authorDirection` and never present it as done.
+For chapter drafting use `novelos-chapter-continuity` (including chapter-block sizing and end-of-block graph consolidation); for outlines use `novelos-outline-workflow`; for review decisions use `novelos-review-actions`. If the author waives a creative step, record it in `authorDirection` and never present it as done.
 
 ## Tagging on create
 

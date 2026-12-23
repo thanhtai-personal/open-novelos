@@ -16,7 +16,7 @@ const [guide,guideIndex,nativeIndex,native,writer,globalDocs,adr]=await Promise.
   read('docs/system/04_WRITING_WORKFLOW_AND_SKILLS.md'),
   read('docs/decisions/ADR-010-vietnamese-writing-skill-composition.md'),
 ]);
-assert.equal(JSON.parse(guideIndex).version,4);
+assert.equal(JSON.parse(guideIndex).version,5);
 assert.deepEqual(JSON.parse(nativeIndex).indexing.runtimeStages,['vietnamese_final']);
 assert.deepEqual(JSON.parse(nativeIndex).indexing.supportedModes,['POLISH']);
 assert.deepEqual(AI_WRITE_CHAPTER_STAGE_CONTRACT.map(x=>x.label),
@@ -37,4 +37,4 @@ assert.ok(routed.capabilities.some(x=>x.sourceRef.endsWith('/action-combat/SKILL
 const english=composeVietnameseSkillRoute({taskType:'write_chapter',outputLanguage:'en'});
 assert.equal(english.finalMutatingStage,null);
 assert.equal(english.capabilities.filter(x=>x.stages.includes('vietnamese_final')).length,0);
-console.log(JSON.stringify({ok:true,contract:'skill-workflow-mapping',version:4,finalStage:'VIETNAMESE_FINAL'}));
+console.log(JSON.stringify({ok:true,contract:'skill-workflow-mapping',version:5,finalStage:'VIETNAMESE_FINAL'}));

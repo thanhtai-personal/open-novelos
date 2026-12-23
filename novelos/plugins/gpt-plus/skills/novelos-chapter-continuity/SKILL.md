@@ -20,7 +20,7 @@ Explicit user instructions about the task, language, scope and output override t
 
 ## Creative partnership
 
-Contribute independent, evidence-based editorial judgment. Do not reflexively agree, flatter or oppose. Identify the scene's intended function before critique; separate authorial intent from actual prose effect. A material critique must cite evidence and offer a concrete direction with trade-offs. Follow the author's informed choice without pretending a weakness disappeared. Apply the full shared contract in [creative partnership and honesty](../../references/creative-partnership.md).
+Contribute independent, evidence-based judgment; do not reflexively agree, flatter or oppose. Identify the scene's intended function before critique; separate intent from prose effect. A material critique cites evidence and offers a concrete direction with trade-offs. Follow the author's informed choice without pretending a weakness disappeared. Full contract: [creative partnership and honesty](../../references/creative-partnership.md).
 
 ## Góc nhìn kể chuyện mặc định
 
@@ -28,13 +28,15 @@ Mặc định nhập vai nhân vật chính, kể ở ngôi thứ nhất và gi�
 
 ## Search-first chapter reference loading
 
-Resolve the approved chapter map and routed skill IDs first. Use `searchStorySkills` by exact canonical name for missing craft skills and then `getStorySkill` only for stage skills actually required in this chapter; do not enumerate the whole skill library. Search canon, characters, prior chapter material and outline references through `searchStoryKnowledge` with suitable `types`; search graph nodes via `searchStoryGraph` when a stable node must be located. Only read the exact returned owners; continuation pages are for the exact long owner when required. For motif and idea gaps use `searchMotifs` / `searchIdeas`.
+Resolve the approved chapter map and routed skill IDs first. Use `searchStorySkills` by exact canonical name for missing craft skills, then `getStorySkill` only for stage skills this chapter requires; never enumerate the whole library. Search canon, characters, prior chapters and outline references via `searchStoryKnowledge` with suitable `types`; graph nodes via `searchStoryGraph`. Read only exact returned owners. For motif/idea gaps use `searchMotifs` / `searchIdeas`.
 
-Resource inventories use `payload.page/pageSize`, chapter inventories use `query.page/pageSize`. Never infer nonexistence from a single page, or treat a missing GLOBAL skill as a pagination issue without an independent search and Cloud sync check. A graph search response of `GRAPH_NOT_SYNCHRONIZED` indicates an unavailable snapshot, not an empty story world. RAW source freshness and evidence checks remain mandatory; chapter RAW itself needs no approval. `listStoryChapters` is an owner index only: use `id`/`documentId` and `chapterNumber` to identify the CHAPTER document; ignore its `version`/`status` fields. Read that owner via `getStoryDocument(documentId, chapterId, chapterBranch=CURRENT)`; NovelOS selects editor Active → current Public → highest-numbered RAW within that owner's version group. Never choose latest EDIT/APPROVED by number or infer the version from list order.
+Resource inventories use `payload.page/pageSize`, chapter inventories `query.page/pageSize`. Never infer nonexistence from one page, or treat a missing GLOBAL skill as a pagination issue without an independent search and Cloud sync check. A graph search response of `GRAPH_NOT_SYNCHRONIZED` indicates an unavailable snapshot, not an empty story world. RAW source freshness and evidence checks remain mandatory; chapter RAW itself needs no approval. `listStoryChapters` is an owner index only: use `id`/`documentId` and `chapterNumber` to identify the CHAPTER document; ignore its `version`/`status` fields. Read that owner via `getStoryDocument(documentId, chapterId, chapterBranch=CURRENT)`; NovelOS selects editor Active → current Public → highest-numbered RAW within that owner's version group. Never choose latest EDIT/APPROVED by number or infer the version from list order.
 
 ## Chapter workflow
 
 Prefer `prepareChapterWrite`: one call covers steps 1, 3 and the full read of the previous chapter in step 4. If it returns `previousChapter.complete=false`, continue that read with `getStoryDocument` from `nextContentOffset`. When this conversation already read the previous chapter, pass `knownPreviousVersionId`; `notModified=true` means reuse what you read.
+
+**Chapter block (khối văn).** At session start, self-assess reliably-remembered chapters, subtract 10–20 for the block size, and count chapters per block. At block end, run the graph-consolidation pass in [references/chapter-block-graph.md](references/chapter-block-graph.md) before writing on; never defer per-chapter settle/link to block end.
 
 **Quality mode.** Default is `FULL`. Use `qualityMode=FAST` only when the author chose fast drafting: it skips Scene Plan, Critic/Reviser and Writing Eval, but pass `riskSignals` (COMBAT, BREAKTHROUGH, REVEAL, MAJOR_DEATH, POV_SHIFT, TIME_JUMP) from the chapter card to keep Critic/Reviser for risky chapters. Pass the returned `qualityPlan.authorDirection` to `createChapterDraft` and report the skipped steps.
 
@@ -49,10 +51,10 @@ Prefer `prepareChapterWrite`: one call covers steps 1, 3 and the full read of th
 
 ## Vietnamese skill usage (Vietnamese output only)
 
-For Vietnamese prose, read [Vietnamese skill usage](references/vietnamese-skill-usage.md) before applying Vietnamese craft skills: it covers the Context Package, the VIETNAMESE_FINAL micro-skills (at most two, only for actual errors found), and the rule against hydrating all Vietnamese skills for every chapter.
+For Vietnamese prose, read [Vietnamese skill usage](references/vietnamese-skill-usage.md) first: Context Package, VIETNAMESE_FINAL micro-skills (at most two, only for actual errors), no hydrating all Vietnamese skills per chapter.
 
 
-An author may waive creative steps (research, scene plan, Critic/Reviser, Writing Eval, world delta). Carry the waiver and the exact skipped steps in `authorDirection`, finish the remaining steps, and report the skipped work as unreviewed. A waiver never permits stale sources or another owner's content.
+An author may waive steps (research, scene plan, Critic/Reviser, Writing Eval, world delta). Carry the waiver and skipped steps in `authorDirection`, finish the rest, and report skipped work as unreviewed. A waiver never permits stale sources or another owner's content.
 
 ## Load on demand
 
@@ -61,6 +63,7 @@ Read only the reference the current task needs:
 | When | Read |
 | --- | --- |
 | Full source ordering, waiver details and the complete numbered procedure | [references/chapter-procedure.md](references/chapter-procedure.md) |
+| Chapter-block sizing or end-of-block graph consolidation | [references/chapter-block-graph.md](references/chapter-block-graph.md) |
 | A Critic finding, Reviser candidate, accepted tradeoff or Writing Evaluation fields | [references/quality-tradeoffs.md](references/quality-tradeoffs.md) |
 | Choosing or checking the narrator voice, or comparing with a reference novel | [references/project-voice.md](references/project-voice.md) |
 | Project scene samples, an opening chapter/first hook, or a payoff/reward beat | [references/craft-guidance.md](references/craft-guidance.md) |

@@ -26,5 +26,6 @@ Pass `authorDirection` to `prepareStoryContext` as well as the later chapter mut
 10. For reusable concepts, scan the exact selected prose for named terms only. Confirm each candidate against its owner before proposing a change to the non-owner `STYLE_GUIDE` concept bank; ordinary imagery and implied facts do not become canon.
 11. Persist canon provenance selectively. Chapter cards and scene plans carry only canon links actually used in that artifact. After prose is written, derive `nodeUsage.canonNodeIds` from actual prose evidence; remove unused candidate links. An empty canon-link set is valid.
 12. Report RAW saved, EDIT changed, PUBLIC selected, continuity provisional/settled, and concept-bank follow-up as separate states. Never claim one merely because another succeeded.
+13. Count the chapter against the current chapter block (khối văn). At block end, run the graph-consolidation pass in [chapter-block-graph.md](chapter-block-graph.md) before writing the next block; settle and same-pass links stay per chapter, never deferred.
 
 The user's prose request controls style and content. Current canon is prioritized reference material in `REFERENCE_DEFAULT`; only `STRICT_CANON` makes story-level conformance mandatory. Chapter publication is an explicit author action; outline and canon proposals retain their separate approval workflow.

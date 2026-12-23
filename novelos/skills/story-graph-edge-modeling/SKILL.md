@@ -48,6 +48,10 @@ Check exact CURRENT owner ID/version and scope, target relation/role and directi
 ## Output contract
 For each candidate, return `sourceNodeId`, `targetNodeId`, `relationKind`, `role`, `evidenceSource`, `status` in `KEEP | CREATE | CHANGE | REMOVE | NEED_REVIEW | NEEDS_RELATION_TYPE`. No direct writes. NovelOS runtime owns validation, persistence, snapshots and approvals.
 
+## End-of-block link completion
+
+At a chapter-block (khối văn) boundary, missing **verified** links are completed in one consolidation pass (`completeStoryGraphLinks`, `dryRun` first) under the same evidence rules above: prose-evidenced relations only, no links from outline plans, no closing unreturned foreshadowing, and no deferring same-pass links from inside the block to block end.
+
 ## Anti-patterns
 Silently omitting valid `references`; turning every reference into `uses_resource`; assuming every mentioned character is present; copying all parent links downward; linking by a guessed ID; restoring old-version links into ACTIVE; requiring an arbitrary edge count or creating a persistent edge row.
 

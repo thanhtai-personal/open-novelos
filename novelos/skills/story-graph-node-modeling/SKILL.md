@@ -54,6 +54,10 @@ For a **written** Chapter Point, link back to the exact chapter document and sou
 ## Boundary and output
 Return `CREATE | REUSE | UPDATE | NO_NODE | NEED_REVIEW`, the owner/node ID (or a proposed stable ID), evidence and reason. Resolve missing owners through the applicable NovelOS proposal/review workflow; never fabricate an owner just to satisfy a dangling reference. AI does not directly insert graph records, activate snapshots, approve its proposals without permission, or change system workflow stages.
 
+## Chapter blocks create no node
+
+A chapter block (khối văn) is an AI memory-paced working rhythm, not a story object: never create a block node, and the end-of-block graph-consolidation pass only reuses/updates existing Chapter Points, entities and threads evidenced by prose (see `novelos-chapter-continuity` reference `chapter-block-graph.md`).
+
 ## Failure cases
 Two Chapter Points cho cùng một chapter number; dựng node chính văn theo mỗi version; hai con trỏ version không khớp owner; Two nodes for the same person; a new stable ID after a wording edit; a separate arc node for every chapter; a timeline packed into a single node; a global motif cloned to every project; using an old proposal as the current parent.
 

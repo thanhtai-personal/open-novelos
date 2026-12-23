@@ -42,3 +42,6 @@ Assess whether each ARC_OUTLINE node represents a meaningful causal milestone, t
 
 For "xây/tạo danh sách chương", inspect the current approved L3/ancestor branch and its existing Chapter Points first. Build only the missing approved `CHAPTER_OUTLINE` chapter cards and links through NovelOS proposal/validation/review, using the correct approved `stableId` and `sourceVersionId`. Read the resulting owner and ACTIVE Graph. `listStoryChapters` reports existing manuscript records (RAW/EDIT/PUBLIC), **not** whether planning cards exist or an L3 is complete. A chapter card without prose is PLANNED; prose without a complete chapter-map inventory must not be mistaken for completed chapterization. A zero-result manuscript inventory is not a request to create, delete or duplicate a Chapter Point. Fix an API software defect only under a separate, explicitly authorized coding task after live evidence establishes it.
 
+### Chapter block (khối văn) is not span or batch
+
+A chapter block is sized from the writing AI's memory (remembered chapters minus 10–20) and ends with a graph-consolidation pass; it is neither an outline span/line-span unit nor the 1–2 node scrum batch above, and it sets no chapter quota for any node. See `novelos-chapter-continuity` reference `chapter-block-graph.md`.

@@ -95,7 +95,7 @@ export const AUTHOR_HUB_ACTIONS = [
   },
   {
     id: 'continue-chapter',
-    version: 15,
+    version: 16,
     label: 'Viết chương tiếp',
     description:
       'Scrum dọc một chương: tự hoàn thiện Dàn ý · Story Graph · Canon · World Timeline rồi viết.',
@@ -107,7 +107,7 @@ export const AUTHOR_HUB_ACTIONS = [
       steps: [
         'Gọi `prepareChapterWrite` cho chương kế tiếp (gồm context, tiến độ và chương trước). Nếu `previousChapter.complete=false`, đọc tiếp bằng `getStoryDocument` từ `nextContentOffset` tới hết.',
         'Nếu chương chưa có chapter card/CHAPTER_OUTLINE đã APPROVED: bổ sung nhánh dàn ý tối thiểu cho đúng chương này theo `novelos-outline-workflow` (`prepareOutlineContext` → `validateOutlineCandidate` → `createOutlineProposal` → review). Không tạo dàn ý hàng loạt.',
-        'Trước Writer, đọc nguồn thật: chapter card và outline cha APPROVED; toàn văn chương N−1 (editor Active → current Public → RAW mới nhất); World Timeline và trạng thái nhân vật gần nhất ≤ N−1; tuyến mở/phục bút cần giữ, trả hay hoãn. Chỉ khi còn khoảng trống cụ thể mới tìm idea/motif (`searchIdeas`/`searchMotifs`). Tra đồ thị trước bằng `searchStoryGraph`/`searchStoryKnowledge` để lấy entity/quan hệ/tuyến liên quan và đọc owner theo ID; đồ thị không thay toàn văn chương N−1.',
+        'Trước Writer, đọc nguồn thật: chapter card và outline cha APPROVED; toàn văn chương N−1 (editor Active → current Public → RAW mới nhất); World Timeline và trạng thái nhân vật gần nhất ≤ N−1; tuyến mở/phục bút cần giữ, trả hay hoãn. Chỉ khi còn khoảng trống cụ thể mới tìm idea/motif (`searchIdeas`/`searchMotifs`). Quản lý ngân sách context: đồ thị/timeline/projection là bộ nhớ dài thay nạp nguyên văn hàng chục chương — tra `searchStoryGraph`/`searchStoryKnowledge` lấy trạng thái, quan hệ, tuyến mở và đọc owner theo ID; nguyên văn khởi đầu khoảng 10 chương gần nhất khi context cho phép để giữ nhịp văn, giọng nhân vật, cảm xúc đang dở (toàn văn N−1 là sàn bắt buộc, context chật rút xuống nhưng không dưới sàn; đồ thị không thay sàn đó). Mười chương chưa đủ — tuyến đang dở dài, nhân vật quay lại sau lâu, cảm xúc/phục bút kéo từ đầu khối — thì đọc sâu thêm theo node/tuyến/chương đồ thị chỉ ra, có lúc hết cả khối văn, thay vì đọc mù. Đọc xong tổng kết trạng thái cần giữ (tiền/tài nguyên, tu vi/thương tích, vị trí/thời gian, quan hệ, bí mật từng người biết, tuyến mở/phục bút, cảm xúc đang dở, giọng/nhịp) rồi nén context: bỏ chi tiết đã settle tra lại được trong đồ thị, cảnh đã khép, nhân vật không liên quan chương này để dành context cho motif/ý tưởng/canon; không bỏ thông tin chưa settle, chưa có trong đồ thị hoặc chỉ có trong prose chưa củng cố — giữ lại hoặc settle trước. Chỉ sau khi nén mới tìm idea/motif theo khoảng trống sáng tạo cụ thể.',
         'Kiểm tra liên kết ACTIVE Story Graph của các nguồn sẽ dùng. Cạnh thiếu có nguồn đã xác minh thì bổ sung bằng `completeStoryGraphLinks` hoặc proposal; không tạo ID/cạnh giả. Graph stale/không khả dụng thì ghi NOT_VERIFIED.',
         'Khối văn: tự đánh giá số chương nhớ chắc theo độ dài chương/context thật, trừ 10–20 chương lấy kích cỡ khối, đếm chương trong khối hiện tại theo `novelos-chapter-continuity` (reference `chapter-block-graph.md`). Nếu khối trước vừa hết, củng cố đồ thị dữ liệu của khối đó (timeline/world state, entity/quan hệ/tuyến từ bằng chứng prose, cạnh thiếu, projection) trước khi viết chương này; settle/link từng chương không hoãn tới cuối khối. Tác giả waiver/FAST thì báo rõ đã bỏ lượt củng cố và continuity provisional.',
         HUB_CHAPTER_STAGES,

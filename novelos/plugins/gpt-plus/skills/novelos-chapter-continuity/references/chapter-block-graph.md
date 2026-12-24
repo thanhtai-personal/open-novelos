@@ -1,6 +1,6 @@
 # Khối văn và lượt củng cố đồ thị dữ liệu
 
-Read when sizing a chapter block (khối văn), counting chapters inside one, or consolidating the Story Graph at a block boundary before writing on.
+Read when sizing a chapter block (khối văn), counting chapters inside one, consolidating the Story Graph at a block boundary, or managing the context budget (how much prose to load, deep reading, compressing context) before writing on.
 
 ## Khối văn là gì
 
@@ -16,7 +16,7 @@ AI tự setup và tự đếm số chương đã viết trong khối hiện tạ
 
 ## 3. Trong khối: quy trình từng chương giữ nguyên
 
-Khối văn không hoãn việc gì tới cuối khối. Mỗi chương vẫn: suy `worldDelta` từ prose cuối (không từ dàn ý), `settleChapterWorldState` ngay trong chương đó, khai graph link cùng lượt (same-pass) khi lưu node/proposal, search-first trước khi đọc owner, và đọc toàn văn chương N−1 cùng World Timeline gần nhất ≤ N−1 trước khi viết chương N. Không thay việc đọc chương trước bằng tóm tắt đồ thị, dù đồ thị vừa được củng cố.
+Khối văn không hoãn việc gì tới cuối khối. Mỗi chương vẫn: suy `worldDelta` từ prose cuối (không từ dàn ý), `settleChapterWorldState` ngay trong chương đó, khai graph link cùng lượt (same-pass) khi lưu node/proposal, search-first trước khi đọc owner, và đọc nguyên văn phần gần nhất cùng World Timeline gần nhất ≤ N−1 trước khi viết chương N (mức đọc ở mục 7; sàn bắt buộc là toàn văn N−1). Không thay việc đọc chương trước bằng tóm tắt đồ thị, dù đồ thị vừa được củng cố.
 
 ## 4. Hết khối: lượt củng cố đồ thị trước khi viết khối mới
 
@@ -38,6 +38,16 @@ Sai lệch giữa đồ thị và nguồn thì sửa owner hoặc proposal trư�
 
 Lượt củng cố cuối khối là việc AI phải làm trước khi **tự** viết tiếp khối mới, trừ khi tác giả waiver hoặc chọn FAST. Khi bỏ qua phải báo rõ đã bỏ qua, continuity coi như provisional và không nhận đã làm. Tác giả viết thẳng chương của mình không bị khối văn chặn; khối chỉ điều tiết nhịp làm việc của AI.
 
-## 7. Viết chương mới: tra đồ thị trước, vẫn đọc chương trước
+## 7. Quản lý context: đồ thị là bộ nhớ dài, nguyên văn chỉ đọc phần gần
 
-Khi viết chương mới, tra đồ thị trước bằng `searchStoryGraph` / `searchStoryKnowledge` để lấy entity, quan hệ và tuyến liên quan, rồi đọc đúng owner theo ID trả về. Đồ thị giúp tìm đúng nguồn nhanh; nó không thay toàn văn chương N−1 và mốc timeline gần nhất.
+Đồ thị (Story Graph, World Timeline, Character Projection) là **bộ nhớ dài** thay cho việc nạp nguyên văn hàng chục chương vào context: tra đồ thị/timeline/projection để lấy trạng thái, quan hệ và tuyến mở, rồi chỉ đọc nguyên văn phần gần nhất và đúng owner thật sự cần — giảm context size mà không mất mạch. Tra bằng `searchStoryGraph` / `searchStoryKnowledge`, đọc owner theo ID trả về; đồ thị giúp tìm đúng nguồn nhanh, nó không thay phần nguyên văn phải đọc dưới đây.
+
+**Mức đọc khởi đầu:** khoảng **10 chương gần nhất nguyên văn** (nếu context còn chỗ) để giữ nhịp văn, giọng nhân vật và cảm xúc đang dở. Toàn văn chương N−1 luôn bắt buộc — đó là sàn, không phải mức khởi đầu. Context chật thì rút số chương đọc nguyên văn xuống, nhưng không bao giờ dưới N−1; truyện chưa đủ 10 chương thì đọc hết phần đã có.
+
+**Đọc sâu khi 10 chương chưa đủ:** tuyến đang dở kéo dài, nhân vật quay lại sau lâu vắng, cảm xúc hoặc phục bút kéo từ đầu khối — khi đó đọc sâu thêm, có lúc hết cả khối văn. Đồ thị chỉ chỗ cần đọc (node, tuyến, chương liên quan); đọc theo chỉ dẫn đó thay vì đọc mù cả đoạn dài.
+
+## 8. Nén context sau khi đọc, trước khi tìm motif/ý tưởng
+
+Đọc xong, tổng kết trạng thái cần giữ trong context làm việc: tiền/tài nguyên, tu vi/thương tích, vị trí/thời gian, quan hệ, bí mật từng người biết, tuyến mở/phục bút, cảm xúc đang dở, giọng/nhịp cần giữ. Rồi chủ động bỏ thông tin thừa khỏi context làm việc — chi tiết đã settle và tra lại được trong đồ thị, cảnh đã khép, nhân vật không liên quan chương này — để dành ngân sách context đọc motif, ý tưởng và canon liên quan.
+
+Không bỏ thông tin chưa settle, chưa có trong đồ thị, hoặc chỉ có trong prose chưa củng cố: phần đó giữ lại trong context, hoặc settle/củng cố trước rồi mới bỏ. Chỉ sau khi đã nén context mới đọc motif/ý tưởng, chọn theo khoảng trống sáng tạo cụ thể còn lại như quy trình cũ — không nạp motif/ý tưởng trước rồi mới chật chỗ cho continuity.

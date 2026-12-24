@@ -167,7 +167,7 @@ describe('Author Hub versioned prompt registry', () => {
 
   it('tracks versioned Author Hub prompt contracts', () => {
     expect(AUTHOR_HUB_ACTIONS.map((action) => action.version)).toEqual([
-      7, 15, 8, 6, 8, 10, 6, 5, 1,
+      7, 16, 8, 6, 8, 10, 6, 5, 1,
     ]);
   });
 
@@ -243,7 +243,7 @@ describe('Author Hub versioned prompt registry', () => {
       (item) => item.id === 'continue-chapter',
     );
     expect(action).toBeDefined();
-    expect(action?.version).toBe(15);
+    expect(action?.version).toBe(16);
     for (const prerequisite of [
       'prepareStoryContext',
       'gồm context, tiến độ và chương trước',
@@ -252,6 +252,11 @@ describe('Author Hub versioned prompt registry', () => {
       'đọc nguồn thật',
       'getStoryDocument',
       'toàn văn chương N−1',
+      'khoảng 10 chương gần nhất',
+      'bộ nhớ dài',
+      'đọc sâu thêm',
+      'nén context',
+      'không bỏ thông tin chưa settle',
       'World Timeline và trạng thái nhân vật gần nhất ≤ N−1',
       'World State settled hay provisional',
       'Active',
